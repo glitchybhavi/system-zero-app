@@ -37,7 +37,7 @@ export default function SimulationControls(props) {
     autoClass = 'segmented-btn active';
   }
 
-  const slotMod = props.simMode === 'mutex' ? 5 : 4;
+  const slotMod = props.simMode === 'mutex' || props.simMode === 'semaphore' ? 5 : 4;
 
   let modeControls;
   if (props.mode === 'manual') {
@@ -46,7 +46,13 @@ export default function SimulationControls(props) {
       const p = props.processes[i];
 
       let cannotStep = false;
-      if (p.status === 'spawning' || p.status === 'terminated' || p.status === 'completed' || p.status === 'waiting') {
+      if (
+        p.status === 'spawning' ||
+        p.status === 'terminated' ||
+        p.status === 'completed' ||
+        p.status === 'waiting' ||
+        p.status === 'sleeping'
+      ) {
         cannotStep = true;
       }
 

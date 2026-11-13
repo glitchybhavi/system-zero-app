@@ -1,5 +1,7 @@
+import { getCodeLineHighlight } from './utils';
+
 export default function CodeViewer(props) {
-  const slotMod = props.mode === 'mutex' ? 5 : 4;
+  const slotMod = props.mode === 'mutex' || props.mode === 'semaphore' ? 5 : 4;
 
   const pills = [];
   for (let i = 0; i < props.processes.length; i++) {
@@ -10,6 +12,10 @@ export default function CodeViewer(props) {
       progress = `Line ${p.line} (Wait)`;
     } else if (p.status === 'spinning') {
       progress = `Line ${p.line} (Spin)`;
+    } else if (p.status === 'sleeping') {
+      progress = `Line ${p.line} (Sleep)`;
+    } else if (p.status === 'waking') {
+      progress = `Line ${p.line} (Wake)`;
     } else if (p.status === 'completed' || p.line > props.maxLine) {
       progress = 'Done';
     }
@@ -44,15 +50,9 @@ export default function CodeViewer(props) {
     if (onThisLine.length > 0) {
       const first = onThisLine[0];
       activeClass = ` active active-thread-${first.id % slotMod}`;
-      lineStyle = {
-        background: `linear-gradient(90deg, color-mix(in srgb, ${first.color} 22%, transparent) 0%, color-mix(in srgb, ${first.color} 4%, transparent) 100%)`,
-        borderLeft: `3px solid ${first.color}`,
-        borderRadius: '6px',
-      };
-      numStyle = {
-        color: first.color,
-        fontWeight: 700,
-      };
+      const highlight = getCodeLineHighlight(first.color);
+      lineStyle = highlight.lineStyle;
+      numStyle = highlight.numStyle;
     }
 
     lines.push(
@@ -63,6 +63,8 @@ export default function CodeViewer(props) {
     );
   }
 
+  const contentClass = props.code.length > 5 ? 'code-content compact' : 'code-content';
+
   return (
     <div className="code-viewer-panel">
       <header className="code-viewer-header">
@@ -70,7 +72,7 @@ export default function CodeViewer(props) {
         <div className="code-thread-status">{pills}</div>
       </header>
 
-      <div className="code-content">{lines}</div>
+      <div className={contentClass}>{lines}</div>
     </div>
   );
 }

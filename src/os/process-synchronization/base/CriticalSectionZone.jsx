@@ -64,7 +64,7 @@ export default function CriticalSectionZone(props) {
   }
 
   let zoneClass = 'critical-section-zone';
-  if (props.mode === 'mutex') {
+  if (props.mode === 'mutex' || props.mode === 'semaphore') {
     zoneClass = zoneClass + ` mutex-zone tracks-${bayList.length}`;
   }
   if (props.alarmActive) {

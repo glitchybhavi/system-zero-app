@@ -11,11 +11,13 @@ export default function SimulationConfigModal({ mode }) {
   const currentBalance = useSelector((state) => state.config?.initialBalance ?? state.raceCondition?.initialBalance ?? 100);
   const currentStep = useSelector((state) => state.config?.incrementValue ?? state.raceCondition?.incrementValue ?? 10);
   const currentThreads = useSelector((state) => state.config?.threadCount ?? 3);
+  const currentPermits = useSelector((state) => state.config?.initialSemaphore ?? 2);
 
   const [guide, setGuide] = useState(false);
   const [balance, setBalance] = useState(String(currentBalance));
   const [step, setStep] = useState(String(currentStep));
   const [threads, setThreads] = useState(currentThreads);
+  const [permits, setPermits] = useState(currentPermits);
   const [error, setError] = useState('');
   const [errorField, setErrorField] = useState('');
 
@@ -25,10 +27,11 @@ export default function SimulationConfigModal({ mode }) {
       setBalance(String(currentBalance));
       setStep(String(currentStep));
       setThreads(currentThreads);
+      setPermits(currentPermits);
       setError('');
       setErrorField('');
     }
-  }, [syncUI?.isConfigOpen, syncUI?.showGuide, currentBalance, currentStep, currentThreads]);
+  }, [syncUI?.isConfigOpen, syncUI?.showGuide, currentBalance, currentStep, currentThreads, currentPermits]);
 
   function handleClose() {
     setError('');
@@ -104,7 +107,8 @@ export default function SimulationConfigModal({ mode }) {
       applyConfig({
         initialBalance: balNum,
         incrementValue: stepNum,
-        ...(mode === 'mutex' ? { threadCount: threads } : {}),
+        ...(mode === 'mutex' || mode === 'semaphore' ? { threadCount: threads } : {}),
+        ...(mode === 'semaphore' ? { initialSemaphore: permits } : {}),
       })
     );
     syncUI.setShowGuide(guide);
@@ -115,6 +119,7 @@ export default function SimulationConfigModal({ mode }) {
     setBalance('100');
     setStep('10');
     setThreads(3);
+    setPermits(2);
     setError('');
     setErrorField('');
     setGuide(false);
@@ -186,7 +191,7 @@ export default function SimulationConfigModal({ mode }) {
             />
           </div>
 
-          {mode === 'mutex' && (
+          {(mode === 'mutex' || mode === 'semaphore') && (
             <div className="modal-field-group">
               <label className="modal-field-label">
                 Thread Count (P0 – P{threads - 1})
@@ -200,6 +205,26 @@ export default function SimulationConfigModal({ mode }) {
                     onClick={() => setThreads(n)}
                   >
                     {n} Threads
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {mode === 'semaphore' && (
+            <div className="modal-field-group">
+              <label className="modal-field-label">
+                Initial Semaphore Permits (S)
+              </label>
+              <div className="segmented-control">
+                {[1, 2, 3].map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`segmented-btn ${permits === p ? 'active' : ''}`}
+                    onClick={() => setPermits(p)}
+                  >
+                    S = {p}
                   </button>
                 ))}
               </div>

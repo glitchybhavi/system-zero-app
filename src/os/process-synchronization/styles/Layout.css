@@ -2768,7 +2768,7 @@ html.light .process-card.card-pos-completed:hover,
 }
 
 .sim-arena.tracks-5 {
-  min-height: 480px;
+  min-height: 500px;
 }
 
 .sim-arena.tracks-4 .process-card,
@@ -2877,4 +2877,47 @@ html[data-theme="light"] .mutex-hud-row[data-label="wasted_spins"] .hud-value,
 .process-sync-root.light .mutex-hud-row[data-label="wasted_spins"] .hud-value,
 .process-sync-root[data-theme="light"] .mutex-hud-row[data-label="wasted_spins"] .hud-value {
   color: #D97706 !important;
+}
+
+.process-card.card-sleeping {
+  opacity: 0.65;
+}
+
+.process-card.card-sleeping:hover,
+html.light .process-card.card-sleeping:hover,
+.process-sync-root.light .process-card.card-sleeping:hover {
+  opacity: 0.85;
+}
+
+.mutex-hud-panel.semaphore-mode-hud {
+  top: 6px;
+  left: 20px;
+  padding: 8px 14px;
+  gap: 3px;
+  min-width: 185px;
+}
+
+.mutex-hud-panel.semaphore-mode-hud .mutex-hud-row {
+  font-size: 12.5px;
+}
+
+.gate-label.semaphore-gate-label {
+  font-size: 11px;
+}
+
+.code-content.compact {
+  gap: 1px;
+}
+
+.code-content.compact .code-line {
+  padding: 2.5px 10px;
+  line-height: 1.35;
+  font-size: 13.5px;
+}
+
+html.light .semaphore-mode-hud .mutex-hud-row[data-label="wasted_spins"] .hud-value,
+html[data-theme="light"] .semaphore-mode-hud .mutex-hud-row[data-label="wasted_spins"] .hud-value,
+.process-sync-root.light .semaphore-mode-hud .mutex-hud-row[data-label="wasted_spins"] .hud-value,
+.process-sync-root[data-theme="light"] .semaphore-mode-hud .mutex-hud-row[data-label="wasted_spins"] .hud-value {
+  color: #059669 !important;
 }

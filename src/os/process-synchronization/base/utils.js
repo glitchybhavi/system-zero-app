@@ -1,5 +1,6 @@
 export const INITIAL_BALANCE = 100;
 export const INCREMENT_VALUE = 10;
+export const INITIAL_SEMAPHORE = 2;
 
 export const THREAD_COLORS = [
   '#ee2a2aff',
@@ -27,6 +28,14 @@ export const MUTEX_THREAD_COLORS = [
   '#10b981',
 ];
 
+export const STATE_OPEN = '#22c55e';
+export const STATE_BLOCKED = '#ef4444';
+export const STATE_SLEEPING = '#64748b';
+export const STATE_WAKING = '#f59e0b';
+export const STATE_EXECUTING = '#10b981';
+export const STATE_WAIT_OP = '#06b6d4';
+export const STATE_SIGNALING = '#e4e4e7';
+
 export const HUD_COLORS = {
   ok: '#34d399',
   danger: '#f87171',
@@ -37,6 +46,84 @@ export const HUD_COLORS = {
   acquiring: '#06b6d4',
   releasing: '#e4e4e7',
 };
+
+export function getThreadColor(id) {
+  return MUTEX_THREAD_COLORS[id % MUTEX_THREAD_COLORS.length];
+}
+
+export function getCodeLineHighlight(color) {
+  return {
+    lineStyle: {
+      background: `linear-gradient(90deg, color-mix(in srgb, ${color} 22%, transparent) 0%, color-mix(in srgb, ${color} 4%, transparent) 100%)`,
+      borderLeft: `3px solid ${color}`,
+      borderRadius: '6px',
+    },
+    numStyle: {
+      color,
+      fontWeight: 700,
+    },
+  };
+}
+
+export function getGateVisual(isLocked, mode) {
+  if (mode === 'semaphore') {
+    if (isLocked) {
+      return {
+        stateClass: 'locked',
+        labelText: 'Blocked (S <= 0)',
+        color: STATE_BLOCKED,
+      };
+    }
+    return {
+      stateClass: 'unlocked',
+      labelText: 'Open (S > 0)',
+      color: STATE_OPEN,
+    };
+  }
+  if (isLocked) {
+    return {
+      stateClass: 'locked',
+      labelText: 'Locked',
+      color: mode === 'mutex' ? STATE_BLOCKED : undefined,
+    };
+  }
+  return {
+    stateClass: 'unlocked',
+    labelText: 'Unlocked',
+    color: mode === 'mutex' ? STATE_OPEN : undefined,
+  };
+}
+
+export function getProcessPillAppearance(status, mode) {
+  if (status === 'idle') {
+    return { pillClass: 'card-state-pill idle', pillStyle: { color: HUD_COLORS.idle } };
+  }
+  if (status === 'acquiring' || status === 'wait-check') {
+    return { pillClass: 'card-state-pill acquiring', pillStyle: { color: STATE_WAIT_OP } };
+  }
+  if (status === 'sleeping') {
+    return { pillClass: 'card-state-pill sleeping', pillStyle: { color: STATE_SLEEPING } };
+  }
+  if (status === 'waking') {
+    return { pillClass: 'card-state-pill waking', pillStyle: { color: STATE_WAKING } };
+  }
+  if (status === 'waiting' || status === 'busy-waiting' || status === 'spinning') {
+    return { pillClass: 'card-state-pill waiting', pillStyle: undefined };
+  }
+  if (status === 'in-bay') {
+    if (mode === 'mutex' || mode === 'semaphore') {
+      return { pillClass: 'card-state-pill executing-mutex', pillStyle: { color: STATE_EXECUTING } };
+    }
+    return { pillClass: 'card-state-pill executing', pillStyle: undefined };
+  }
+  if (status === 'releasing' || status === 'signaling') {
+    return { pillClass: 'card-state-pill releasing', pillStyle: { color: STATE_SIGNALING } };
+  }
+  if (status === 'completed' || status === 'terminated') {
+    return { pillClass: 'card-state-pill terminated', pillStyle: undefined };
+  }
+  return { pillClass: 'card-state-pill', pillStyle: undefined };
+}
 
 export function getLaneTops(count) {
   if (count <= 1) {
@@ -49,13 +136,13 @@ export function getLaneTops(count) {
     return ['30%', '54%', '78%'];
   }
   if (count === 4) {
-    return ['27%', '45%', '63%', '81%'];
+    return ['28%', '45.5%', '63%', '80.5%'];
   }
   if (count === 5) {
-    return ['26%', '39.5%', '53%', '66.5%', '80%'];
+    return ['28%', '41%', '54%', '67%', '80%'];
   }
   const tops = [];
-  const start = 26;
+  const start = 28;
   const end = 80;
   const step = (end - start) / (count - 1);
   for (let i = 0; i < count; i++) {
@@ -68,13 +155,19 @@ export function getProcessCardClass(status) {
   if (status === 'spawning') {
     return 'card-pos-spawning';
   }
+  if (status === 'sleeping') {
+    return 'card-pos-waiting card-sleeping';
+  }
+  if (status === 'waking') {
+    return 'card-pos-waiting card-waking';
+  }
   if (status === 'waiting' || status === 'busy-waiting' || status === 'spinning') {
     return 'card-pos-waiting';
   }
-  if (status === 'ready' || status === 'idle') {
+  if (status === 'ready' || status === 'idle' || status === 'wait-check') {
     return 'card-pos-ready';
   }
-  if (status === 'releasing') {
+  if (status === 'releasing' || status === 'signaling') {
     return 'card-pos-releasing';
   }
   if (status === 'completed') {
@@ -86,18 +179,30 @@ export function getProcessCardClass(status) {
   return 'card-pos-bay';
 }
 
-export function getProcessStatusText(status, spins) {
+export function getProcessStatusText(status, spins, queuePos) {
   if (status === 'idle') {
     return 'Idle';
   }
   if (status === 'acquiring') {
     return 'Acquiring';
   }
+  if (status === 'wait-check') {
+    return 'Wait (S--)';
+  }
+  if (status === 'sleeping') {
+    return `Sleeping (Q#${queuePos ?? 1})`;
+  }
+  if (status === 'waking') {
+    return 'Waking Up';
+  }
   if (status === 'spinning') {
     return `Spinning (${spins ?? 0})`;
   }
   if (status === 'releasing') {
     return 'Releasing';
+  }
+  if (status === 'signaling') {
+    return 'Signaling (S++)';
   }
   if (status === 'completed') {
     return 'Completed';
