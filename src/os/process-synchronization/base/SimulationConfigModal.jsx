@@ -4,16 +4,18 @@ import { Check } from 'lucide-react';
 import { applyConfig } from '../store/configSlice';
 import { SyncUIContext } from '../context/SyncUIContext';
 
-export default function SimulationConfigModal() {
+export default function SimulationConfigModal({ mode }) {
   const syncUI = useContext(SyncUIContext);
   const dispatch = useDispatch();
 
   const currentBalance = useSelector((state) => state.config?.initialBalance ?? state.raceCondition?.initialBalance ?? 100);
   const currentStep = useSelector((state) => state.config?.incrementValue ?? state.raceCondition?.incrementValue ?? 10);
+  const currentThreads = useSelector((state) => state.config?.threadCount ?? 3);
 
   const [guide, setGuide] = useState(false);
   const [balance, setBalance] = useState(String(currentBalance));
   const [step, setStep] = useState(String(currentStep));
+  const [threads, setThreads] = useState(currentThreads);
   const [error, setError] = useState('');
   const [errorField, setErrorField] = useState('');
 
@@ -22,10 +24,11 @@ export default function SimulationConfigModal() {
       setGuide(syncUI.showGuide ?? false);
       setBalance(String(currentBalance));
       setStep(String(currentStep));
+      setThreads(currentThreads);
       setError('');
       setErrorField('');
     }
-  }, [syncUI?.isConfigOpen, syncUI?.showGuide, currentBalance, currentStep]);
+  }, [syncUI?.isConfigOpen, syncUI?.showGuide, currentBalance, currentStep, currentThreads]);
 
   function handleClose() {
     setError('');
@@ -97,7 +100,13 @@ export default function SimulationConfigModal() {
 
     setError('');
     setErrorField('');
-    dispatch(applyConfig({ initialBalance: balNum, incrementValue: stepNum }));
+    dispatch(
+      applyConfig({
+        initialBalance: balNum,
+        incrementValue: stepNum,
+        ...(mode === 'mutex' ? { threadCount: threads } : {}),
+      })
+    );
     syncUI.setShowGuide(guide);
     syncUI.setIsConfigOpen(false);
   }
@@ -105,6 +114,7 @@ export default function SimulationConfigModal() {
   function handleReset() {
     setBalance('100');
     setStep('10');
+    setThreads(3);
     setError('');
     setErrorField('');
     setGuide(false);
@@ -175,6 +185,26 @@ export default function SimulationConfigModal() {
               }}
             />
           </div>
+
+          {mode === 'mutex' && (
+            <div className="modal-field-group">
+              <label className="modal-field-label">
+                Thread Count (P0 – P{threads - 1})
+              </label>
+              <div className="segmented-control">
+                {[2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`segmented-btn ${threads === n ? 'active' : ''}`}
+                    onClick={() => setThreads(n)}
+                  >
+                    {n} Threads
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <label htmlFor="guideToggle" className="modal-checkbox-label-wrap">
             <input

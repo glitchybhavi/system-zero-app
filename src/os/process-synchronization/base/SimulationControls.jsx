@@ -37,6 +37,8 @@ export default function SimulationControls(props) {
     autoClass = 'segmented-btn active';
   }
 
+  const slotMod = props.simMode === 'mutex' ? 5 : 4;
+
   let modeControls;
   if (props.mode === 'manual') {
     const stepButtons = [];
@@ -44,7 +46,7 @@ export default function SimulationControls(props) {
       const p = props.processes[i];
 
       let cannotStep = false;
-      if (p.status === 'spawning' || p.status === 'terminated' || p.status === 'waiting') {
+      if (p.status === 'spawning' || p.status === 'terminated' || p.status === 'completed' || p.status === 'waiting') {
         cannotStep = true;
       }
 
@@ -52,7 +54,7 @@ export default function SimulationControls(props) {
         <button
           key={p.id}
           type="button"
-          className={`btn-track thread-slot-${p.id % 4}`}
+          className={`btn-track thread-slot-${p.id % slotMod}`}
           disabled={cannotStep}
           onClick={() => props.onStep(i)}
           style={{ '--btn-border': p.color }}
@@ -62,10 +64,12 @@ export default function SimulationControls(props) {
       );
     }
 
+    const gridClass = props.processes.length > 2 ? 'thread-step-grid multi-thread' : 'thread-step-grid';
+
     modeControls = (
       <div className="control-group">
         <label>Manual Process Step</label>
-        <div className="thread-step-grid">{stepButtons}</div>
+        <div className={gridClass}>{stepButtons}</div>
       </div>
     );
   } else {

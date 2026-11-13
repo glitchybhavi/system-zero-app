@@ -1,4 +1,6 @@
 export default function CodeViewer(props) {
+  const slotMod = props.mode === 'mutex' ? 5 : 4;
+
   const pills = [];
   for (let i = 0; i < props.processes.length; i++) {
     const p = props.processes[i];
@@ -6,14 +8,16 @@ export default function CodeViewer(props) {
     let progress = `Line ${p.line}`;
     if (p.status === 'waiting') {
       progress = `Line ${p.line} (Wait)`;
-    } else if (p.line > props.maxLine) {
+    } else if (p.status === 'spinning') {
+      progress = `Line ${p.line} (Spin)`;
+    } else if (p.status === 'completed' || p.line > props.maxLine) {
       progress = 'Done';
     }
 
     pills.push(
       <span
         key={p.id}
-        className={`indicator-pill thread-slot-${p.id % 4}`}
+        className={`indicator-pill thread-slot-${p.id % slotMod}`}
         data-thread-id={p.id}
         style={{ color: p.color }}
       >
@@ -28,8 +32,9 @@ export default function CodeViewer(props) {
 
     const onThisLine = [];
     for (let j = 0; j < props.processes.length; j++) {
-      if (props.processes[j].line === codeLine.line && props.processes[j].line <= props.maxLine) {
-        onThisLine.push(props.processes[j]);
+      const proc = props.processes[j];
+      if (proc.line === codeLine.line && proc.line <= props.maxLine && proc.status !== 'completed') {
+        onThisLine.push(proc);
       }
     }
 
@@ -38,7 +43,7 @@ export default function CodeViewer(props) {
     let activeClass = '';
     if (onThisLine.length > 0) {
       const first = onThisLine[0];
-      activeClass = ` active active-thread-${first.id % 4}`;
+      activeClass = ` active active-thread-${first.id % slotMod}`;
       lineStyle = {
         background: `linear-gradient(90deg, color-mix(in srgb, ${first.color} 22%, transparent) 0%, color-mix(in srgb, ${first.color} 4%, transparent) 100%)`,
         borderLeft: `3px solid ${first.color}`,

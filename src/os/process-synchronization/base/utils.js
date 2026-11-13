@@ -19,24 +19,66 @@ export const THREAD_COLORS = [
   '#f9a8d4'
 ];
 
+export const MUTEX_THREAD_COLORS = [
+  '#ef4444',
+  '#06b6d4',
+  '#f59e0b',
+  '#a855f7',
+  '#10b981',
+];
+
 export const HUD_COLORS = {
   ok: '#34d399',
   danger: '#f87171',
   label: '#94a3b8',
   idle: '#64748b',
   info: '#38bdf8',
+  warn: '#f59e0b',
+  acquiring: '#06b6d4',
+  releasing: '#e4e4e7',
 };
 
+export function getLaneTops(count) {
+  if (count <= 1) {
+    return ['52%'];
+  }
+  if (count === 2) {
+    return ['32%', '68%'];
+  }
+  if (count === 3) {
+    return ['30%', '54%', '78%'];
+  }
+  if (count === 4) {
+    return ['27%', '45%', '63%', '81%'];
+  }
+  if (count === 5) {
+    return ['26%', '39.5%', '53%', '66.5%', '80%'];
+  }
+  const tops = [];
+  const start = 26;
+  const end = 80;
+  const step = (end - start) / (count - 1);
+  for (let i = 0; i < count; i++) {
+    tops.push(`${(start + i * step).toFixed(1)}%`);
+  }
+  return tops;
+}
 
 export function getProcessCardClass(status) {
   if (status === 'spawning') {
     return 'card-pos-spawning';
   }
-  if (status === 'waiting' || status === 'busy-waiting') {
+  if (status === 'waiting' || status === 'busy-waiting' || status === 'spinning') {
     return 'card-pos-waiting';
   }
-  if (status === 'ready') {
+  if (status === 'ready' || status === 'idle') {
     return 'card-pos-ready';
+  }
+  if (status === 'releasing') {
+    return 'card-pos-releasing';
+  }
+  if (status === 'completed') {
+    return 'card-pos-completed';
   }
   if (status === 'terminated') {
     return 'card-pos-terminated';
@@ -44,7 +86,22 @@ export function getProcessCardClass(status) {
   return 'card-pos-bay';
 }
 
-export function getProcessStatusText(status) {
+export function getProcessStatusText(status, spins) {
+  if (status === 'idle') {
+    return 'Idle';
+  }
+  if (status === 'acquiring') {
+    return 'Acquiring';
+  }
+  if (status === 'spinning') {
+    return `Spinning (${spins ?? 0})`;
+  }
+  if (status === 'releasing') {
+    return 'Releasing';
+  }
+  if (status === 'completed') {
+    return 'Completed';
+  }
   if (status === 'spawning' || status === 'ready') {
     return 'Ready';
   }

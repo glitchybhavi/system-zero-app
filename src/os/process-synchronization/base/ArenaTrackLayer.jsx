@@ -1,6 +1,7 @@
 export default function ArenaTrackLayer(props) {
-  const gateTops = ['32%', '68%'];
-  const lockedStates = [props.gate0Locked, props.gate1Locked];
+  const hasCustomGates = Array.isArray(props.gates);
+  const gateTops = hasCustomGates ? props.tracks.map((t) => t.top) : ['32%', '68%'];
+  const lockedStates = hasCustomGates ? props.gates : [props.gate0Locked, props.gate1Locked];
 
   const rails = [];
   for (let i = 0; i < props.tracks.length; i++) {

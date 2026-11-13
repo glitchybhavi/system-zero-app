@@ -24,27 +24,31 @@ export default function CriticalSectionZone(props) {
     incVal = reduxInc;
   }
 
-  const bayList = [
-    { label: 'Bay 0', packet: props.busPacket0 },
-    { label: 'Bay 1', packet: props.busPacket1 },
-  ];
+  const hasDynamicBays = Array.isArray(props.bays);
+  const bayList = hasDynamicBays
+    ? props.bays
+    : [
+        { label: 'Bay 0', packet: props.busPacket0 },
+        { label: 'Bay 1', packet: props.busPacket1 },
+      ];
 
   const sockets = [];
   const conduits = [];
   for (let i = 0; i < bayList.length; i++) {
     const bay = bayList[i];
 
-    const socketClass = `docking-socket socket-bay-${i}`;
-    const conduitClass = `bus-conduit-wrapper conduit-bay-${i}`;
+    const socketClass = hasDynamicBays ? 'docking-socket' : `docking-socket socket-bay-${i}`;
+    const conduitClass = hasDynamicBays ? 'bus-conduit-wrapper' : `bus-conduit-wrapper conduit-bay-${i}`;
+    const dynamicStyle = hasDynamicBays ? { top: bay.top } : undefined;
 
     sockets.push(
-      <div key={`bay-${i}`} className={socketClass}>
+      <div key={`bay-${i}`} className={socketClass} style={dynamicStyle}>
         <span className="socket-bay-name">{bay.label}</span>
       </div>
     );
 
     let token = null;
-    if (bay.packet.type !== null) {
+    if (bay.packet && bay.packet.type !== null) {
       token = (
         <div key={bay.packet.id} className={`currency-token flow-${bay.packet.type}`}>
           <span className="currency-pill">₹{bay.packet.value ?? incVal}</span>
@@ -53,13 +57,16 @@ export default function CriticalSectionZone(props) {
     }
 
     conduits.push(
-      <div key={`conduit-${i}`} className={conduitClass}>
+      <div key={`conduit-${i}`} className={conduitClass} style={dynamicStyle}>
         <div className="bus-conduit">{token}</div>
       </div>
     );
   }
 
   let zoneClass = 'critical-section-zone';
+  if (props.mode === 'mutex') {
+    zoneClass = zoneClass + ` mutex-zone tracks-${bayList.length}`;
+  }
   if (props.alarmActive) {
     zoneClass = zoneClass + ' vault-alarm-active';
   }
