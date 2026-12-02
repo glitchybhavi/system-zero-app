@@ -2370,8 +2370,24 @@ html[data-theme="light"] .boot-system-btn:hover,
   color: #FFFFFF !important;
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1.5rem;
+}
+
 .modal-config-card {
   max-width: 440px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  box-sizing: border-box;
   text-align: left;
   background: #15151B;
   border: 1px solid #30303A;
@@ -2566,6 +2582,13 @@ html[data-theme="light"] .boot-system-btn:hover,
   transform: translateY(0px) scale(0.96);
   background-color: #E4E4E7 !important;
   transition-duration: 80ms;
+}
+
+html.light .modal-backdrop,
+html[data-theme="light"] .modal-backdrop,
+.process-sync-root.light .modal-backdrop,
+.process-sync-root[data-theme="light"] .modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
 }
 
 html.light .modal-config-card,

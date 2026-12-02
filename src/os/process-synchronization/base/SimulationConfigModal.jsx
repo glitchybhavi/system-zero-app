@@ -146,8 +146,8 @@ export default function SimulationConfigModal({ mode }) {
   }
 
   return (
-    <div className="modal-backdrop">
-      <div className="modal-card modal-config-card">
+    <div className="modal-backdrop" onClick={handleClose}>
+      <div className="modal-card modal-config-card" onClick={(e) => e.stopPropagation()}>
         <h2 className="modal-title">Simulation Configurations</h2>
 
         <form onSubmit={handleSubmit}>
