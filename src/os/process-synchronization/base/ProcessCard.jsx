@@ -6,41 +6,69 @@ export default function ProcessCard(props) {
     isTerminated = true;
   }
 
-  const slotMod = props.mode === 'mutex' || props.mode === 'semaphore' ? 5 : 4;
+  let slotMod = 4;
+  if (props.mode === 'mutex' || props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+    slotMod = 5;
+  }
   const threadSlot = props.process.id % slotMod;
   let cardClass = `process-card thread-slot-${threadSlot} ${getProcessCardClass(props.process.status)}`;
   if (isTerminated) {
-    cardClass = props.process.wasReleasing
-      ? `process-card thread-slot-${threadSlot} card-exiting-release`
-      : cardClass + ' card-exiting';
+    if (props.process.wasReleasing) {
+      cardClass = `process-card thread-slot-${threadSlot} card-exiting-release`;
+    } else {
+      cardClass = cardClass + ' card-exiting';
+    }
   }
 
-  let statusText = getProcessStatusText(props.process.status, props.process.spins, props.queuePos);
+  let statusText = getProcessStatusText(
+    props.process.status,
+    props.process.spins,
+    props.queuePos,
+    props.process.blockedOn
+  );
   if (isTerminated) {
     statusText = 'Terminated';
   }
 
-  const effectiveStatus = isTerminated ? 'terminated' : props.process.status;
+  let effectiveStatus = props.process.status;
+  if (isTerminated) {
+    effectiveStatus = 'terminated';
+  }
   const { pillClass, pillStyle } = getProcessPillAppearance(effectiveStatus, props.mode);
 
-  let localText = '--';
-  if (props.process.local !== null) {
-    localText = `₹${props.process.local}`;
+  let cardTag = `P${props.process.id}`;
+  if (props.process.label) {
+    cardTag = props.process.label;
+  }
+
+  let registerLabel = '';
+  if (props.mode === 'producer-consumer') {
+    let itemText = '--';
+    if (props.process.item !== null && props.process.item !== undefined) {
+      itemText = `#${props.process.item}`;
+    }
+    registerLabel = `Item: ${itemText}`;
+  } else {
+    let localText = '--';
+    if (props.process.local !== null) {
+      localText = `₹${props.process.local}`;
+    }
+    registerLabel = `Local: ${localText}`;
   }
 
   let tip = '';
   if (!isTerminated && props.process.status !== 'completed') {
-    tip = `Process P${props.process.id} (Line ${props.process.line})`;
+    tip = `Process ${cardTag} (Line ${props.process.line})`;
   }
 
   return (
     <div className={cardClass} style={{ top: props.top }} title={tip} data-thread-id={props.process.id}>
       <div className={`card-id-tag thread-slot-${threadSlot}`} style={{ color: props.process.color }}>
-        P{props.process.id}
+        {cardTag}
       </div>
 
       <div className="card-info-group">
-        <span className="card-register-val">Local: {localText}</span>
+        <span className="card-register-val">{registerLabel}</span>
         <span className={pillClass} style={pillStyle}>{statusText}</span>
       </div>
     </div>

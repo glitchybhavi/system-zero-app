@@ -522,15 +522,91 @@ const TOPICS = [
     ),
   },
   {
-    id: "conclusion",
+    id: "producer-consumer",
     index: "08",
+    title: "Producer–Consumer Problem",
+    heading: "8. Producer–Consumer Problem",
+    content: (
+      <section
+        key="producer-consumer"
+        id="producer-consumer"
+        className="theory-section"
+      >
+        <div className="theory-card-header-bar">
+          <div className="theory-card-title-row">
+            <span className="theory-card-pill">MODULE 08</span>
+            <h2 className="theory-card-title">Producer–Consumer Problem</h2>
+          </div>
+          <p className="theory-card-lead">
+            Classic bounded-buffer coordination where Producers insert items and Consumers remove items using one mutual exclusion lock paired with two counting semaphores.
+          </p>
+        </div>
+
+        <div className="theory-subcard-grid">
+          <div className="theory-subcard accent-cyan">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><Layers size={14} /></span>
+              <span className="theory-subcard-label">Bounded Buffer</span>
+            </div>
+            <p className="theory-subcard-body">
+              Producers write at index <code>in</code> and Consumers read at index <code>out</code> inside a fixed-capacity circular buffer without overwriting or reading empty slots.
+            </p>
+          </div>
+
+          <div className="theory-subcard accent-indigo">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><Activity size={14} /></span>
+              <span className="theory-subcard-label">Empty &amp; Full Semaphores</span>
+            </div>
+            <p className="theory-subcard-body">
+              <code>empty</code> tracks free slots (blocking Producers when 0) and <code>full</code> tracks filled slots (blocking Consumers when 0), preventing buffer overflow and underflow.
+            </p>
+          </div>
+
+          <div className="theory-subcard accent-emerald">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><Lock size={14} /></span>
+              <span className="theory-subcard-label">Mutex Exclusion</span>
+            </div>
+            <p className="theory-subcard-body">
+              A binary <code>mutex</code> semaphore wraps buffer reads and writes so only one Producer or Consumer modifies buffer slots and pointers at any moment.
+            </p>
+          </div>
+
+          <div className="theory-subcard accent-pink">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><AlertTriangle size={14} /></span>
+              <span className="theory-subcard-label">Lock Ordering Safety</span>
+            </div>
+            <p className="theory-subcard-body">
+              Calling <code>wait(empty)</code> or <code>wait(full)</code> before <code>wait(mutex)</code> avoids deadlocks where a thread sleeps on a full or empty buffer while still holding the lock.
+            </p>
+          </div>
+        </div>
+
+        <div className="theory-action-box">
+          <Link to="/os/sync/producer-consumer" className="theory-visualize-btn">
+            <span>Visualize Producer–Consumer Concept</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="theory-conclusion">
+          <strong>Conclusion:</strong> Producer–Consumer demonstrates how counting semaphores manage resource availability while a mutex protects shared buffer state.
+        </div>
+      </section>
+    ),
+  },
+  {
+    id: "conclusion",
+    index: "09",
     title: "Putting It All Together",
-    heading: "8. Putting It All Together",
+    heading: "9. Putting It All Together",
     content: (
       <section key="conclusion" id="conclusion" className="theory-section">
         <div className="theory-card-header-bar">
           <div className="theory-card-title-row">
-            <span className="theory-card-pill">MODULE 08</span>
+            <span className="theory-card-pill">MODULE 09</span>
             <h2 className="theory-card-title">Putting It All Together</h2>
           </div>
           <p className="theory-card-lead">

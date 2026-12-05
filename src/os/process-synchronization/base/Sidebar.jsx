@@ -9,6 +9,7 @@ export default function Sidebar() {
     { path: '/os/sync/peterson', label: "Peterson's Solution" },
     { path: '/os/sync/mutex', label: 'Mutex Lock' },
     { path: '/os/sync/semaphore', label: 'Counting Semaphore' },
+    { path: '/os/sync/producer-consumer', label: 'Producer–Consumer' },
   ];
 
   const links = [];

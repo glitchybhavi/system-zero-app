@@ -37,7 +37,10 @@ export default function SimulationControls(props) {
     autoClass = 'segmented-btn active';
   }
 
-  const slotMod = props.simMode === 'mutex' || props.simMode === 'semaphore' ? 5 : 4;
+  let slotMod = 4;
+  if (props.simMode === 'mutex' || props.simMode === 'semaphore' || props.simMode === 'producer-consumer') {
+    slotMod = 5;
+  }
 
   let modeControls;
   if (props.mode === 'manual') {
@@ -56,6 +59,11 @@ export default function SimulationControls(props) {
         cannotStep = true;
       }
 
+      let btnLabel = `Step P${p.id}`;
+      if (p.label) {
+        btnLabel = `Step ${p.label}`;
+      }
+
       stepButtons.push(
         <button
           key={p.id}
@@ -65,7 +73,7 @@ export default function SimulationControls(props) {
           onClick={() => props.onStep(i)}
           style={{ '--btn-border': p.color }}
         >
-          Step P{p.id}
+          {btnLabel}
         </button>
       );
     }

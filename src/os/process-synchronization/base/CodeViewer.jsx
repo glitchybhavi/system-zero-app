@@ -1,7 +1,10 @@
 import { getCodeLineHighlight } from './utils';
 
 export default function CodeViewer(props) {
-  const slotMod = props.mode === 'mutex' || props.mode === 'semaphore' ? 5 : 4;
+  let slotMod = 4;
+  if (props.mode === 'mutex' || props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+    slotMod = 5;
+  }
 
   const pills = [];
   for (let i = 0; i < props.processes.length; i++) {
@@ -20,6 +23,11 @@ export default function CodeViewer(props) {
       progress = 'Done';
     }
 
+    let threadLabel = `P${p.id}`;
+    if (p.label) {
+      threadLabel = p.label;
+    }
+
     pills.push(
       <span
         key={p.id}
@@ -27,43 +35,70 @@ export default function CodeViewer(props) {
         data-thread-id={p.id}
         style={{ color: p.color }}
       >
-        P{p.id}: {progress}
+        {threadLabel}: {progress}
       </span>
     );
   }
 
-  const lines = [];
-  for (let i = 0; i < props.code.length; i++) {
-    const codeLine = props.code[i];
+  function renderCodeLines(codeList, roleFilter) {
+    const rows = [];
+    for (let i = 0; i < codeList.length; i++) {
+      const codeLine = codeList[i];
 
-    const onThisLine = [];
-    for (let j = 0; j < props.processes.length; j++) {
-      const proc = props.processes[j];
-      if (proc.line === codeLine.line && proc.line <= props.maxLine && proc.status !== 'completed') {
-        onThisLine.push(proc);
+      const onThisLine = [];
+      for (let j = 0; j < props.processes.length; j++) {
+        const proc = props.processes[j];
+        let roleMatches = true;
+        if (roleFilter !== null && roleFilter !== undefined) {
+          roleMatches = proc.role === roleFilter;
+        }
+        if (roleMatches && proc.line === codeLine.line && proc.line <= props.maxLine && proc.status !== 'completed') {
+          onThisLine.push(proc);
+        }
       }
-    }
 
-    let lineStyle = {};
-    let numStyle = {};
-    let activeClass = '';
-    if (onThisLine.length > 0) {
-      const first = onThisLine[0];
-      activeClass = ` active active-thread-${first.id % slotMod}`;
-      const highlight = getCodeLineHighlight(first.color);
-      lineStyle = highlight.lineStyle;
-      numStyle = highlight.numStyle;
-    }
+      let lineStyle = {};
+      let numStyle = {};
+      let activeClass = '';
+      if (onThisLine.length > 0) {
+        const first = onThisLine[0];
+        activeClass = ` active active-thread-${first.id % slotMod}`;
+        const highlight = getCodeLineHighlight(first.color);
+        lineStyle = highlight.lineStyle;
+        numStyle = highlight.numStyle;
+      }
 
-    lines.push(
-      <div key={codeLine.line} className={`code-line${activeClass}`} style={lineStyle}>
-        <span className="line-num" style={numStyle}>{codeLine.line}</span>
-        <span className="line-text">{codeLine.text}</span>
-      </div>
-    );
+      rows.push(
+        <div key={codeLine.line} className={`code-line${activeClass}`} style={lineStyle}>
+          <span className="line-num" style={numStyle}>{codeLine.line}</span>
+          <span className="line-text">{codeLine.text}</span>
+        </div>
+      );
+    }
+    return rows;
   }
 
-  const contentClass = props.code.length > 5 ? 'code-content compact' : 'code-content';
+  let body;
+  if (props.secondaryCode) {
+    body = (
+      <div className="code-dual-grid">
+        <div className="code-column">
+          <div className="code-col-label">{props.primaryLabel}</div>
+          {renderCodeLines(props.code, 'producer')}
+        </div>
+        <div className="code-column">
+          <div className="code-col-label">{props.secondaryLabel}</div>
+          {renderCodeLines(props.secondaryCode, 'consumer')}
+        </div>
+      </div>
+    );
+  } else {
+    let contentClass = 'code-content';
+    if (props.code.length > 5) {
+      contentClass = 'code-content compact';
+    }
+    body = <div className={contentClass}>{renderCodeLines(props.code, null)}</div>;
+  }
 
   return (
     <div className="code-viewer-panel">
@@ -72,7 +107,7 @@ export default function CodeViewer(props) {
         <div className="code-thread-status">{pills}</div>
       </header>
 
-      <div className={contentClass}>{lines}</div>
+      {body}
     </div>
   );
 }

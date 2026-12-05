@@ -16,7 +16,10 @@ export default function ArenaTrackLayer(props) {
   const gates = [];
   for (let i = 0; i < gateTops.length; i++) {
     const { stateClass, labelText, color } = getGateVisual(lockedStates[i], props.mode);
-    const labelClass = props.mode === 'semaphore' ? `gate-label semaphore-gate-label ${stateClass}` : `gate-label ${stateClass}`;
+    let labelClass = `gate-label ${stateClass}`;
+    if (props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+      labelClass = `gate-label semaphore-gate-label ${stateClass}`;
+    }
 
     gates.push(
       <div key={`bay-track-${i}`}>

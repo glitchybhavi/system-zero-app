@@ -49,9 +49,19 @@ export default function CriticalSectionZone(props) {
 
     let token = null;
     if (bay.packet && bay.packet.type !== null) {
+      let packetText = '';
+      if (props.mode === 'producer-consumer') {
+        packetText = `#${bay.packet.value}`;
+      } else {
+        let packetVal = incVal;
+        if (bay.packet.value !== null && bay.packet.value !== undefined) {
+          packetVal = bay.packet.value;
+        }
+        packetText = `₹${packetVal}`;
+      }
       token = (
         <div key={bay.packet.id} className={`currency-token flow-${bay.packet.type}`}>
-          <span className="currency-pill">₹{bay.packet.value ?? incVal}</span>
+          <span className="currency-pill">{packetText}</span>
         </div>
       );
     }
@@ -64,7 +74,7 @@ export default function CriticalSectionZone(props) {
   }
 
   let zoneClass = 'critical-section-zone';
-  if (props.mode === 'mutex' || props.mode === 'semaphore') {
+  if (props.mode === 'mutex' || props.mode === 'semaphore' || props.mode === 'producer-consumer') {
     zoneClass = zoneClass + ` mutex-zone tracks-${bayList.length}`;
   }
   if (props.alarmActive) {
@@ -84,16 +94,53 @@ export default function CriticalSectionZone(props) {
     lostStat = <span className="drift-stat">Lost: -₹{props.drift}</span>;
   }
 
-  return (
-    <section className={zoneClass}>
-      <div className="cs-bays-column">
-        {sockets}
+  let memoryCard;
+  if (props.mode === 'producer-consumer') {
+    let bufferSlots = [];
+    if (Array.isArray(props.buffer)) {
+      bufferSlots = props.buffer;
+    }
+    const slotRows = [];
+    let filledCount = 0;
+    for (let i = 0; i < bufferSlots.length; i++) {
+      const slot = bufferSlots[i];
+      let rowClass = 'buffer-slot-row is-empty';
+      let slotText = 'Empty';
+      if (slot !== null && slot !== undefined) {
+        rowClass = 'buffer-slot-row is-filled';
+        slotText = `Item #${slot.id}`;
+        filledCount += 1;
+      }
+      let inTag = null;
+      if (i === props.inIdx) {
+        inTag = <span className="buffer-ptr-tag ptr-in">IN</span>;
+      }
+      let outTag = null;
+      if (i === props.outIdx) {
+        outTag = <span className="buffer-ptr-tag ptr-out">OUT</span>;
+      }
+      slotRows.push(
+        <div key={`buf-slot-${i}`} className={rowClass}>
+          <span className="buffer-slot-idx">[{i}]</span>
+          <span className="buffer-slot-val">{slotText}</span>
+          <span className="buffer-slot-ptrs">
+            {inTag}
+            {outTag}
+          </span>
+        </div>
+      );
+    }
+    memoryCard = (
+      <div className={vaultClass + ' buffer-memory-card'}>
+        <header className="vault-title-label">Bounded Buffer</header>
+        <div className="buffer-slots-list">{slotRows}</div>
+        <footer className="vault-audit-stats">
+          <span className="expected-stat">Count: {filledCount} / {bufferSlots.length}</span>
+        </footer>
       </div>
-
-      <div className="cs-connectors-column">
-        {conduits}
-      </div>
-
+    );
+  } else {
+    memoryCard = (
       <div className={vaultClass}>
         <header className="vault-title-label">Shared Vault</header>
         <Balance value={sharedBalance} />
@@ -104,6 +151,20 @@ export default function CriticalSectionZone(props) {
           {lostStat}
         </footer>
       </div>
+    );
+  }
+
+  return (
+    <section className={zoneClass}>
+      <div className="cs-bays-column">
+        {sockets}
+      </div>
+
+      <div className="cs-connectors-column">
+        {conduits}
+      </div>
+
+      {memoryCard}
 
       <footer className="cs-underneath-title">Critical Section</footer>
     </section>

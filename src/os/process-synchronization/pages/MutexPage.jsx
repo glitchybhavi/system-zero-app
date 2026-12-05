@@ -362,8 +362,8 @@ export default function MutexPage() {
         <CodeViewer title="mutex.c" code={code} processes={processes} maxLine={RELEASE_LINE} mode="mutex" />
       </footer>
 
-      <Link to="/os/sync/semaphore" className="continue-reading-btn" title="Continue to Counting Semaphores">
-        <span>Continue Reading: Counting Semaphores</span>
+      <Link to="/os/sync#semaphores" className="continue-reading-btn" title="Continue to Semaphores section">
+        <span>Continue Reading: Semaphores</span>
         <ArrowRight size={15} />
       </Link>
 

@@ -1,6 +1,9 @@
 export const INITIAL_BALANCE = 100;
 export const INCREMENT_VALUE = 10;
 export const INITIAL_SEMAPHORE = 2;
+export const INITIAL_BUFFER_SIZE = 3;
+export const INITIAL_PRODUCER_COUNT = 2;
+export const INITIAL_CONSUMER_COUNT = 1;
 
 export const THREAD_COLORS = [
   '#ee2a2aff',
@@ -66,6 +69,34 @@ export function getCodeLineHighlight(color) {
 }
 
 export function getGateVisual(isLocked, mode) {
+  if (mode === 'producer-consumer') {
+    if (isLocked === 'full') {
+      return {
+        stateClass: 'locked',
+        labelText: 'Buffer Full',
+        color: STATE_BLOCKED,
+      };
+    }
+    if (isLocked === 'empty') {
+      return {
+        stateClass: 'locked',
+        labelText: 'Buffer Empty',
+        color: STATE_BLOCKED,
+      };
+    }
+    if (isLocked === 'mutex') {
+      return {
+        stateClass: 'locked',
+        labelText: 'Mutex Locked',
+        color: STATE_BLOCKED,
+      };
+    }
+    return {
+      stateClass: 'unlocked',
+      labelText: 'Open',
+      color: STATE_OPEN,
+    };
+  }
   if (mode === 'semaphore') {
     if (isLocked) {
       return {
@@ -111,7 +142,7 @@ export function getProcessPillAppearance(status, mode) {
     return { pillClass: 'card-state-pill waiting', pillStyle: undefined };
   }
   if (status === 'in-bay') {
-    if (mode === 'mutex' || mode === 'semaphore') {
+    if (mode === 'mutex' || mode === 'semaphore' || mode === 'producer-consumer') {
       return { pillClass: 'card-state-pill executing-mutex', pillStyle: { color: STATE_EXECUTING } };
     }
     return { pillClass: 'card-state-pill executing', pillStyle: undefined };
@@ -179,7 +210,7 @@ export function getProcessCardClass(status) {
   return 'card-pos-bay';
 }
 
-export function getProcessStatusText(status, spins, queuePos) {
+export function getProcessStatusText(status, spins, queuePos, blockedOn) {
   if (status === 'idle') {
     return 'Idle';
   }
@@ -190,7 +221,20 @@ export function getProcessStatusText(status, spins, queuePos) {
     return 'Wait (S--)';
   }
   if (status === 'sleeping') {
-    return `Sleeping (Q#${queuePos ?? 1})`;
+    if (blockedOn === 'empty') {
+      return 'Wait (Full)';
+    }
+    if (blockedOn === 'full') {
+      return 'Wait (Empty)';
+    }
+    if (blockedOn === 'mutex') {
+      return 'Wait (Mutex)';
+    }
+    let posText = 1;
+    if (queuePos !== null && queuePos !== undefined) {
+      posText = queuePos;
+    }
+    return `Sleeping (Q#${posText})`;
   }
   if (status === 'waking') {
     return 'Waking Up';

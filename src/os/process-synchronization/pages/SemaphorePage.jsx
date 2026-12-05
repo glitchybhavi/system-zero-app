@@ -469,8 +469,8 @@ export default function SemaphorePage() {
         <CodeViewer title="semaphore.c" code={code} processes={processes} maxLine={WAKEUP_LINE} mode="semaphore" />
       </footer>
 
-      <Link to="/os/sync" className="continue-reading-btn" title="Continue Reading: Process Sync Hub">
-        <span>Continue Reading: Process Sync Hub</span>
+      <Link to="/os/sync#conditional-variables" className="continue-reading-btn" title="Continue to Conditional Variables section">
+        <span>Continue Reading: Conditional Variables</span>
         <ArrowRight size={15} />
       </Link>
 
