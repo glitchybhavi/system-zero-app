@@ -6,6 +6,8 @@ import CriticalSectionZone from './CriticalSectionZone';
 import SimulationControls from './SimulationControls';
 import CodeViewer from './CodeViewer';
 import SimulationConfigModal from './SimulationConfigModal';
+import CompactSimLayout from './CompactSimLayout';
+import useCompactLandscape from './useCompactLandscape';
 import {
   setMode,
   setSpeed,
@@ -33,6 +35,7 @@ const NO_PACKET = { type: null, id: 0, color: '', value: null };
 export default function RaceConditionSimulator({ children }) {
   const syncUI = useContext(SyncUIContext);
   const dispatch = useDispatch();
+  const { isCompactLandscape } = useCompactLandscape();
 
   const balance = useSelector((state) => state.raceCondition.balance);
   const expectedBalance = useSelector((state) => state.raceCondition.expectedBalance);
@@ -198,6 +201,51 @@ export default function RaceConditionSimulator({ children }) {
   }
 
 
+  const arenaBody = (
+    <>
+      <ArenaTrackLayer tracks={TRACKS} gate0Locked={false} gate1Locked={false} />
+
+      {exitingCards}
+
+      <ProcessCard key={`proc-${processes[0].id}`} process={processes[0]} top={TRACKS[0].top} isExiting={false} />
+      <ProcessCard key={`proc-${processes[1].id}`} process={processes[1]} top={TRACKS[1].top} isExiting={false} />
+
+      <CriticalSectionZone
+        proc0={processes[0]}
+        proc1={processes[1]}
+        busPacket0={packet0}
+        busPacket1={packet1}
+        sharedBalance={balance}
+        expectedBalance={expectedBalance}
+        incrementValue={incrementValue}
+        drift={lost}
+        vaultPulse={isPulsing}
+        alarmActive={isAlarm}
+      />
+    </>
+  );
+
+  const codeViewerNode = (
+    <CodeViewer title="deposit.c" code={code} processes={processes} maxLine={STORE_LINE} />
+  );
+
+  if (isCompactLandscape) {
+    return (
+      <CompactSimLayout
+        title="The Lost Update Problem"
+        trackCount={2}
+        arenaClassName="sim-arena"
+        arenaContent={arenaBody}
+        hudPanel={null}
+        guideText={getGuideText()}
+        codePanel={codeViewerNode}
+        processes={processes}
+        onStep={nextStep}
+        configModal={<SimulationConfigModal />}
+      />
+    );
+  }
+
   return (
     <section className="sim-container">
       <div className="sim-arena">
@@ -206,25 +254,7 @@ export default function RaceConditionSimulator({ children }) {
             <span className="sim-guide-text">{getGuideText()}</span>
           </div>
         )}
-        <ArenaTrackLayer tracks={TRACKS} gate0Locked={false} gate1Locked={false} />
-
-        {exitingCards}
-
-        <ProcessCard key={`proc-${processes[0].id}`} process={processes[0]} top={TRACKS[0].top} isExiting={false} />
-        <ProcessCard key={`proc-${processes[1].id}`} process={processes[1]} top={TRACKS[1].top} isExiting={false} />
-
-        <CriticalSectionZone
-          proc0={processes[0]}
-          proc1={processes[1]}
-          busPacket0={packet0}
-          busPacket1={packet1}
-          sharedBalance={balance}
-          expectedBalance={expectedBalance}
-          incrementValue={incrementValue}
-          drift={lost}
-          vaultPulse={isPulsing}
-          alarmActive={isAlarm}
-        />
+        {arenaBody}
       </div>
 
       <footer className="sim-bottom-panel">
@@ -241,7 +271,7 @@ export default function RaceConditionSimulator({ children }) {
           onStop={handleStop}
         />
 
-        <CodeViewer title="deposit.c" code={code} processes={processes} maxLine={STORE_LINE} />
+        {codeViewerNode}
       </footer>
 
       {children}
