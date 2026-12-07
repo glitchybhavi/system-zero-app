@@ -15,6 +15,8 @@ export default function SimulationConfigModal({ mode }) {
   const currentProducers = useSelector((state) => state.config?.producerCount ?? 2);
   const currentConsumers = useSelector((state) => state.config?.consumerCount ?? 1);
   const currentBufferSize = useSelector((state) => state.config?.bufferSize ?? 3);
+  const currentReaders = useSelector((state) => state.config?.readerCount ?? 2);
+  const currentWriters = useSelector((state) => state.config?.writerCount ?? 1);
 
   const [guide, setGuide] = useState(false);
   const [balance, setBalance] = useState(String(currentBalance));
@@ -24,6 +26,8 @@ export default function SimulationConfigModal({ mode }) {
   const [producers, setProducers] = useState(currentProducers);
   const [consumers, setConsumers] = useState(currentConsumers);
   const [bufferSize, setBufferSize] = useState(currentBufferSize);
+  const [readers, setReaders] = useState(currentReaders);
+  const [writers, setWriters] = useState(currentWriters);
   const [error, setError] = useState('');
   const [errorField, setErrorField] = useState('');
 
@@ -37,10 +41,12 @@ export default function SimulationConfigModal({ mode }) {
       setProducers(currentProducers);
       setConsumers(currentConsumers);
       setBufferSize(currentBufferSize);
+      setReaders(currentReaders);
+      setWriters(currentWriters);
       setError('');
       setErrorField('');
     }
-  }, [syncUI?.isConfigOpen, syncUI?.showGuide, currentBalance, currentStep, currentThreads, currentPermits, currentProducers, currentConsumers, currentBufferSize]);
+  }, [syncUI?.isConfigOpen, syncUI?.showGuide, currentBalance, currentStep, currentThreads, currentPermits, currentProducers, currentConsumers, currentBufferSize, currentReaders, currentWriters]);
 
   function handleClose() {
     setError('');
@@ -129,14 +135,21 @@ export default function SimulationConfigModal({ mode }) {
 
     setError('');
     setErrorField('');
-    dispatch(
-      applyConfig({
-        initialBalance: balNum,
-        incrementValue: stepNum,
-        ...(mode === 'mutex' || mode === 'semaphore' ? { threadCount: threads } : {}),
-        ...(mode === 'semaphore' ? { initialSemaphore: permits } : {}),
-      })
-    );
+    const payload = {
+      initialBalance: balNum,
+      incrementValue: stepNum,
+    };
+    if (mode === 'mutex' || mode === 'semaphore') {
+      payload.threadCount = threads;
+    }
+    if (mode === 'semaphore') {
+      payload.initialSemaphore = permits;
+    }
+    if (mode === 'readers-writers') {
+      payload.readerCount = readers;
+      payload.writerCount = writers;
+    }
+    dispatch(applyConfig(payload));
     syncUI.setShowGuide(guide);
     syncUI.setIsConfigOpen(false);
   }
@@ -149,6 +162,8 @@ export default function SimulationConfigModal({ mode }) {
     setProducers(2);
     setConsumers(1);
     setBufferSize(3);
+    setReaders(2);
+    setWriters(1);
     setError('');
     setErrorField('');
     setGuide(false);
@@ -269,6 +284,56 @@ export default function SimulationConfigModal({ mode }) {
       </>
     );
   } else {
+    let rwControls = null;
+    if (mode === 'readers-writers') {
+      function buildCountButtons(choices, activeVal, onSelect, singular, plural) {
+        const items = [];
+        for (let i = 0; i < choices.length; i++) {
+          const count = choices[i];
+          let btnClass = 'segmented-btn';
+          if (activeVal === count) {
+            btnClass = 'segmented-btn active';
+          }
+          let unitLabel = singular;
+          if (count > 1) {
+            unitLabel = plural;
+          }
+          items.push(
+            <button
+              key={count}
+              type="button"
+              className={btnClass}
+              onClick={() => onSelect(count)}
+            >
+              {count} {unitLabel}
+            </button>
+          );
+        }
+        return items;
+      }
+
+      const readerButtons = buildCountButtons([2, 3], readers, setReaders, 'Reader', 'Readers');
+      const writerButtons = buildCountButtons([1, 2], writers, setWriters, 'Writer', 'Writers');
+
+      rwControls = (
+        <>
+          <div className="modal-field-group">
+            <label className="modal-field-label">
+              Readers (R0 – R{readers - 1})
+            </label>
+            <div className="segmented-control">{readerButtons}</div>
+          </div>
+
+          <div className="modal-field-group">
+            <label className="modal-field-label">
+              Writers (W0 – W{writers - 1})
+            </label>
+            <div className="segmented-control">{writerButtons}</div>
+          </div>
+        </>
+      );
+    }
+
     formFields = (
       <>
         <div className="modal-field-group">
@@ -348,6 +413,8 @@ export default function SimulationConfigModal({ mode }) {
             </div>
           </div>
         )}
+
+        {rwControls}
       </>
     );
   }

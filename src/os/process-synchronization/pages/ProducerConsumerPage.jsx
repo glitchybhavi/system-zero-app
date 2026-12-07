@@ -700,8 +700,8 @@ export default function ProducerConsumerPage() {
         />
       </footer>
 
-      <Link to="/os/sync#conclusion" className="continue-reading-btn" title="Continue to Putting It All Together section">
-        <span>Continue Reading: Putting It All Together</span>
+      <Link to="/os/sync#readers-writers" className="continue-reading-btn" title="Continue to Readers–Writers section">
+        <span>Continue Reading: Readers–Writers</span>
         <ArrowRight size={15} />
       </Link>
 

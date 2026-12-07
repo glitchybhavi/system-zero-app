@@ -74,7 +74,12 @@ export default function CriticalSectionZone(props) {
   }
 
   let zoneClass = 'critical-section-zone';
-  if (props.mode === 'mutex' || props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+  if (
+    props.mode === 'mutex' ||
+    props.mode === 'semaphore' ||
+    props.mode === 'producer-consumer' ||
+    props.mode === 'readers-writers'
+  ) {
     zoneClass = zoneClass + ` mutex-zone tracks-${bayList.length}`;
   }
   if (props.alarmActive) {
@@ -130,16 +135,16 @@ export default function CriticalSectionZone(props) {
         </div>
       );
     }
-    memoryCard = (
-      <div className={vaultClass + ' buffer-memory-card'}>
-        <header className="vault-title-label">Bounded Buffer</header>
-        <div className="buffer-slots-list">{slotRows}</div>
-        <footer className="vault-audit-stats">
-          <span className="expected-stat">Count: {filledCount} / {bufferSlots.length}</span>
-        </footer>
-      </div>
-    );
-  } else {
+      memoryCard = (
+        <div className={vaultClass + ' buffer-memory-card'}>
+          <header className="vault-title-label">Bounded Buffer</header>
+          <div className="buffer-slots-list">{slotRows}</div>
+          <footer className="vault-audit-stats">
+            <span className="expected-stat">Count: {filledCount} / {bufferSlots.length}</span>
+          </footer>
+        </div>
+      );
+    } else {
     memoryCard = (
       <div className={vaultClass}>
         <header className="vault-title-label">Shared Vault</header>

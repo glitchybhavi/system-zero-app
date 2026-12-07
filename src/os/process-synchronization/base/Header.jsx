@@ -21,6 +21,9 @@ export default function Header() {
   } else if (pathname.includes('producer-consumer')) {
     category = 'Classic Sync Problem';
     title = 'Producer–Consumer';
+  } else if (pathname.includes('readers-writers')) {
+    category = 'Classic Sync Problem';
+    title = 'Readers–Writers';
   }
 
   return (

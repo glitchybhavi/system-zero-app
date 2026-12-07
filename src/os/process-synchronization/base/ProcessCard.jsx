@@ -7,7 +7,12 @@ export default function ProcessCard(props) {
   }
 
   let slotMod = 4;
-  if (props.mode === 'mutex' || props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+  if (
+    props.mode === 'mutex' ||
+    props.mode === 'semaphore' ||
+    props.mode === 'producer-consumer' ||
+    props.mode === 'readers-writers'
+  ) {
     slotMod = 5;
   }
   const threadSlot = props.process.id % slotMod;

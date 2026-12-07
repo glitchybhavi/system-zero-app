@@ -4,6 +4,8 @@ export const INITIAL_SEMAPHORE = 2;
 export const INITIAL_BUFFER_SIZE = 3;
 export const INITIAL_PRODUCER_COUNT = 2;
 export const INITIAL_CONSUMER_COUNT = 1;
+export const INITIAL_READER_COUNT = 2;
+export const INITIAL_WRITER_COUNT = 1;
 
 export const THREAD_COLORS = [
   '#ee2a2aff',
@@ -69,6 +71,34 @@ export function getCodeLineHighlight(color) {
 }
 
 export function getGateVisual(isLocked, mode) {
+  if (mode === 'readers-writers') {
+    if (isLocked === 'readers-active') {
+      return {
+        stateClass: 'locked',
+        labelText: 'Readers Active',
+        color: STATE_BLOCKED,
+      };
+    }
+    if (isLocked === 'writer-active') {
+      return {
+        stateClass: 'locked',
+        labelText: 'Writer Active',
+        color: STATE_BLOCKED,
+      };
+    }
+    if (isLocked === 'open-shared') {
+      return {
+        stateClass: 'unlocked',
+        labelText: 'Open (Shared)',
+        color: STATE_OPEN,
+      };
+    }
+    return {
+      stateClass: 'unlocked',
+      labelText: 'Open',
+      color: STATE_OPEN,
+    };
+  }
   if (mode === 'producer-consumer') {
     if (isLocked === 'full') {
       return {
@@ -142,7 +172,7 @@ export function getProcessPillAppearance(status, mode) {
     return { pillClass: 'card-state-pill waiting', pillStyle: undefined };
   }
   if (status === 'in-bay') {
-    if (mode === 'mutex' || mode === 'semaphore' || mode === 'producer-consumer') {
+    if (mode === 'mutex' || mode === 'semaphore' || mode === 'producer-consumer' || mode === 'readers-writers') {
       return { pillClass: 'card-state-pill executing-mutex', pillStyle: { color: STATE_EXECUTING } };
     }
     return { pillClass: 'card-state-pill executing', pillStyle: undefined };
@@ -229,6 +259,9 @@ export function getProcessStatusText(status, spins, queuePos, blockedOn) {
     }
     if (blockedOn === 'mutex') {
       return 'Wait (Mutex)';
+    }
+    if (blockedOn === 'rw') {
+      return 'Wait (RW)';
     }
     let posText = 1;
     if (queuePos !== null && queuePos !== undefined) {

@@ -17,7 +17,7 @@ export default function ArenaTrackLayer(props) {
   for (let i = 0; i < gateTops.length; i++) {
     const { stateClass, labelText, color } = getGateVisual(lockedStates[i], props.mode);
     let labelClass = `gate-label ${stateClass}`;
-    if (props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+    if (props.mode === 'semaphore' || props.mode === 'producer-consumer' || props.mode === 'readers-writers') {
       labelClass = `gate-label semaphore-gate-label ${stateClass}`;
     }
 

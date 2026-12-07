@@ -598,15 +598,91 @@ const TOPICS = [
     ),
   },
   {
-    id: "conclusion",
+    id: "readers-writers",
     index: "09",
+    title: "Readers–Writers Problem",
+    heading: "9. Readers–Writers Problem",
+    content: (
+      <section
+        key="readers-writers"
+        id="readers-writers"
+        className="theory-section"
+      >
+        <div className="theory-card-header-bar">
+          <div className="theory-card-title-row">
+            <span className="theory-card-pill">MODULE 09</span>
+            <h2 className="theory-card-title">Readers–Writers Problem</h2>
+          </div>
+          <p className="theory-card-lead">
+            Asymmetric synchronization allowing multiple concurrent Readers to share read access while enforcing strict mutual exclusion whenever a Writer modifies shared data.
+          </p>
+        </div>
+
+        <div className="theory-subcard-grid">
+          <div className="theory-subcard accent-cyan">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><Layers size={14} /></span>
+              <span className="theory-subcard-label">Shared Concurrent Reads</span>
+            </div>
+            <p className="theory-subcard-body">
+              Because reading does not mutate state, any number of Reader threads may enter the Critical Section together while no Writer holds access.
+            </p>
+          </div>
+
+          <div className="theory-subcard accent-indigo">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><Lock size={14} /></span>
+              <span className="theory-subcard-label">Exclusive Writer Lock</span>
+            </div>
+            <p className="theory-subcard-body">
+              Writers acquire <code>rw_mutex</code> directly so only one Writer runs inside the Critical Section, blocking both other Writers and incoming Readers.
+            </p>
+          </div>
+
+          <div className="theory-subcard accent-emerald">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><Activity size={14} /></span>
+              <span className="theory-subcard-label">First &amp; Last Reader</span>
+            </div>
+            <p className="theory-subcard-body">
+              Only the first arriving Reader (<code>read_count == 1</code>) locks <code>rw_mutex</code>, and only the last departing Reader (<code>read_count == 0</code>) signals it free.
+            </p>
+          </div>
+
+          <div className="theory-subcard accent-pink">
+            <div className="theory-subcard-header">
+              <span className="theory-subcard-icon"><AlertTriangle size={14} /></span>
+              <span className="theory-subcard-label">Writer Starvation Risk</span>
+            </div>
+            <p className="theory-subcard-body">
+              Under continuous Reader streams in reader-preference locks, waiting Writers can be delayed until all active Readers finish and drain <code>read_count</code> to 0.
+            </p>
+          </div>
+        </div>
+
+        <div className="theory-action-box">
+          <Link to="/os/sync/readers-writers" className="theory-visualize-btn">
+            <span>Visualize Readers–Writers Concept</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="theory-conclusion">
+          <strong>Conclusion:</strong> Separating shared read access from exclusive write access maximizes concurrency without sacrificing data integrity.
+        </div>
+      </section>
+    ),
+  },
+  {
+    id: "conclusion",
+    index: "10",
     title: "Putting It All Together",
-    heading: "9. Putting It All Together",
+    heading: "10. Putting It All Together",
     content: (
       <section key="conclusion" id="conclusion" className="theory-section">
         <div className="theory-card-header-bar">
           <div className="theory-card-title-row">
-            <span className="theory-card-pill">MODULE 09</span>
+            <span className="theory-card-pill">MODULE 10</span>
             <h2 className="theory-card-title">Putting It All Together</h2>
           </div>
           <p className="theory-card-lead">

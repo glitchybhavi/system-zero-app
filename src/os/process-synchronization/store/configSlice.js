@@ -6,6 +6,8 @@ import {
   INITIAL_BUFFER_SIZE,
   INITIAL_PRODUCER_COUNT,
   INITIAL_CONSUMER_COUNT,
+  INITIAL_READER_COUNT,
+  INITIAL_WRITER_COUNT,
 } from '../base/utils';
 
 const initialState = {
@@ -16,6 +18,8 @@ const initialState = {
   bufferSize: INITIAL_BUFFER_SIZE,
   producerCount: INITIAL_PRODUCER_COUNT,
   consumerCount: INITIAL_CONSUMER_COUNT,
+  readerCount: INITIAL_READER_COUNT,
+  writerCount: INITIAL_WRITER_COUNT,
   configVersion: 0,
 };
 
@@ -41,6 +45,12 @@ export const configSlice = createSlice({
       if (action.payload.consumerCount !== undefined) {
         state.consumerCount = action.payload.consumerCount;
       }
+      if (action.payload.readerCount !== undefined) {
+        state.readerCount = action.payload.readerCount;
+      }
+      if (action.payload.writerCount !== undefined) {
+        state.writerCount = action.payload.writerCount;
+      }
       state.configVersion += 1;
     },
     resetConfig: (state) => {
@@ -51,6 +61,8 @@ export const configSlice = createSlice({
       state.bufferSize = INITIAL_BUFFER_SIZE;
       state.producerCount = INITIAL_PRODUCER_COUNT;
       state.consumerCount = INITIAL_CONSUMER_COUNT;
+      state.readerCount = INITIAL_READER_COUNT;
+      state.writerCount = INITIAL_WRITER_COUNT;
       state.configVersion += 1;
     },
   },

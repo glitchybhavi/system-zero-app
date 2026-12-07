@@ -2,7 +2,12 @@ import { getCodeLineHighlight } from './utils';
 
 export default function CodeViewer(props) {
   let slotMod = 4;
-  if (props.mode === 'mutex' || props.mode === 'semaphore' || props.mode === 'producer-consumer') {
+  if (
+    props.mode === 'mutex' ||
+    props.mode === 'semaphore' ||
+    props.mode === 'producer-consumer' ||
+    props.mode === 'readers-writers'
+  ) {
     slotMod = 5;
   }
 
@@ -80,15 +85,23 @@ export default function CodeViewer(props) {
 
   let body;
   if (props.secondaryCode) {
+    let leftRole = 'producer';
+    if (props.primaryRole) {
+      leftRole = props.primaryRole;
+    }
+    let rightRole = 'consumer';
+    if (props.secondaryRole) {
+      rightRole = props.secondaryRole;
+    }
     body = (
       <div className="code-dual-grid">
         <div className="code-column">
           <div className="code-col-label">{props.primaryLabel}</div>
-          {renderCodeLines(props.code, 'producer')}
+          {renderCodeLines(props.code, leftRole)}
         </div>
         <div className="code-column">
           <div className="code-col-label">{props.secondaryLabel}</div>
-          {renderCodeLines(props.secondaryCode, 'consumer')}
+          {renderCodeLines(props.secondaryCode, rightRole)}
         </div>
       </div>
     );

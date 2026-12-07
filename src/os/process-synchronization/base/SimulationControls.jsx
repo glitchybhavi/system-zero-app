@@ -38,7 +38,12 @@ export default function SimulationControls(props) {
   }
 
   let slotMod = 4;
-  if (props.simMode === 'mutex' || props.simMode === 'semaphore' || props.simMode === 'producer-consumer') {
+  if (
+    props.simMode === 'mutex' ||
+    props.simMode === 'semaphore' ||
+    props.simMode === 'producer-consumer' ||
+    props.simMode === 'readers-writers'
+  ) {
     slotMod = 5;
   }
 
