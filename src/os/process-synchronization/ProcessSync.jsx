@@ -9,6 +9,8 @@ import RaceConditionPage from './pages/RaceConditionPage';
 import PetersonPage from './pages/PetersonPage';
 import MutexPage from './pages/MutexPage';
 import SemaphorePage from './pages/SemaphorePage';
+import ProducerConsumerPage from './pages/ProducerConsumerPage';
+import ReadersWritersPage from './pages/ReadersWritersPage';
 import { SyncUIProvider } from './context/SyncUIContext';
 import { useTheme } from '../../context/ThemeContext';
 import './styles/theme.css';
@@ -50,6 +52,8 @@ export default function ProcessSync() {
                 <Route path="peterson" element={<PetersonPage />} />
                 <Route path="mutex" element={<MutexPage />} />
                 <Route path="semaphore" element={<SemaphorePage />} />
+                <Route path="producer-consumer" element={<ProducerConsumerPage />} />
+                <Route path="readers-writers" element={<ReadersWritersPage />} />
                 <Route path="*" element={<ProcessSyncHub />} />
               </Routes>
             </div>

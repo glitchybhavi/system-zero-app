@@ -1,6 +1,7 @@
 export function StateHudPanel(props) {
+  const panelClass = props.className ? `mutex-hud-panel ${props.className}` : 'mutex-hud-panel';
   return (
-    <aside className="mutex-hud-panel">
+    <aside className={panelClass}>
       <header className="mutex-hud-header">
         <span>{props.title}</span>
       </header>

@@ -75,3 +75,18 @@
     opacity: 0;
   }
 }
+
+@keyframes cardExitFromReleasing {
+  0% {
+    transform: translateY(-50%) translateX(0px);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-50%) translateX(190px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-50%) translateX(260px);
+    opacity: 0;
+  }
+}
