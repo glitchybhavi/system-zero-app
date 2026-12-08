@@ -9,6 +9,8 @@ import CriticalSectionZone from '../base/CriticalSectionZone';
 import SimulationControls from '../base/SimulationControls';
 import CodeViewer from '../base/CodeViewer';
 import SimulationConfigModal from '../base/SimulationConfigModal';
+import CompactSimLayout from '../base/CompactSimLayout';
+import useCompactLandscape from '../base/useCompactLandscape';
 import { StateHudPanel, HudRow } from '../base/SyncPanels';
 import {
   INITIAL_BALANCE,
@@ -95,6 +97,7 @@ export default function ReadersWritersPage() {
   }, []);
 
   const syncUI = useContext(SyncUIContext);
+  const { isCompactLandscape } = useCompactLandscape();
   const initialBalance = useSelector((state) => {
     if (state.config && state.config.initialBalance !== undefined) {
       return state.config.initialBalance;
@@ -655,6 +658,93 @@ export default function ReadersWritersPage() {
     { line: 3, text: 'signal(rw_mutex);' },
   ];
 
+  const hudPanelNode = (
+    <StateHudPanel title="Shared Variables" className="mutex-mode-hud semaphore-mode-hud">
+      <HudRow label="rw_mutex" labelColor={HUD_COLORS.label} value={rwText} valueColor={rwColor} />
+      <HudRow label="read_count" labelColor={HUD_COLORS.label} value={readCount} valueColor={STATE_OPEN} />
+      <HudRow label="access_mode" labelColor={HUD_COLORS.label} value={accessMode} valueColor={accessColor} />
+      <HudRow label="sleep_queue" labelColor={HUD_COLORS.label} value={queueText} valueColor={queueColor} />
+    </StateHudPanel>
+  );
+
+  const arenaBody = (
+    <>
+      <ArenaTrackLayer tracks={tracks} gates={gates} mode="readers-writers" />
+
+      {exitingCards}
+      {activeCards}
+
+      <CriticalSectionZone
+        mode="readers-writers"
+        bays={bays}
+        sharedBalance={balance}
+        expectedBalance={expectedBalance}
+        incrementValue={incrementValue}
+        drift={0}
+        vaultPulse={isPulsing}
+        alarmActive={false}
+      />
+    </>
+  );
+
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="readers-writers"
+    />
+  );
+
+  const codeViewerNode = (
+    <CodeViewer
+      title="readers_writers.c"
+      code={READER_CODE}
+      secondaryCode={writerCode}
+      primaryLabel="reader()"
+      secondaryLabel="writer()"
+      primaryRole="reader"
+      secondaryRole="writer"
+      processes={processes}
+      maxLine={READER_MAX_LINE}
+      mode="readers-writers"
+    />
+  );
+
+  if (isCompactLandscape) {
+    return (
+      <CompactSimLayout
+        title="Readers–Writers"
+        trackCount={totalThreads}
+        arenaClassName={`sim-arena tracks-${totalThreads}`}
+        arenaContent={arenaBody}
+        hudPanel={hudPanelNode}
+        guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#conclusion', label: 'Continue Reading: Putting It All Together' }}
+        codePanel={codeViewerNode}
+        maxLine={READER_MAX_LINE}
+        processes={processes}
+        onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
+        simMode="readers-writers"
+        configModal={<SimulationConfigModal mode="readers-writers" />}
+      />
+    );
+  }
+
   return (
     <section className="sim-container">
       <div className={`sim-arena tracks-${totalThreads}`}>
@@ -664,57 +754,13 @@ export default function ReadersWritersPage() {
           </div>
         )}
 
-        <StateHudPanel title="Shared Variables" className="mutex-mode-hud semaphore-mode-hud">
-          <HudRow label="rw_mutex" labelColor={HUD_COLORS.label} value={rwText} valueColor={rwColor} />
-          <HudRow label="read_count" labelColor={HUD_COLORS.label} value={readCount} valueColor={STATE_OPEN} />
-          <HudRow label="access_mode" labelColor={HUD_COLORS.label} value={accessMode} valueColor={accessColor} />
-          <HudRow label="sleep_queue" labelColor={HUD_COLORS.label} value={queueText} valueColor={queueColor} />
-        </StateHudPanel>
-
-        <ArenaTrackLayer tracks={tracks} gates={gates} mode="readers-writers" />
-
-        {exitingCards}
-        {activeCards}
-
-        <CriticalSectionZone
-          mode="readers-writers"
-          bays={bays}
-          sharedBalance={balance}
-          expectedBalance={expectedBalance}
-          incrementValue={incrementValue}
-          drift={0}
-          vaultPulse={isPulsing}
-          alarmActive={false}
-        />
+        {hudPanelNode}
+        {arenaBody}
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="readers-writers"
-        />
-
-        <CodeViewer
-          title="readers_writers.c"
-          code={READER_CODE}
-          secondaryCode={writerCode}
-          primaryLabel="reader()"
-          secondaryLabel="writer()"
-          primaryRole="reader"
-          secondaryRole="writer"
-          processes={processes}
-          maxLine={READER_MAX_LINE}
-          mode="readers-writers"
-        />
+        {controlsNode}
+        {codeViewerNode}
       </footer>
 
       <Link to="/os/sync#conclusion" className="continue-reading-btn" title="Continue to Putting It All Together section">

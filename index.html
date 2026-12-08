@@ -5,6 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>System Zero | Interactive Computer Architecture and OS Simulator</title>
+    <script>
+      (function () {
+        var t = 'dark';
+        try {
+          t = localStorage.getItem('system-zero-theme') || 'dark';
+        } catch (e) {}
+        document.documentElement.classList.add(t);
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

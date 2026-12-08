@@ -9,6 +9,8 @@ import CriticalSectionZone from '../base/CriticalSectionZone';
 import SimulationControls from '../base/SimulationControls';
 import CodeViewer from '../base/CodeViewer';
 import SimulationConfigModal from '../base/SimulationConfigModal';
+import CompactSimLayout from '../base/CompactSimLayout';
+import useCompactLandscape from '../base/useCompactLandscape';
 import { StateHudPanel, HudRow } from '../base/SyncPanels';
 import {
   INITIAL_BALANCE,
@@ -71,6 +73,7 @@ export default function SemaphorePage() {
   }, []);
 
   const syncUI = useContext(SyncUIContext);
+  const { isCompactLandscape } = useCompactLandscape();
   const initialBalance = useSelector((state) => state.config?.initialBalance ?? INITIAL_BALANCE);
   const incrementValue = useSelector((state) => state.config?.incrementValue ?? INCREMENT_VALUE);
   const rawThreadCount = useSelector((state) => state.config?.threadCount ?? 3);
@@ -404,6 +407,99 @@ export default function SemaphorePage() {
     { line: 6, text: 'if (S <= 0) wakeup(P);' },
   ];
 
+  const hudPanelNode = (
+    <StateHudPanel title="Shared Variables" className="mutex-mode-hud semaphore-mode-hud">
+      <HudRow label="S (permits)" labelColor={HUD_COLORS.label} value={s} valueColor={sColor} />
+      <HudRow label="active_in_cs" labelColor={HUD_COLORS.label} value={`${activeCount} / ${initialSemaphore}`} valueColor={activeColor} />
+      <HudRow label="wait_queue" labelColor={HUD_COLORS.label} value={queueText} valueColor={queueColor} />
+      <HudRow label="wasted_spins" labelColor={HUD_COLORS.label} value={0} valueColor={STATE_OPEN} />
+    </StateHudPanel>
+  );
+
+  const arenaBody = (
+    <>
+      <ArenaTrackLayer tracks={tracks} gates={gates} mode="semaphore" />
+
+      {exitingCards}
+
+      {processes.map((p, idx) => {
+        const queueIndex = waitQueue.indexOf(idx);
+        let queuePos = null;
+        if (queueIndex !== -1) {
+          queuePos = queueIndex + 1;
+        }
+        return (
+          <ProcessCard
+            key={`proc-${p.id}`}
+            process={p}
+            top={p.laneTop}
+            isExiting={false}
+            mode="semaphore"
+            queuePos={queuePos}
+          />
+        );
+      })}
+
+      <CriticalSectionZone
+        mode="semaphore"
+        bays={bays}
+        sharedBalance={balance}
+        expectedBalance={expectedBalance}
+        incrementValue={incrementValue}
+        drift={0}
+        vaultPulse={isPulsing}
+        alarmActive={false}
+      />
+    </>
+  );
+
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="semaphore"
+    />
+  );
+
+  const codeViewerNode = (
+    <CodeViewer title="semaphore.c" code={code} processes={processes} maxLine={WAKEUP_LINE} mode="semaphore" />
+  );
+
+  if (isCompactLandscape) {
+    return (
+      <CompactSimLayout
+        title="Counting Semaphores"
+        trackCount={threadCount}
+        arenaClassName={`sim-arena tracks-${threadCount}`}
+        arenaContent={arenaBody}
+        hudPanel={hudPanelNode}
+        guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#conditional-variables', label: 'Continue Reading: Conditional Variables' }}
+        codePanel={codeViewerNode}
+        maxLine={WAKEUP_LINE}
+        processes={processes}
+        onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
+        simMode="semaphore"
+        configModal={<SimulationConfigModal mode="semaphore" />}
+      />
+    );
+  }
+
   return (
     <section className="sim-container">
       <div className={`sim-arena tracks-${threadCount}`}>
@@ -413,60 +509,13 @@ export default function SemaphorePage() {
           </div>
         )}
 
-        <StateHudPanel title="Shared Variables" className="mutex-mode-hud semaphore-mode-hud">
-          <HudRow label="S (permits)" labelColor={HUD_COLORS.label} value={s} valueColor={sColor} />
-          <HudRow label="active_in_cs" labelColor={HUD_COLORS.label} value={`${activeCount} / ${initialSemaphore}`} valueColor={activeColor} />
-          <HudRow label="wait_queue" labelColor={HUD_COLORS.label} value={queueText} valueColor={queueColor} />
-          <HudRow label="wasted_spins" labelColor={HUD_COLORS.label} value={0} valueColor={STATE_OPEN} />
-        </StateHudPanel>
-
-        <ArenaTrackLayer tracks={tracks} gates={gates} mode="semaphore" />
-
-        {exitingCards}
-
-        {processes.map((p, idx) => {
-          const queueIndex = waitQueue.indexOf(idx);
-          const queuePos = queueIndex !== -1 ? queueIndex + 1 : null;
-          return (
-            <ProcessCard
-              key={`proc-${p.id}`}
-              process={p}
-              top={p.laneTop}
-              isExiting={false}
-              mode="semaphore"
-              queuePos={queuePos}
-            />
-          );
-        })}
-
-        <CriticalSectionZone
-          mode="semaphore"
-          bays={bays}
-          sharedBalance={balance}
-          expectedBalance={expectedBalance}
-          incrementValue={incrementValue}
-          drift={0}
-          vaultPulse={isPulsing}
-          alarmActive={false}
-        />
+        {hudPanelNode}
+        {arenaBody}
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="semaphore"
-        />
-
-        <CodeViewer title="semaphore.c" code={code} processes={processes} maxLine={WAKEUP_LINE} mode="semaphore" />
+        {controlsNode}
+        {codeViewerNode}
       </footer>
 
       <Link to="/os/sync#conditional-variables" className="continue-reading-btn" title="Continue to Conditional Variables section">

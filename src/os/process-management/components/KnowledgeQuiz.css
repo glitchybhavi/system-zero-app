@@ -43,7 +43,7 @@
 .quiz-title-text {
   font-size: 1.35rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--pm-text-white);
   margin: 0;
 }
 
@@ -60,7 +60,7 @@
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  color: var(--pm-text-slate);
 }
 
 .completed-badge-pill {
@@ -71,6 +71,7 @@
 }
 
 /* Loading & Error States */
+
 .quiz-loading-box,
 .quiz-error-box {
   display: flex;
@@ -114,6 +115,7 @@
 }
 
 /* Quiz Form Layout */
+
 .quiz-form {
   display: flex;
   flex-direction: column;
@@ -121,6 +123,7 @@
 }
 
 /* Question Cards */
+
 .quiz-question-card {
   background: rgba(30, 41, 59, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -177,6 +180,7 @@
 }
 
 /* Radio Options Container */
+
 .options-container {
   display: flex;
   flex-direction: column;
@@ -265,6 +269,7 @@
 }
 
 /* Explanation Box */
+
 .explanation-box {
   margin-top: 14px;
   padding: 12px 16px;
@@ -296,6 +301,7 @@
 }
 
 /* Graded Summary Banner */
+
 .quiz-score-banner {
   display: flex;
   align-items: center;
@@ -328,6 +334,7 @@
 }
 
 /* Bottom Action Row */
+
 .quiz-form-footer {
   display: flex;
   justify-content: flex-end;
@@ -372,6 +379,7 @@
 }
 
 /* Modal Backdrop & Card */
+
 .quiz-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -421,11 +429,11 @@
 .modal-title {
   margin: 0;
   font-size: 1.25rem;
-  color: #ffffff;
+  color: var(--pm-text-white);
 }
 
 .modal-description {
-  color: #94a3b8;
+  color: var(--pm-text-slate);
   font-size: 0.92rem;
   line-height: 1.5;
   margin-bottom: 24px;
@@ -448,12 +456,12 @@
 }
 
 .modal-btn-secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  background: var(--pm-glass-btn);
+  color: var(--pm-text-body);
 }
 
 .modal-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--pm-glass-btn-hover);
 }
 
 .modal-btn-primary {
@@ -466,6 +474,7 @@
 }
 
 /* Toast Notifications */
+
 .quiz-toast {
   position: fixed;
   top: 24px;
@@ -553,86 +562,57 @@
 /* ==========================================================================
    LIGHT MODE OVERRIDES FOR KNOWLEDGE QUIZ
    ========================================================================== */
-html.light .quiz-panel,
-.light .quiz-panel {
+
+html.light .quiz-panel {
   background: #FFFFFF;
   border-color: rgba(10, 37, 64, 0.08);
   color: #0A2540;
   box-shadow: 0 4px 24px rgba(10, 37, 64, 0.05);
 }
 
-html.light .quiz-header-row,
-.light .quiz-header-row {
+html.light .quiz-header-row {
   border-bottom-color: rgba(10, 37, 64, 0.08);
 }
 
-html.light .quiz-title-text,
-.light .quiz-title-text {
-  color: #0A2540;
-}
-
-html.light .meta-pill,
-.light .meta-pill {
+html.light .meta-pill {
   background: #F8FAFC;
   border-color: rgba(10, 37, 64, 0.1);
-  color: #4F566B;
 }
 
-html.light .quiz-summary-card,
-.light .quiz-summary-card {
+html.light .quiz-summary-card {
   background: #F8FAFC;
   border-color: rgba(10, 37, 64, 0.08);
 }
 
-html.light .score-num,
-.light .score-num {
+html.light .score-num {
   color: #0A2540;
 }
 
-html.light .score-label,
-.light .score-label {
+html.light .score-label {
   color: #4F566B;
 }
 
-html.light .quiz-modal-card,
-.light .quiz-modal-card {
+html.light .quiz-modal-card {
   background: #FFFFFF;
   border-color: rgba(10, 37, 64, 0.12);
   color: #0A2540;
   box-shadow: 0 20px 50px rgba(10, 37, 64, 0.15);
 }
 
-html.light .modal-title,
-.light .modal-title {
-  color: #0A2540;
-}
-
-html.light .modal-description,
-.light .modal-description {
-  color: #4F566B;
-}
-
-html.light .modal-btn-secondary,
-.light .modal-btn-secondary {
-  background: #F1F5F9;
+html.light .modal-btn-secondary {
   border-color: rgba(10, 37, 64, 0.12);
-  color: #334155;
 }
 
-html.light .modal-btn-secondary:hover,
-.light .modal-btn-secondary:hover {
-  background: #E2E8F0;
+html.light .modal-btn-secondary:hover {
   color: #0A2540;
 }
 
-html.light .quiz-retake-btn,
-.light .quiz-retake-btn {
+html.light .quiz-retake-btn {
   background: #F1F5F9;
   border-color: rgba(10, 37, 64, 0.12);
   color: #0A2540;
 }
 
-html.light .quiz-retake-btn:hover,
-.light .quiz-retake-btn:hover {
+html.light .quiz-retake-btn:hover {
   background: #E2E8F0;
 }

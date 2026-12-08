@@ -9,6 +9,8 @@ import CriticalSectionZone from '../base/CriticalSectionZone';
 import SimulationControls from '../base/SimulationControls';
 import CodeViewer from '../base/CodeViewer';
 import SimulationConfigModal from '../base/SimulationConfigModal';
+import CompactSimLayout from '../base/CompactSimLayout';
+import useCompactLandscape from '../base/useCompactLandscape';
 import { StateHudPanel, HudRow } from '../base/SyncPanels';
 import {
   INITIAL_BALANCE,
@@ -59,6 +61,7 @@ export default function PetersonPage() {
 
 
   const syncUI = useContext(SyncUIContext);
+  const { isCompactLandscape } = useCompactLandscape();
   const initialBalance = useSelector((state) => state.config?.initialBalance ?? state.raceCondition?.initialBalance ?? INITIAL_BALANCE);
   const incrementValue = useSelector((state) => state.config?.incrementValue ?? state.raceCondition?.incrementValue ?? INCREMENT_VALUE);
   const configVersion = useSelector((state) => state.config?.configVersion ?? 0);
@@ -288,6 +291,80 @@ export default function PetersonPage() {
     { line: 5, text: 'flag[i] = false;' },
   ];
 
+  const hudPanelNode = (
+    <StateHudPanel title="Shared Variables">
+      <HudRow label="flag[0]" labelColor={processes[0]?.color || THREAD_COLORS[0]} value={String(flag[0])} valueColor={flag0Color} />
+      <HudRow label="flag[1]" labelColor={processes[1]?.color || THREAD_COLORS[1]} value={String(flag[1])} valueColor={flag1Color} />
+      <HudRow label="turn" labelColor={HUD_COLORS.label} value={turn} valueColor={HUD_COLORS.info} />
+    </StateHudPanel>
+  );
+
+  const arenaBody = (
+    <>
+      <ArenaTrackLayer tracks={TRACKS} gate0Locked={p0GateLocked} gate1Locked={p1GateLocked} />
+
+      {exitingCards}
+
+      {processCards}
+
+      <CriticalSectionZone
+        busPacket0={packet0}
+        busPacket1={packet1}
+        sharedBalance={balance}
+        expectedBalance={expectedBalance}
+        incrementValue={incrementValue}
+        drift={0}
+        vaultPulse={isPulsing}
+        alarmActive={false}
+      />
+    </>
+  );
+
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={shownProcesses}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+    />
+  );
+
+  const codeViewerNode = (
+    <CodeViewer title="peterson.c" code={code} processes={shownProcesses} maxLine={CLEAR_FLAG_LINE} />
+  );
+
+  if (isCompactLandscape) {
+    return (
+      <CompactSimLayout
+        title="Peterson's Algorithm"
+        trackCount={2}
+        arenaClassName="sim-arena"
+        arenaContent={arenaBody}
+        hudPanel={hudPanelNode}
+        guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#mutex-locks', label: 'Continue Reading: Mutex Locks' }}
+        codePanel={codeViewerNode}
+        maxLine={CLEAR_FLAG_LINE}
+        processes={shownProcesses}
+        onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
+        configModal={<SimulationConfigModal />}
+      />
+    );
+  }
+
   return (
     <section className="sim-container">
       <div className="sim-arena">
@@ -296,45 +373,13 @@ export default function PetersonPage() {
             <span className="sim-guide-text">{getGuideText()}</span>
           </div>
         )}
-        <StateHudPanel title="Shared Variables">
-          <HudRow label="flag[0]" labelColor={processes[0]?.color || THREAD_COLORS[0]} value={String(flag[0])} valueColor={flag0Color} />
-          <HudRow label="flag[1]" labelColor={processes[1]?.color || THREAD_COLORS[1]} value={String(flag[1])} valueColor={flag1Color} />
-          <HudRow label="turn" labelColor={HUD_COLORS.label} value={turn} valueColor={HUD_COLORS.info} />
-        </StateHudPanel>
-
-        <ArenaTrackLayer tracks={TRACKS} gate0Locked={p0GateLocked} gate1Locked={p1GateLocked} />
-
-        {exitingCards}
-
-        {processCards}
-
-        <CriticalSectionZone
-          busPacket0={packet0}
-          busPacket1={packet1}
-          sharedBalance={balance}
-          expectedBalance={expectedBalance}
-          incrementValue={incrementValue}
-          drift={0}
-          vaultPulse={isPulsing}
-          alarmActive={false}
-        />
+        {hudPanelNode}
+        {arenaBody}
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={shownProcesses}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-        />
-
-        <CodeViewer title="peterson.c" code={code} processes={shownProcesses} maxLine={CLEAR_FLAG_LINE} />
+        {controlsNode}
+        {codeViewerNode}
       </footer>
 
       <Link to="/os/sync#mutex-locks" className="continue-reading-btn" title="Continue to Mutex Locks section">

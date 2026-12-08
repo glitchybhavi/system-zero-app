@@ -12,6 +12,12 @@
     --accent-primary: #FF8A00; 
     --accent-secondary: #89CFF0;
     --border-color: rgba(10, 37, 64, 0.08);
+    --ui-ink: #0A2540;
+    --ui-ink-soft: #0A2540;
+    --ui-ink-alt: #0A2540;
+    --ui-ink-deep: #09090b;
+    --ui-muted-gray: #4F566B;
+    --ui-muted-slate: #4F566B;
   }
 
   .dark {
@@ -23,6 +29,12 @@
     --accent-primary: #5D5FEF; 
     --accent-secondary: #00E5FF;
     --border-color: rgba(255, 255, 255, 0.08);
+    --ui-ink: #ffffff;
+    --ui-ink-soft: #f8fafc;
+    --ui-ink-alt: #f1f5f9;
+    --ui-ink-deep: #fafafa;
+    --ui-muted-gray: #9ca3af;
+    --ui-muted-slate: #94a3b8;
   }
 
   html {
