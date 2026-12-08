@@ -33,8 +33,8 @@
 
 .psync-hub .theory-sticky-header.is-stuck {
   background: rgba(9, 9, 11, 0.35);
-  backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
   border-bottom: none;
   box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6);
 }
@@ -108,8 +108,8 @@
     0 8px 32px -4px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
 }
 
 .psync-hub .theory-toolbar:focus-within {
@@ -232,8 +232,8 @@
   gap: 22px;
   scroll-margin-top: 190px;
   background: rgba(15, 15, 18, 0.92);
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -363,8 +363,8 @@
     0 12px 28px -6px rgba(0, 0, 0, 0.7),
     0 4px 12px -2px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
   display: flex;
   flex-direction: column;
@@ -538,8 +538,8 @@
   color: #a1a1aa;
   font-size: 15px;
   box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .psync-hub .theory-pagination {
@@ -553,8 +553,8 @@
   border: 1px solid rgba(255, 255, 255, 0.065);
   border-radius: 18px;
   box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .psync-hub .theory-page-buttons {
@@ -622,8 +622,8 @@ html.light .psync-hub .theory-sticky-header.is-stuck,
 .process-sync-root.light .psync-hub .theory-sticky-header.is-stuck,
 .process-sync-root[data-theme="light"] .psync-hub .theory-sticky-header.is-stuck {
   background: rgba(248, 250, 252, 0.72);
-  backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
   border-bottom: none;
   box-shadow: 0 16px 28px -12px rgba(10, 37, 64, 0.08);
 }
@@ -673,8 +673,8 @@ html[data-theme="light"] .psync-hub .theory-toolbar,
   box-shadow:
     0 8px 32px -4px rgba(10, 37, 64, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
 }
 
 html.light .psync-hub .theory-toolbar:focus-within,
@@ -773,8 +773,8 @@ html[data-theme="light"] .psync-hub .theory-section,
   border: 1px solid rgba(10, 37, 64, 0.08);
   border-radius: 26px;
   box-shadow: 0 16px 44px -10px rgba(10, 37, 64, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 html.light .psync-hub .theory-card-header-bar,

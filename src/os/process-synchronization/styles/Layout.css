@@ -2415,8 +2415,8 @@ html[data-theme="light"] .boot-system-btn:hover,
   position: fixed;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3204,8 +3204,8 @@ html[data-theme="light"] .code-col-label,
   justify-content: center;
   padding: 24px;
   background: rgba(10, 10, 14, 0.92);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .portrait-rotate-card {
