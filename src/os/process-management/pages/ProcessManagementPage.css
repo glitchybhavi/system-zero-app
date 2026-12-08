@@ -9,6 +9,7 @@
 }
 
 /* ---------- Breadcrumb ---------- */
+
 .pm-breadcrumb {
   display: flex;
   align-items: center;
@@ -21,7 +22,7 @@
 }
 
 .pm-breadcrumb-link {
-  color: #8A9088;
+  color: var(--pm-text-muted-alt);
   text-decoration: none;
   transition: color 0.15s ease;
 }
@@ -36,11 +37,12 @@
 }
 
 .pm-breadcrumb-current {
-  color: #D9DBD4;
+  color: var(--pm-text-ink);
   font-weight: 600;
 }
 
 /* ---------- Prev / Next Navigation ---------- */
+
 .pm-prev-next {
   display: flex;
   justify-content: space-between;
@@ -75,7 +77,7 @@
 
 .pm-nav-card:hover {
   border-color: rgba(255, 255, 255, 0.25);
-  background-color: #242C30;
+  background-color: var(--pm-surface-slate);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
@@ -85,20 +87,20 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #4C7EA8;
+  color: var(--pm-accent-blue);
 }
 
 .pm-nav-title {
   font-size: 15px;
   font-weight: 600;
-  color: #D9DBD4;
+  color: var(--pm-text-ink);
   line-height: 1.4;
 }
 
 .pm-nav-badge {
   font-size: 11px;
   font-weight: 700;
-  color: #8A9088;
+  color: var(--pm-text-muted-alt);
   background-color: rgba(255, 255, 255, 0.06);
   padding: 3px 10px;
   border-radius: var(--radius-pill);
@@ -112,6 +114,7 @@
 }
 
 /* ---------- Responsive ---------- */
+
 @media (max-width: 768px) {
   .pm-breadcrumb {
     padding: 70px 20px 0;
@@ -139,58 +142,31 @@
 /* ==========================================================================
    LIGHT MODE OVERRIDES FOR PM PAGE
    ========================================================================== */
+
 html.light .pm-page-root,
-.light .pm-page-root,
 .pm-page-root.light {
   background-color: #F6F9FC;
 }
 
-html.light .pm-breadcrumb-link,
-.light .pm-breadcrumb-link {
-  color: #4F566B;
-}
-
-html.light .pm-breadcrumb-link:hover,
-.light .pm-breadcrumb-link:hover {
+html.light .pm-breadcrumb-link:hover {
   color: #0284c7;
 }
 
-html.light .pm-breadcrumb-sep,
-.light .pm-breadcrumb-sep {
+html.light .pm-breadcrumb-sep {
   color: #94A3B8;
 }
 
-html.light .pm-breadcrumb-current,
-.light .pm-breadcrumb-current {
-  color: #0A2540;
-}
-
-html.light .pm-nav-card,
-.light .pm-nav-card {
+html.light .pm-nav-card {
   background-color: #FFFFFF;
   border-color: rgba(10, 37, 64, 0.08);
   box-shadow: 0 2px 8px rgba(10, 37, 64, 0.04);
 }
 
-html.light .pm-nav-card:hover,
-.light .pm-nav-card:hover {
-  background-color: #F8FAFC;
+html.light .pm-nav-card:hover {
   border-color: rgba(2, 132, 199, 0.4);
   box-shadow: 0 8px 24px rgba(10, 37, 64, 0.08);
 }
 
-html.light .pm-nav-direction,
-.light .pm-nav-direction {
-  color: #0284c7;
-}
-
-html.light .pm-nav-title,
-.light .pm-nav-title {
-  color: #0A2540;
-}
-
-html.light .pm-nav-badge,
-.light .pm-nav-badge {
-  color: #4F566B;
+html.light .pm-nav-badge {
   background-color: rgba(10, 37, 64, 0.06);
 }

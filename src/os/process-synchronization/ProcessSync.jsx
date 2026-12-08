@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLocation, Routes, Route } from 'react-router-dom';
 import Navbar from '../../landingPage/Navbar';
 import Sidebar from './base/Sidebar';
@@ -26,10 +26,6 @@ export default function ProcessSync() {
 
   const isTheoryHub = location.pathname === '/os/sync' || location.pathname === '/os/sync/';
   const useCompactShell = !isTheoryHub && isCompactLandscape;
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
 
   let rootClass = 'process-sync-root';
   if (!isTheoryHub) {

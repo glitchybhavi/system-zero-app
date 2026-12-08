@@ -1,7 +1,7 @@
 .footer {
   background-color: var(--bg-base);
   color: var(--text-main);
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', Roboto, sans-serif; /*Segeo UI for windows, SF Pro for Apple devices*/
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', Roboto, sans-serif;
   padding: 6rem 5% 2rem;
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
   transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
 }
 
-.dark .footer {
+html.dark .footer {
   background-color: #000000;
 }
 
@@ -98,7 +98,7 @@
   user-select: none;
 }
 
-.dark .footer-middle-section h1 {
+html.dark .footer-middle-section h1 {
   color: #14141e;
 }
 

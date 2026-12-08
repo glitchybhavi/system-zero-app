@@ -42,13 +42,13 @@
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--pm-text-white);
 }
 
 .subtopic-quiz-desc {
   margin: 0;
   font-size: 0.86rem;
-  color: #94a3b8;
+  color: var(--pm-text-slate);
 }
 
 .subtopic-score-pill {
@@ -69,6 +69,7 @@
 }
 
 /* Ensure options strictly stack vertically one under one */
+
 .subtopic-quiz-form .options-container {
   display: flex !important;
   flex-direction: column !important;
@@ -126,54 +127,35 @@
 }
 
 .subtopic-retry-btn {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--pm-glass-btn);
   color: #cbd5e1;
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .subtopic-retry-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--pm-glass-btn-hover);
 }
 
 /* ==========================================================================
    LIGHT MODE OVERRIDES FOR SUBTOPIC QUIZ FORM
    ========================================================================== */
-html.light .subtopic-quiz-wrapper,
-.light .subtopic-quiz-wrapper {
+
+html.light .subtopic-quiz-wrapper {
   background: #FFFFFF;
   border-color: rgba(2, 132, 199, 0.25);
   box-shadow: 0 4px 20px rgba(10, 37, 64, 0.06);
 }
 
-html.light .subtopic-quiz-header,
-.light .subtopic-quiz-header {
+html.light .subtopic-quiz-header {
   border-bottom-color: rgba(10, 37, 64, 0.08);
 }
 
-html.light .subtopic-quiz-title,
-.light .subtopic-quiz-title {
-  color: #0A2540;
-}
-
-html.light .subtopic-quiz-desc,
-.light .subtopic-quiz-desc {
-  color: #4F566B;
-}
-
-html.light .subtopic-retry-btn,
-.light .subtopic-retry-btn {
-  background: #F1F5F9;
+html.light .subtopic-retry-btn {
   color: #0A2540;
   border-color: rgba(10, 37, 64, 0.15);
 }
 
-html.light .subtopic-retry-btn:hover,
-.light .subtopic-retry-btn:hover {
-  background: #E2E8F0;
-}
-
-html.light .subtopic-validation-msg,
-.light .subtopic-validation-msg {
+html.light .subtopic-validation-msg {
   color: #92400e;
   background: #FEF3C7;
   border-color: #FCD34D;

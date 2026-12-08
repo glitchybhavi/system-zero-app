@@ -11,6 +11,7 @@ import { ProgressProvider } from './context/ProgressContext';
 import '../process-synchronization/styles/theme.css';
 import '../process-synchronization/styles/Layout.css';
 import '../process-synchronization/styles/animations.css';
+import './styles/pmTokens.css';
 
 export default function ProcessManagement() {
   const location = useLocation();
