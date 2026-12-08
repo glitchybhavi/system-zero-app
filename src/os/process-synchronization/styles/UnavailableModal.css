@@ -99,10 +99,6 @@
   font-size: 18px;
 }
 
-/* ==========================================================================
-   LIGHT MODE STYLES
-   ========================================================================== */
-
 html.light .modal-backdrop,
 html[data-theme="light"] .modal-backdrop,
 .process-sync-root.light .modal-backdrop,

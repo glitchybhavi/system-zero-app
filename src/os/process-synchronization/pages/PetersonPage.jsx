@@ -320,6 +320,21 @@ export default function PetersonPage() {
     </>
   );
 
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={shownProcesses}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+    />
+  );
+
   const codeViewerNode = (
     <CodeViewer title="peterson.c" code={code} processes={shownProcesses} maxLine={CLEAR_FLAG_LINE} />
   );
@@ -333,9 +348,18 @@ export default function PetersonPage() {
         arenaContent={arenaBody}
         hudPanel={hudPanelNode}
         guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#mutex-locks', label: 'Continue Reading: Mutex Locks' }}
         codePanel={codeViewerNode}
+        maxLine={CLEAR_FLAG_LINE}
         processes={shownProcesses}
         onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
         configModal={<SimulationConfigModal />}
       />
     );
@@ -354,19 +378,7 @@ export default function PetersonPage() {
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={shownProcesses}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-        />
-
+        {controlsNode}
         {codeViewerNode}
       </footer>
 

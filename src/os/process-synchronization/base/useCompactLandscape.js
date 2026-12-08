@@ -1,13 +1,22 @@
 import { useState, useEffect } from 'react';
 
 const COMPACT_LANDSCAPE_QUERY = '(orientation: landscape) and (max-height: 500px)';
-const PHONE_PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 600px)';
+const PHONE_PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 900px)';
 
 function getMatches(query) {
   if (typeof window === 'undefined' || !window.matchMedia) {
     return false;
   }
   return window.matchMedia(query).matches;
+}
+
+export function triggerHaptic(enabled) {
+  if (!enabled) {
+    return;
+  }
+  if (typeof navigator !== 'undefined') {
+    navigator.vibrate?.(12);
+  }
 }
 
 export default function useCompactLandscape() {
@@ -26,7 +35,6 @@ export default function useCompactLandscape() {
     const landscapeMedia = window.matchMedia(COMPACT_LANDSCAPE_QUERY);
     const portraitMedia = window.matchMedia(PHONE_PORTRAIT_QUERY);
 
-    // Keep React layout state in sync when viewport rotates or resizes
     function handleChange() {
       setIsCompactLandscape(landscapeMedia.matches);
       setIsPhonePortrait(portraitMedia.matches);

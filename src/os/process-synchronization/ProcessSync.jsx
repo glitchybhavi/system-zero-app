@@ -50,8 +50,13 @@ export default function ProcessSync() {
     portraitNotice = (
       <div className="portrait-rotate-prompt" role="dialog" aria-label="Rotate device notice">
         <div className="portrait-rotate-card">
+          <div className="rotate-phone-stage" aria-hidden="true">
+            <div className="rotate-phone-device">
+              <span className="rotate-phone-bar" />
+            </div>
+          </div>
           <p className="portrait-rotate-text">
-            Rotate your phone to landscape to use the simulator
+            Rotate your device to landscape to use the simulator
           </p>
           <button
             type="button"

@@ -672,6 +672,22 @@ export default function ProducerConsumerPage() {
     </>
   );
 
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="producer-consumer"
+    />
+  );
+
   const codeViewerNode = (
     <CodeViewer
       title="producer_consumer.c"
@@ -694,9 +710,18 @@ export default function ProducerConsumerPage() {
         arenaContent={arenaBody}
         hudPanel={hudPanelNode}
         guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#readers-writers', label: 'Continue Reading: Readers–Writers' }}
         codePanel={codeViewerNode}
+        maxLine={SIGNAL_OTHER_LINE}
         processes={processes}
         onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
         simMode="producer-consumer"
         configModal={<SimulationConfigModal mode="producer-consumer" />}
       />
@@ -717,20 +742,7 @@ export default function ProducerConsumerPage() {
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="producer-consumer"
-        />
-
+        {controlsNode}
         {codeViewerNode}
       </footer>
 

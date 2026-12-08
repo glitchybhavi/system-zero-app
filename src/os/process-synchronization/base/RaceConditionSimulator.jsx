@@ -32,7 +32,7 @@ const TRACKS = [
 
 const NO_PACKET = { type: null, id: 0, color: '', value: null };
 
-export default function RaceConditionSimulator({ children }) {
+export default function RaceConditionSimulator({ children, continueLink }) {
   const syncUI = useContext(SyncUIContext);
   const dispatch = useDispatch();
   const { isCompactLandscape } = useCompactLandscape();
@@ -225,6 +225,21 @@ export default function RaceConditionSimulator({ children }) {
     </>
   );
 
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={handleSetSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={handleReset}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+    />
+  );
+
   const codeViewerNode = (
     <CodeViewer title="deposit.c" code={code} processes={processes} maxLine={STORE_LINE} />
   );
@@ -238,9 +253,18 @@ export default function RaceConditionSimulator({ children }) {
         arenaContent={arenaBody}
         hudPanel={null}
         guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={continueLink}
         codePanel={codeViewerNode}
+        maxLine={STORE_LINE}
         processes={processes}
         onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={handleReset}
         configModal={<SimulationConfigModal />}
       />
     );
@@ -258,19 +282,7 @@ export default function RaceConditionSimulator({ children }) {
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={handleSetSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={handleReset}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-        />
-
+        {controlsNode}
         {codeViewerNode}
       </footer>
 

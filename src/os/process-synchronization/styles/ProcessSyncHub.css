@@ -39,7 +39,6 @@
   box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6);
 }
 
-/* One UI smooth bottom gradient fade (prevents cut-off lines when scrolled) */
 .psync-hub .theory-sticky-header::after {
   content: "";
   position: absolute;
@@ -285,7 +284,6 @@
   line-height: 1.3;
 }
 
-/* Vibrant Bluish Pink, Orange, and Purple Type Gradients per Section */
 .psync-hub #concurrency .theory-card-title {
   background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #ec4899 100%);
   -webkit-background-clip: text;
@@ -1036,5 +1034,22 @@ html[data-theme="light"] .psync-hub .theory-page-info,
 
   .psync-hub .theory-subcard-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (min-width: 2400px) {
+  .psync-hub .theory-article {
+    max-width: 1460px;
+    gap: 32px;
+  }
+
+  .psync-hub .theory-card-title {
+    font-size: 1.75rem;
+  }
+
+  .psync-hub .theory-card-lead,
+  .psync-hub .theory-subcard-body,
+  .psync-hub .theory-conclusion {
+    font-size: 1.08rem;
   }
 }

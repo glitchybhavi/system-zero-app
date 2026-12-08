@@ -687,6 +687,22 @@ export default function ReadersWritersPage() {
     </>
   );
 
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="readers-writers"
+    />
+  );
+
   const codeViewerNode = (
     <CodeViewer
       title="readers_writers.c"
@@ -711,9 +727,18 @@ export default function ReadersWritersPage() {
         arenaContent={arenaBody}
         hudPanel={hudPanelNode}
         guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#conclusion', label: 'Continue Reading: Putting It All Together' }}
         codePanel={codeViewerNode}
+        maxLine={READER_MAX_LINE}
         processes={processes}
         onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
         simMode="readers-writers"
         configModal={<SimulationConfigModal mode="readers-writers" />}
       />
@@ -734,20 +759,7 @@ export default function ReadersWritersPage() {
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="readers-writers"
-        />
-
+        {controlsNode}
         {codeViewerNode}
       </footer>
 

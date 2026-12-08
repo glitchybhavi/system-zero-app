@@ -453,6 +453,22 @@ export default function SemaphorePage() {
     </>
   );
 
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="semaphore"
+    />
+  );
+
   const codeViewerNode = (
     <CodeViewer title="semaphore.c" code={code} processes={processes} maxLine={WAKEUP_LINE} mode="semaphore" />
   );
@@ -466,9 +482,18 @@ export default function SemaphorePage() {
         arenaContent={arenaBody}
         hudPanel={hudPanelNode}
         guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#conditional-variables', label: 'Continue Reading: Conditional Variables' }}
         codePanel={codeViewerNode}
+        maxLine={WAKEUP_LINE}
         processes={processes}
         onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
         simMode="semaphore"
         configModal={<SimulationConfigModal mode="semaphore" />}
       />
@@ -489,20 +514,7 @@ export default function SemaphorePage() {
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="semaphore"
-        />
-
+        {controlsNode}
         {codeViewerNode}
       </footer>
 

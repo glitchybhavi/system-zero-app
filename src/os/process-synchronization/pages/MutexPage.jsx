@@ -343,6 +343,22 @@ export default function MutexPage() {
     </>
   );
 
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="mutex"
+    />
+  );
+
   const codeViewerNode = (
     <CodeViewer title="mutex.c" code={code} processes={processes} maxLine={RELEASE_LINE} mode="mutex" />
   );
@@ -356,9 +372,18 @@ export default function MutexPage() {
         arenaContent={arenaBody}
         hudPanel={hudPanelNode}
         guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#semaphores', label: 'Continue Reading: Semaphores' }}
         codePanel={codeViewerNode}
+        maxLine={RELEASE_LINE}
         processes={processes}
         onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
         simMode="mutex"
         configModal={<SimulationConfigModal mode="mutex" />}
       />
@@ -379,20 +404,7 @@ export default function MutexPage() {
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="mutex"
-        />
-
+        {controlsNode}
         {codeViewerNode}
       </footer>
 
