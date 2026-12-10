@@ -29,10 +29,13 @@ function IsaDesignContent() {
 
     if (validSections.includes(subRoute)) {
       setActiveSection(subRoute);
-      const element = document.getElementById(subRoute);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      const rafId = requestAnimationFrame(() => {
+        const element = document.getElementById(subRoute);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      return () => cancelAnimationFrame(rafId);
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -61,10 +64,14 @@ function IsaDesignContent() {
 
   const handleNavClick = (sectionId) => {
     setActiveSection(sectionId);
-    navigate(`/arch/isa/${sectionId}`);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    const targetPath = `/arch/isa/${sectionId}`;
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
 
@@ -215,22 +222,22 @@ function IsaDesignContent() {
         </div>
 
         {/* SECTION 1: 16-BIT INSTRUCTION WORD FORMAT */}
-        <section id="format">
+        <section id="format" className="scroll-mt-20">
           <InstructionFormatSection />
         </section>
 
         {/* SECTION 2: INSTRUCTION CYCLE & TIMING */}
-        <section id="cycle">
+        <section id="cycle" className="scroll-mt-20">
           <InstructionCycleSection />
         </section>
 
         {/* SECTION 3: CONTROL UNIT & 3-TO-8 DECODER */}
-        <section id="control">
+        <section id="control" className="scroll-mt-20">
           <ControlUnitSection />
         </section>
 
         {/* SECTION 4: DATAPATH & ALU EXECUTION */}
-        <section id="datapath">
+        <section id="datapath" className="scroll-mt-20">
           <DataPathSection />
         </section>
 

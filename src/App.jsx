@@ -24,6 +24,8 @@ function PageLoader() {
   );
 }
 
+const SECTION_SUBROUTES = /^\/(arch\/isa\/(format|cycle|control|datapath)|os\/disk\/(platter|trajectory|benchmark))\/?$/;
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -31,6 +33,7 @@ function ScrollToTop() {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
+    if (SECTION_SUBROUTES.test(pathname)) return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname]);
 

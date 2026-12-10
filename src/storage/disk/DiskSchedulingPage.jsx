@@ -58,10 +58,13 @@ function DiskSchedulingContent() {
 
     if (validSections.includes(subRoute)) {
       setActiveLab(subRoute);
-      const element = document.getElementById(subRoute);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      const rafId = requestAnimationFrame(() => {
+        const element = document.getElementById(subRoute);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      return () => cancelAnimationFrame(rafId);
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -90,10 +93,14 @@ function DiskSchedulingContent() {
 
   const handleNavClick = (sectionId) => {
     setActiveLab(sectionId);
-    navigate(`/os/disk/${sectionId}`);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    const targetPath = `/os/disk/${sectionId}`;
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
 
@@ -261,7 +268,7 @@ function DiskSchedulingContent() {
         </div>
 
         {/* SECTION 1: 3D PLATTER & ACTUATOR ARM */}
-        <section id="platter" className="w-full min-h-screen py-24 px-6 border-b border-borderLine flex items-center justify-center">
+        <section id="platter" className="w-full min-h-screen py-24 px-6 border-b border-borderLine flex items-center justify-center scroll-mt-20">
           <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
             
             <div className="w-full md:w-1/2 flex justify-center">
@@ -279,7 +286,7 @@ function DiskSchedulingContent() {
         </section>
 
         {/* SECTION 2: TRAVERSAL TRAJECTORY CHART & ALGORITHM COMPARISON */}
-        <section id="trajectory" className="w-full min-h-screen py-24 px-6 border-b border-borderLine flex flex-col items-center">
+        <section id="trajectory" className="w-full min-h-screen py-24 px-6 border-b border-borderLine flex flex-col items-center scroll-mt-20">
           <div className="w-full max-w-4xl mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -307,7 +314,7 @@ function DiskSchedulingContent() {
           <DiskSeekChart scheduleResult={scheduleResult} currentStepIndex={currentStepIndex} />
 
           {/* Comparative Benchmark Matrix Section */}
-          <div id="benchmark" className="w-full max-w-4xl mt-14 pt-8 border-t border-borderLine">
+          <div id="benchmark" className="w-full max-w-4xl mt-14 pt-8 border-t border-borderLine scroll-mt-24">
             <div className="flex items-center justify-between mb-3">
               <div className="text-xs font-mono text-textMuted uppercase tracking-wider">
                 Comparative Benchmark for Current Queue:
