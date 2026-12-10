@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
 import { Terminal, Code, Cpu } from 'lucide-react';
+import { fitCameraToContainer } from './threeResize';
 
 export default function IdeView() {
   const mountRef = useRef(null);
@@ -24,8 +25,8 @@ export default function IdeView() {
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    fitCameraToContainer(camera, renderer, container, 45);
+    while (container.firstChild) container.removeChild(container.firstChild);
     container.appendChild(renderer.domElement);
 
     const ramBoardMat = new THREE.MeshStandardMaterial({ color: 0x002211, roughness: 0.9, metalness: 0.1 });
@@ -118,9 +119,7 @@ export default function IdeView() {
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      fitCameraToContainer(camera, renderer, container, 45);
     };
 
     window.addEventListener('resize', handleResize);
@@ -147,23 +146,29 @@ export default function IdeView() {
 
   }, []);
 
+  const toggleLine = (line) => {
+    setHoveredLine((prev) => (prev === line ? null : line));
+  };
+
   return (
-    <section className="min-h-screen pt-4 pb-24 bg-background relative z-10">
+    <section className="landing-ide-section min-h-[100svh] pt-4 pb-24 bg-background relative z-10">
 
       {/* UPDATED HEADER: Matches CurriculumCards styling perfectly */}
-      <div className="max-w-7xl mx-auto px-6 mb-16 text-center">
+      <div className="landing-ide-header max-w-7xl mx-auto px-6 mb-16 text-center">
         <span className="font-mono text-primary font-bold tracking-widest text-sm mb-4 block uppercase">
           [ The Interface ]
         </span>
-        <h2 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
+        <h2 className="landing-ide-heading text-4xl md:text-6xl font-bold mb-6 tracking-tight">
           Connect code to <span className="italic text-textMuted">hardware.</span>
         </h2>
-        <p className="text-xl text-textMuted max-w-2xl mx-auto leading-relaxed">
-          Hover over the specific lines of code in the IDE to see exactly where and how it interacts with the physical memory in real-time.
+        <p className="landing-ide-desc text-xl text-textMuted max-w-2xl mx-auto leading-relaxed">
+          <span className="ide-helper-desktop">Hover over</span>
+          <span className="ide-helper-touch">Tap</span>{' '}
+          the specific lines of code in the IDE to see exactly where and how it interacts with the physical memory in real-time.
         </p>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="landing-ide-grid max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div className="rounded-2xl overflow-hidden border border-borderLine bg-[#0D1117] shadow-2xl">
           <div className="h-10 bg-[#161B22] flex items-center px-4 border-b border-[#30363D]">
             <div className="flex gap-2">
@@ -174,30 +179,34 @@ export default function IdeView() {
             <div className="flex-1 text-center text-[#8B949E] text-xs font-mono">memory_alloc.c</div>
           </div>
 
-          <div className="p-6 font-mono text-sm sm:text-base leading-relaxed text-[#C9D1D9] overflow-x-auto">
+          <div className="landing-ide-code p-6 font-mono text-sm sm:text-base leading-relaxed text-[#C9D1D9] overflow-x-auto">
             <div><span className="text-[#FF7B72]">#include</span> <span className="text-[#A5D6FF]">&lt;stdlib.h&gt;</span></div>
             <div className="mt-4"><span className="text-[#FF7B72]">int</span> <span className="text-[#D2A8FF]">main</span>() {"{"}</div>
 
-            <div className="pl-6 mt-2 text-[#8B949E]">// Allocate 2048 bytes (Hover below!)</div>
+            <div className="pl-6 mt-2 text-[#8B949E]">
+              // Allocate 2048 bytes (<span className="ide-helper-desktop">Hover</span><span className="ide-helper-touch">Tap</span> below!)
+            </div>
 
             <div
-              className="pl-6 py-1 cursor-pointer transition-colors duration-200 hover:bg-[#1F6FEB]/20 rounded group"
+              className={`pl-6 py-1 cursor-pointer transition-colors duration-200 hover:bg-[#1F6FEB]/20 rounded group ${hoveredLine === 'line-malloc-1' ? 'bg-[#1F6FEB]/20' : ''}`}
               onMouseEnter={() => setHoveredLine('line-malloc-1')}
               onMouseLeave={() => setHoveredLine(null)}
+              onClick={() => toggleLine('line-malloc-1')}
             >
               <span className="text-[#FF7B72]">void*</span> buffer_A = <span className="text-[#D2A8FF]">malloc</span>(<span className="text-[#79C0FF]">2048</span>);
-              <span className="opacity-0 group-hover:opacity-100 text-[#00ffcc] ml-4 transition-opacity duration-200 text-xs tracking-widest">
+              <span className={`${hoveredLine === 'line-malloc-1' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-[#00ffcc] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
                         // SHOOTING LASER ⬎
               </span>
             </div>
 
             <div
-              className="pl-6 py-1 cursor-pointer transition-colors duration-200 hover:bg-[#1F6FEB]/20 rounded group mt-2"
+              className={`pl-6 py-1 cursor-pointer transition-colors duration-200 hover:bg-[#1F6FEB]/20 rounded group mt-2 ${hoveredLine === 'line-malloc-2' ? 'bg-[#1F6FEB]/20' : ''}`}
               onMouseEnter={() => setHoveredLine('line-malloc-2')}
               onMouseLeave={() => setHoveredLine(null)}
+              onClick={() => toggleLine('line-malloc-2')}
             >
               <span className="text-[#FF7B72]">void*</span> buffer_B = <span className="text-[#D2A8FF]">malloc</span>(<span className="text-[#79C0FF]">4096</span>);
-              <span className="opacity-0 group-hover:opacity-100 text-[#00ffcc] ml-4 transition-opacity duration-200 text-xs tracking-widest">
+              <span className={`${hoveredLine === 'line-malloc-2' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-[#00ffcc] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
                         // SHOOTING LASER ⬎
               </span>
             </div>
@@ -205,12 +214,13 @@ export default function IdeView() {
             <div className="pl-6 mt-4 text-[#8B949E]">// Free up Buffer A to avoid memory leaks</div>
 
             <div
-              className="pl-6 py-1 cursor-pointer transition-colors duration-200 hover:bg-[#FF0044]/20 rounded group"
+              className={`pl-6 py-1 cursor-pointer transition-colors duration-200 hover:bg-[#FF0044]/20 rounded group ${hoveredLine === 'line-free' ? 'bg-[#FF0044]/20' : ''}`}
               onMouseEnter={() => setHoveredLine('line-free')}
               onMouseLeave={() => setHoveredLine(null)}
+              onClick={() => toggleLine('line-free')}
             >
               <span className="text-[#D2A8FF]">free</span>(buffer_A);
-              <span className="opacity-0 group-hover:opacity-100 text-[#ff0044] ml-4 transition-opacity duration-200 text-xs tracking-widest">
+              <span className={`${hoveredLine === 'line-free' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-[#ff0044] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
                         // CLEARING CHIP ⬎
               </span>
             </div>
@@ -230,7 +240,7 @@ export default function IdeView() {
           </div>
         </div>
 
-        <div className="relative h-[400px] lg:h-[500px] w-full bg-card rounded-2xl border border-borderLine shadow-inner overflow-hidden">
+        <div className="landing-ide-ram relative h-[400px] lg:h-[500px] w-full bg-card rounded-2xl border border-borderLine shadow-inner overflow-hidden">
           <div ref={mountRef} className="absolute inset-0 z-0" />
           <div className="absolute top-4 right-4 z-10 bg-background/80 backdrop-blur border border-borderLine px-3 py-1.5 rounded-md font-mono text-xs text-textMuted flex items-center gap-2 shadow-sm">
             <div className={`w-2 h-2 rounded-full ${hoveredLine ? (hoveredLine === 'line-free' ? 'bg-[#ff0044] animate-pulse' : 'bg-[#00ffcc] animate-pulse') : 'bg-textMuted'}`}></div>

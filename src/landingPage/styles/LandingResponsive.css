@@ -1,0 +1,314 @@
+.ide-helper-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .landing-os-canvas {
+    cursor: auto;
+  }
+
+  .custom-cursor,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .landing-hero {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 100svh;
+    overflow: hidden;
+    padding: 5.5rem clamp(0.85rem, 4vw, 2rem) 2rem;
+  }
+
+  .landing-hero .landing-hero-canvas {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    flex: 0 0 auto;
+    height: clamp(260px, 44svh, 420px);
+    margin-top: -0.25rem;
+  }
+
+  .landing-hero .landing-hero-text {
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .landing-hero .landing-hero-title {
+    font-size: clamp(3.25rem, 11.4vw, 5.75rem);
+    line-height: 0.9;
+    margin-bottom: 0.65rem;
+  }
+
+  .landing-hero .landing-hero-desc {
+    font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+    line-height: 2.45;
+    max-width: 30rem;
+    margin-inline: 0;
+  }
+
+  section.landing-phase-section {
+    height: auto;
+    padding: clamp(3.5rem, 8vw, 5rem) clamp(1rem, 5vw, 2rem);
+  }
+
+  .landing-phase-sticky {
+    position: static;
+    top: auto;
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1.5rem;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .landing-phase-sticky .landing-phase-canvas {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    height: 45svh;
+  }
+
+  .landing-phase-sticky .landing-phase-text {
+    width: 100%;
+    padding: 0;
+    text-align: center;
+  }
+
+  .landing-phase-sticky .landing-phase-text > div {
+    margin-inline: auto;
+  }
+
+  .landing-phase-sticky .landing-phase-heading,
+  .landing-os-overlay .landing-phase-heading {
+    font-size: clamp(1.85rem, 6vw, 3rem);
+    margin-bottom: 0.85rem;
+  }
+
+  .landing-phase-sticky .landing-phase-desc,
+  .landing-os-overlay .landing-phase-desc {
+    font-size: clamp(0.9rem, 2.3vw, 1rem);
+  }
+
+  section.landing-os-section {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 0;
+    gap: 1.5rem;
+    padding: clamp(3.5rem, 8vw, 5rem) clamp(1rem, 5vw, 2rem);
+  }
+
+  .landing-os-section .landing-os-canvas {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    height: 45svh;
+  }
+
+  .landing-os-section .landing-os-overlay {
+    position: relative;
+    inset: auto;
+  }
+
+  .landing-os-section .landing-os-overlay > div {
+    padding: 0;
+  }
+
+  .landing-os-section .landing-os-text {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  section.landing-ide-section {
+    padding: clamp(3.5rem, 8vw, 5rem) 0;
+    min-height: 0;
+  }
+
+  .landing-ide-section .landing-ide-header {
+    padding-inline: clamp(1rem, 5vw, 2rem);
+    margin-bottom: 2.25rem;
+  }
+
+  .landing-ide-section .landing-ide-heading {
+    font-size: clamp(1.9rem, 6vw, 3.25rem);
+  }
+
+  .landing-ide-section .landing-ide-desc {
+    font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  }
+
+  .landing-ide-section .landing-ide-grid {
+    padding-inline: clamp(1rem, 5vw, 2rem);
+    gap: 1.5rem;
+  }
+
+  .landing-ide-section .landing-ide-ram {
+    height: 45svh;
+    min-height: 260px;
+    max-height: 360px;
+  }
+
+  .ide-helper-desktop {
+    display: none;
+  }
+
+  .ide-helper-touch {
+    display: inline;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-hero {
+    padding: 5.5rem 0.85rem 1.5rem;
+  }
+
+  .landing-hero .landing-hero-desc {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    max-width: 22rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  section.landing-phase-section,
+  section.landing-os-section {
+    padding: 3.5rem 1rem;
+  }
+
+  .landing-phase-sticky,
+  section.landing-os-section {
+    gap: 1rem;
+  }
+
+  .landing-phase-sticky .landing-phase-badge,
+  .landing-os-section .landing-phase-badge {
+    margin-bottom: 0.75rem;
+    font-size: 0.68rem;
+  }
+
+  .landing-ide-section .landing-ide-code {
+    padding: 1rem;
+    font-size: 0.78rem;
+  }
+
+  .landing-ide-section .landing-ide-code > div {
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .landing-hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 100svh;
+    padding: 4rem 1.25rem 0.75rem;
+    gap: 1rem;
+  }
+
+  .landing-hero .landing-hero-text {
+    width: 48%;
+    max-width: 48%;
+    text-align: left;
+    margin-inline: 0;
+  }
+
+  .landing-hero .landing-hero-title {
+    font-size: clamp(1.75rem, 5.5vw, 2.75rem);
+    margin-bottom: 0.6rem;
+  }
+
+  .landing-hero .landing-hero-desc {
+    display: block;
+    -webkit-line-clamp: unset;
+    font-size: 0.82rem;
+    max-width: 24rem;
+    margin-inline: 0;
+  }
+
+  .landing-hero .landing-hero-canvas {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 55%;
+    height: 100%;
+    flex: none;
+  }
+
+  section.landing-phase-section,
+  section.landing-os-section {
+    padding: 0;
+  }
+
+  .landing-phase-sticky,
+  section.landing-os-section {
+    flex-direction: row;
+    align-items: center;
+    height: 100svh;
+    padding: 3.75rem 1.5rem 1rem;
+    gap: 1rem;
+  }
+
+  .landing-phase-sticky .landing-phase-text {
+    width: 50%;
+    text-align: left;
+  }
+
+  .landing-phase-sticky .landing-phase-text > div,
+  .landing-os-section .landing-os-text {
+    margin-inline: 0;
+    text-align: left;
+    max-width: 24rem;
+  }
+
+  .landing-phase-sticky .landing-phase-canvas,
+  .landing-os-section .landing-os-canvas {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 52%;
+    height: 100%;
+  }
+
+  .landing-os-section .landing-os-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 3.75rem 1.5rem 1rem;
+  }
+
+  .landing-phase-sticky .landing-phase-badge,
+  .landing-os-section .landing-phase-badge {
+    margin-bottom: 0.5rem;
+  }
+
+  .landing-phase-sticky .landing-phase-heading,
+  .landing-os-overlay .landing-phase-heading {
+    font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .landing-phase-sticky .landing-phase-desc,
+  .landing-os-overlay .landing-phase-desc {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .landing-ide-section .landing-ide-ram {
+    height: 240px;
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
+import { fitCameraToContainer } from './threeResize';
 
 export default function HardwareScroll() {
   const containerRef = useRef(null);
@@ -27,12 +28,11 @@ export default function HardwareScroll() {
     camera.lookAt(0, 0.5, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    // FIX: Tie canvas size to container
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    fitCameraToContainer(camera, renderer, container, 45);
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    while (container.firstChild) container.removeChild(container.firstChild);
     container.appendChild(renderer.domElement);
 
     materialsRef.current = {
@@ -167,6 +167,21 @@ export default function HardwareScroll() {
     rimLight.position.set(-3, 1.5, -3);
     scene.add(rimLight);
 
+    const isMobile = () => window.innerWidth <= 900;
+
+    const updateChipCamera = () => {
+      if (!container) return;
+      fitCameraToContainer(camera, renderer, container, 45);
+      if (isMobile()) {
+        camera.position.set(5.2, 4.4, 8.6);
+        camera.lookAt(0, 0, 0);
+      } else {
+        camera.position.set(5, 4, 8);
+        camera.lookAt(0, 0.5, 0);
+      }
+    };
+    updateChipCamera();
+
     let reqId;
     // Scroll Animation
     const animate = () => {
@@ -176,14 +191,13 @@ export default function HardwareScroll() {
       const diff = scrollTarget.current - scrollCurrent.current;
       scrollCurrent.current += diff * 0.25;
       if (Math.abs(scrollCurrent.current) < 0.001) scrollCurrent.current = 0;
-      // Strores the progress b/w 0-1
+      // Stores the progress b/w 0-1
       const progress = scrollCurrent.current;
+      const spread = isMobile() ? 1.4 : 2.0;
 
-      layer1.position.y = progress * 2.0;
+      layer1.position.y = progress * spread;
       layer2.position.y = 0;
-      layer3.position.y = -progress * 2.0;
-
-      // Rotates the chip as it o
+      layer3.position.y = -progress * spread;
 
       chipGroup.rotation.y = progress * Math.PI * 0.25 + 0.5;
 
@@ -197,16 +211,21 @@ export default function HardwareScroll() {
       // Calculated how far down user moved 
       const rect = containerRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
+      let rawProgress = 0;
 
-      // Section scrollable distance = total height minus one viewport
-      const scrollableDistance = rect.height - windowHeight;
-      if (scrollableDistance <= 0) return;
+      if (isMobile()) {
+        // Animate based on section travel through viewport since sticky pinning is off on mobile
+        rawProgress = (windowHeight * 0.85 - rect.top) / (windowHeight * 0.7);
+      } else {
+        // Section scrollable distance = total height minus one viewport
+        const scrollableDistance = rect.height - windowHeight;
+        if (scrollableDistance <= 0) return;
+        const scrolled = -rect.top;
+        // Complete animation in first 60% of scroll, hold fully-open for remaining 40%
+        rawProgress = scrolled / (scrollableDistance * 0.6);
+      }
 
-      const scrolled = -rect.top;
-      // Complete animation in first 60% of scroll, hold fully-open for remaining 40%
-      let rawProgress = scrolled / (scrollableDistance * 0.6);
       rawProgress = Math.max(0, Math.min(1, rawProgress));
-
       scrollTarget.current = rawProgress;
 
       if (rawProgress < 0.33) setActiveStep(0);
@@ -215,11 +234,7 @@ export default function HardwareScroll() {
     };
 
     const handleResize = () => {
-      if (!container) return;
-      // FIX: Ensure it always respects its parent container size
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      updateChipCamera();
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -284,25 +299,25 @@ export default function HardwareScroll() {
   ];
 
   return (
-    <section ref={containerRef} className="relative h-[105vh] bg-background">
-      <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
-        <div className="w-full md:w-1/2 px-10 md:px-20 z-10">
+    <section ref={containerRef} className="landing-phase-section relative h-[105svh] bg-background">
+      <div className="landing-phase-sticky sticky top-0 h-[100svh] w-full max-w-[1600px] mx-auto flex items-center overflow-hidden">
+        <div className="landing-phase-text w-full md:w-1/2 px-10 md:px-20 z-10">
           <div className="max-w-md">
-            <span className="inline-block px-3 py-1 mb-6 border border-primary/30 bg-primary/10 text-primary font-mono text-xs font-bold rounded-full tracking-wider">
+            <span className="landing-phase-badge inline-block px-3 py-1 mb-6 border border-primary/30 bg-primary/10 text-primary font-mono text-xs font-bold rounded-full tracking-wider">
               {stepContent[activeStep].tag}
             </span>
-            <h2 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight transition-all duration-300">
+            <h2 className="landing-phase-heading text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight transition-all duration-300">
               {stepContent[activeStep].titleMain} <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
                 {stepContent[activeStep].titleGradient}
               </span>
             </h2>
-            <p className="text-base text-textMuted transition-all duration-300 leading-relaxed">
+            <p className="landing-phase-desc text-base text-textMuted transition-all duration-300 leading-relaxed">
               {stepContent[activeStep].desc}
             </p>
           </div>
         </div>
-        <div ref={canvasRef} className="absolute top-0 right-0 w-full md:w-[60%] h-full z-0 pointer-events-none" />
+        <div ref={canvasRef} className="landing-phase-canvas absolute top-0 right-0 w-full md:w-[60%] h-full z-0 pointer-events-none" />
       </div>
     </section>
   );

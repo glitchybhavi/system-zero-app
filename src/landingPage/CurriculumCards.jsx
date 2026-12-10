@@ -22,7 +22,12 @@ export default function CurriculumCards() {
         </div>
 
 
-        <div className="accordion-container" onMouseLeave={() => setHoveredIndex(0)}>
+        <div
+          className="accordion-container"
+          onMouseLeave={() => {
+            if (window.matchMedia('(hover: hover)').matches) setHoveredIndex(0);
+          }}
+        >
           {CURRICULUM_CARDS.map((card, idx) => {
             const isHovered = hoveredIndex === idx;
             const gradientClass = card.type === 'arch' ? 'gradient-arch' : 'gradient-os';
@@ -30,8 +35,15 @@ export default function CurriculumCards() {
             return (
               <div
                 key={card.id}
-                onMouseEnter={() => setHoveredIndex(idx)}
+                onMouseEnter={() => {
+                  if (window.matchMedia('(hover: hover)').matches) setHoveredIndex(idx);
+                }}
                 onClick={() => {
+                  // On touch/mobile, first tap expands the card and second tap navigates
+                  if (hoveredIndex !== idx) {
+                    setHoveredIndex(idx);
+                    return;
+                  }
                   if (card.link) navigate(card.link);
                 }}
                 className={`accordion-card ${gradientClass} ${isHovered ? 'expanded' : ''}`}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { fitCameraToContainer } from './threeResize';
 
 function applyThemeColors(materials, theme) {
   if (!materials?.body) return;
@@ -48,10 +49,10 @@ export default function Hero3D() {
 
     // WebGLRenderer -> tool that takes all the mathematical data and draws pixel
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    fitCameraToContainer(camera, renderer, container, 42);
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
+    while (container.firstChild) container.removeChild(container.firstChild);
     container.appendChild(renderer.domElement);
 
     // ========== MATERIALS ==========
@@ -68,7 +69,7 @@ export default function Hero3D() {
 
     const deskGroup = new THREE.Group();
     deskGroup.rotation.set(0.18, -0.45, -0.02);
-    deskGroup.position.set(1.0, -0.3, 0);
+    deskGroup.position.set(window.innerWidth <= 900 ? 0 : 1.0, -0.3, 0);
     scene.add(deskGroup);
 
     // ========== MONITOR (CRT-style standalone box) ==========
@@ -277,7 +278,65 @@ export default function Hero3D() {
     dirLight.position.set(5, 10, 7);
     scene.add(dirLight);
 
-    // ========== ANIMATION ==========
+    // ========== ANIMATION & RESPONSIVE FRAMING ==========
+    const updateHeroCamera = () => {
+      if (!container) return;
+      fitCameraToContainer(camera, renderer, container, 42);
+
+      if (window.innerWidth > 900) {
+        deskGroup.position.x = 1.0;
+        camera.position.set(0, 1.5, 10);
+        camera.lookAt(0, 0, 0);
+        return;
+      }
+
+      // Center horizontally on the rotated 3D model's screen projection so speakers aren't shifted left
+      deskGroup.position.x = 0;
+      deskGroup.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(deskGroup);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const distV = (size.y / 2) / Math.tan(vFov / 2);
+      const distH = (size.x / 2) / (Math.tan(vFov / 2) * camera.aspect);
+      const dist = Math.max(distV, distH) * 1.08 + size.z / 2;
+
+      camera.position.set(center.x, center.y + 0.9, center.z + dist);
+      camera.lookAt(center.x, center.y, center.z);
+      camera.updateMatrixWorld(true);
+
+      let minX = Infinity;
+      let maxX = -Infinity;
+      const proj = new THREE.Vector3();
+      const meshBox = new THREE.Box3();
+      deskGroup.traverse((obj) => {
+        if (!obj.isMesh) return;
+        if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+        meshBox.copy(obj.geometry.boundingBox);
+        for (let ix = 0; ix < 2; ix++) {
+          for (let iy = 0; iy < 2; iy++) {
+            for (let iz = 0; iz < 2; iz++) {
+              proj.set(
+                ix ? meshBox.max.x : meshBox.min.x,
+                iy ? meshBox.max.y : meshBox.min.y,
+                iz ? meshBox.max.z : meshBox.min.z
+              ).applyMatrix4(obj.matrixWorld).project(camera);
+              minX = Math.min(minX, proj.x);
+              maxX = Math.max(maxX, proj.x);
+            }
+          }
+        }
+      });
+
+      if (minX < maxX) {
+        const shiftX = ((minX + maxX) / 2) * dist * Math.tan(vFov / 2) * camera.aspect;
+        camera.position.x = center.x + shiftX;
+        camera.lookAt(center.x + shiftX, center.y, center.z);
+      }
+    };
+
+    updateHeroCamera();
+
     const clock = new THREE.Clock();
     // Creates a timer used to calculate elapsed time.
     let reqId;
@@ -299,10 +358,7 @@ export default function Hero3D() {
 
     // DEFINES A BROWSER RESIZE HANDLER 
     const handleResize = () => {
-      if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      updateHeroCamera();
     };
 
       window.addEventListener('resize', handleResize);
@@ -341,22 +397,22 @@ export default function Hero3D() {
   }, [theme]);
 
   return (
-    <div className="relative w-full h-[100vh] flex items-center justify-between px-0 max-w-[90rem] mx-auto">
-      <div className="z-10 max-w-xl pointer-events-none">
-        <h1 className="text-4xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-6 drop-shadow-2xl">
+    <div className="landing-hero relative w-full h-[100svh] flex items-center justify-between px-0 max-w-[90rem] mx-auto">
+      <div className="landing-hero-text z-10 max-w-xl pointer-events-none">
+        <h1 className="landing-hero-title text-4xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-6 drop-shadow-2xl">
           BEYOND <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
             ABSTRACTION.
           </span>
         </h1>
-        <p className="text-xl text-textMuted max-w-md">
+        <p className="landing-hero-desc text-xl text-textMuted max-w-md">
           An interactive 3D simulation engine that transforms invisible machine processes into clear, tangible visuals.
         </p>
       </div>
 
       <div
         ref={mountRef}
-        className="absolute top-0 right-0 w-full md:w-[75%] h-full z-0 pointer-events-none"
+        className="landing-hero-canvas absolute top-0 right-0 w-full md:w-[75%] h-full z-0 pointer-events-none"
       />
     </div>
   );

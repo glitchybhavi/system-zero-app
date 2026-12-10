@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import Navbar from './Navbar';
 import Hero3D from './Hero3D';
 import Footer from './Footer';
+import './styles/LandingResponsive.css';
 
 const HardwareScroll = lazy(() => import('./HardwareScroll'));
 const OsVisualizer = lazy(() => import('./OsVisualizer'));
