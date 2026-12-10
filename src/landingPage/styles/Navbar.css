@@ -353,11 +353,11 @@ html.dark .drawer-panel {
 .drawer-topic-link {
   display: block;
   padding: 0.2rem 0;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 500;
   color: var(--ui-ink);
   text-decoration: none;
-  line-height: 1.4;
+  line-height: 2.1;
 }
 
 .drawer-topic-disabled {

@@ -1,11 +1,28 @@
 import { useEffect, useRef } from 'react';
-import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
+
+function applyThemeColors(materials, theme) {
+  if (!materials?.body) return;
+
+  if (theme === 'dark') {
+    materials.body.color.setHex(0x512da8);
+    materials.bodyDark.color.setHex(0x28145a);
+    materials.accent.color.setHex(0x8054e8);
+    materials.speaker.color.setHex(0x3d2380);
+  } else {
+    materials.body.color.setHex(0xff6b00);
+    materials.bodyDark.color.setHex(0xcc5500);
+    materials.accent.color.setHex(0xffaa00);
+    materials.speaker.color.setHex(0xe06000);
+  }
+}
 
 export default function Hero3D() {
   // USE TO STORE <DIV> 
   const mountRef = useRef(null);
   const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
   
 
   // CREATES AN EMPTY OBJECT TO STORE MATERIALS ( MONITOR , KEYBOARD)
@@ -14,10 +31,14 @@ export default function Hero3D() {
   const sceneRef = useRef(null);
 
   useEffect(() => {
-    const container = mountRef.current;
-    if (container.childNodes.length > 0) return;
+    let cancelled = false;
+    let cleanup = null;
 
-    const scene = new THREE.Scene();
+    import('three').then((THREE) => {
+      const container = mountRef.current;
+      if (cancelled || !container || container.childNodes.length > 0) return;
+
+      const scene = new THREE.Scene();
     sceneRef.current = scene;
 
     // USER PERSPECTIVE
@@ -43,6 +64,7 @@ export default function Hero3D() {
       speaker: new THREE.MeshPhysicalMaterial({ roughness: 0.50, metalness: 0.05 }),      // Speaker body (same as body, tinted by theme)
       speakerGrille: new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 }), // Speaker grille dots
     };
+    applyThemeColors(materialsRef.current, themeRef.current);
 
     const deskGroup = new THREE.Group();
     deskGroup.rotation.set(0.18, -0.45, -0.02);
@@ -283,45 +305,39 @@ export default function Hero3D() {
       renderer.setSize(container.clientWidth, container.clientHeight);
     };
 
-    window.addEventListener('resize', handleResize);
+      window.addEventListener('resize', handleResize);
+
+      cleanup = () => {
+        cancelAnimationFrame(reqId);
+        window.removeEventListener('resize', handleResize);
+        if (container && renderer.domElement) {
+          container.removeChild(renderer.domElement);
+        }
+        renderer.dispose();
+
+        scene.traverse((object) => {
+          if (object.isMesh) {
+            object.geometry.dispose();
+            if (object.material.isMaterial) {
+              object.material.dispose();
+            } else if (Array.isArray(object.material)) {
+              object.material.forEach(mat => mat.dispose());
+            }
+          }
+        });
+      };
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
-      window.removeEventListener('resize', handleResize);
-      if (container && renderer.domElement) {
-        container.removeChild(renderer.domElement);
-      }
-      renderer.dispose();
-
-      scene.traverse((object) => {
-        if (object.isMesh) {
-          object.geometry.dispose();
-          if (object.material.isMaterial) {
-            object.material.dispose();
-          } else if (Array.isArray(object.material)) {
-            object.material.forEach(mat => mat.dispose());
-          }
-        }
-      });
+      cancelled = true;
+      if (cleanup) cleanup();
     };
 
   }, []);
 
   // THEME UPDATE 
   useEffect(() => {
-    if (!materialsRef.current.body) return;
-
-    if (theme === 'dark') {
-      materialsRef.current.body.color.setHex(0x512da8);
-      materialsRef.current.bodyDark.color.setHex(0x28145a);
-      materialsRef.current.accent.color.setHex(0x8054e8);
-      materialsRef.current.speaker.color.setHex(0x3d2380);
-    } else {
-      materialsRef.current.body.color.setHex(0xff6b00);
-      materialsRef.current.bodyDark.color.setHex(0xcc5500);
-      materialsRef.current.accent.color.setHex(0xffaa00);
-      materialsRef.current.speaker.color.setHex(0xe06000);
-    }
+    applyThemeColors(materialsRef.current, theme);
   }, [theme]);
 
   return (
