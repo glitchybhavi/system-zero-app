@@ -755,25 +755,43 @@ export default function ProcessSyncHub() {
   const [perPage, setPerPage] = useState("all");
   const [page, setPage] = useState(1);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isCompact, setIsCompact] = useState(() => window.innerWidth <= 900);
 
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (window.innerWidth <= 900) {
+          // Hysteresis prevents layout bounce when collapsing the subtitle on touch scroll
+          setScrollProgress((prev) => {
+            if (y > 60) return 1;
+            if (y < 15) return 0;
+            return prev;
+          });
+        } else {
           const maxScroll = 120;
           const progress = Math.min(1, Math.max(0, y / maxScroll));
           setScrollProgress(progress);
-          ticking = false;
-        });
-        ticking = true;
-      }
+        }
+        ticking = false;
+      });
+    };
+
+    const handleResize = () => {
+      setIsCompact(window.innerWidth <= 900);
+      handleScroll();
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize);
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   const PER_PAGE_OPTIONS = [
@@ -862,9 +880,9 @@ export default function ProcessSyncHub() {
 
   const pageButtons = [];
   for (let i = 1; i <= totalPages; i++) {
-    let btnClass = "theory-page-btn";
+    let btnClass = "theory-page-btn theory-page-num";
     if (i === page) {
-      btnClass = "theory-page-btn active";
+      btnClass = "theory-page-btn theory-page-num active";
     }
     pageButtons.push(
       <button
@@ -904,6 +922,9 @@ export default function ProcessSyncHub() {
             Previous
           </button>
           {pageButtons}
+          <span className="theory-page-mobile-status">
+            Page {page} of {totalPages}
+          </span>
           <button
             type="button"
             className="theory-page-btn"
@@ -920,7 +941,7 @@ export default function ProcessSyncHub() {
   const titleScale = 1 - scrollProgress * 0.18;
   const titleTranslateY = -scrollProgress * 2;
   const subtitleOpacity = Math.max(0, 1 - scrollProgress * 1.5);
-  const subtitleMaxHeight = `${Math.round((1 - scrollProgress) * 56)}px`;
+  const subtitleMaxHeight = scrollProgress === 0 ? "none" : `${Math.round((1 - scrollProgress) * 100)}px`;
   const subtitleTranslateY = -scrollProgress * 6;
   const headerPaddingBottom = `${Math.round(14 - scrollProgress * 14)}px`;
   const headerMarginBottom = `${Math.round(14 - scrollProgress * 14)}px`;
@@ -928,40 +949,48 @@ export default function ProcessSyncHub() {
   const stickyPaddingTop = `${Math.round(18 - scrollProgress * 8)}px`;
   const stickyPaddingBottom = `${Math.round(22 - scrollProgress * 6)}px`;
 
+  const stickyHeaderStyle = isCompact
+    ? undefined
+    : {
+        paddingTop: stickyPaddingTop,
+        paddingBottom: stickyPaddingBottom,
+        gap: stickyGap,
+      };
+
+  const articleHeaderStyle = isCompact
+    ? undefined
+    : {
+        paddingBottom: headerPaddingBottom,
+        marginBottom: headerMarginBottom,
+      };
+
+  const titleStyle = isCompact
+    ? undefined
+    : {
+        transform: `scale(${titleScale}) translateY(${titleTranslateY}px)`,
+      };
+
+  const subtitleStyle = isCompact
+    ? undefined
+    : {
+        opacity: subtitleOpacity,
+        maxHeight: subtitleMaxHeight,
+        transform: `translateY(${subtitleTranslateY}px)`,
+        pointerEvents: scrollProgress > 0.8 ? "none" : "auto",
+      };
+
   return (
     <div className="theory-page-container psync-hub">
       <article className="theory-article">
         <div
           className={`theory-sticky-header ${scrollProgress > 0.05 ? "is-stuck" : ""}`}
-          style={{
-            paddingTop: stickyPaddingTop,
-            paddingBottom: stickyPaddingBottom,
-            gap: stickyGap,
-          }}
+          style={stickyHeaderStyle}
         >
-          <header
-            className="theory-article-header"
-            style={{
-              paddingBottom: headerPaddingBottom,
-              marginBottom: headerMarginBottom,
-            }}
-          >
-            <h1
-              style={{
-                transform: `scale(${titleScale}) translateY(${titleTranslateY}px)`,
-              }}
-            >
+          <header className="theory-article-header" style={articleHeaderStyle}>
+            <h1 style={titleStyle}>
               Process Synchronization &amp; Concurrency
             </h1>
-            <p
-              className="theory-subtitle"
-              style={{
-                opacity: subtitleOpacity,
-                maxHeight: subtitleMaxHeight,
-                transform: `translateY(${subtitleTranslateY}px)`,
-                pointerEvents: scrollProgress > 0.8 ? "none" : "auto",
-              }}
-            >
+            <p className="theory-subtitle" style={subtitleStyle}>
               An overview of concurrent execution, race conditions,
               synchronization primitives, and mutual exclusion mechanisms.
             </p>
@@ -1003,6 +1032,11 @@ export default function ProcessSyncHub() {
             </div>
           </div>
         </div>
+
+        <Link to="/os/sync/race-condition" className="theory-launch-sim-btn">
+          <span>Launch Simulator</span>
+          <ArrowRight size={16} />
+        </Link>
 
         {sectionsContent}
 
