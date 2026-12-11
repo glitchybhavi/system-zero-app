@@ -100,12 +100,12 @@ export default function DataPathSection() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
+    <div className="module-section min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
       <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-10">
         
         {/* Left: Interactive Dialogue Card with React Form Handling */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-[#8b5cf6]/20 text-[#8b5cf6]">
@@ -126,7 +126,7 @@ export default function DataPathSection() {
               
               {/* Controlled Operands Form */}
               <form onSubmit={handleFormSubmit} className="space-y-3">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center gap-1">
                   <span className="text-[11px] text-textMuted font-bold">1. Operand Registers Input Form:</span>
                   {formError && (
                     <span className="text-red-400 text-[10px] flex items-center gap-1">
@@ -299,7 +299,7 @@ export default function DataPathSection() {
 
         {/* Right: Pure React 2D Datapath Architecture Visualizer */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
             
             <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-5">
               <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
@@ -340,7 +340,7 @@ export default function DataPathSection() {
 
               {/* ALU Trapezoid Block */}
               <div
-                className={`w-3/4 py-4 px-6 rounded-2xl border text-center transition-all shadow-lg ${
+                className={`w-full sm:w-3/4 py-4 px-6 rounded-2xl border text-center transition-all shadow-lg ${
                   isExecuting
                     ? 'bg-[#8b5cf6]/30 border-[#8b5cf6] scale-105 shadow-[0_0_20px_rgba(139,92,246,0.4)]'
                     : 'bg-background/90 border-borderLine'
@@ -358,7 +358,7 @@ export default function DataPathSection() {
               </div>
 
               {/* Feedback Bus Arrow (Loop back to AC) */}
-              <div className="w-full flex items-center justify-between text-textMuted text-[10px] mt-3 px-2">
+              <div className="w-full flex flex-wrap items-center justify-between gap-1 text-textMuted text-[10px] mt-3 px-2">
                 <span className="flex items-center gap-1">
                   <ArrowUp size={14} className={isExecuting ? 'text-[#8b5cf6] animate-pulse' : ''} />
                   Result loops back into AC on clock pulse

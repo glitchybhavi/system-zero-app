@@ -30,12 +30,12 @@ export default function ControlUnitSection() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
+    <div className="module-section min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
       <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
         
         {/* Left: Interactive Dialogue Card */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-[#ffcc00]/20 text-[#ffcc00]">
@@ -152,7 +152,7 @@ export default function ControlUnitSection() {
 
         {/* Right: Pure React 2D Hardware Decoder Schematic */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
             
             <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-5">
               <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
@@ -164,10 +164,10 @@ export default function ControlUnitSection() {
             </div>
 
             {/* Hardware Schematic Visual */}
-            <div className="w-full flex items-center justify-between gap-2 font-mono py-2">
+            <div className="isa-decoder-schematic w-full flex items-center justify-between gap-2 font-mono py-2">
               
               {/* 3 Input Wire Traces */}
-              <div className="flex flex-col gap-5 text-xs w-20">
+              <div className="isa-decoder-inputs flex flex-col gap-5 text-xs w-20">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[10px] text-textMuted">I2:</span>
                   <div
@@ -209,14 +209,14 @@ export default function ControlUnitSection() {
               </div>
 
               {/* Wire Bridge In */}
-              <div className="flex flex-col justify-around h-32 w-6 text-textMuted/40">
+              <div className="isa-decoder-wires-in flex flex-col justify-around h-32 w-6 text-textMuted/40">
                 <span className={b14 === 1 ? 'text-[#00f2fe]' : ''}>&mdash;&rsaquo;</span>
                 <span className={b13 === 1 ? 'text-[#00f2fe]' : ''}>&mdash;&rsaquo;</span>
                 <span className={b12 === 1 ? 'text-[#00f2fe]' : ''}>&mdash;&rsaquo;</span>
               </div>
 
               {/* Central Decoder Chip Block */}
-              <div className="flex-1 py-5 px-3 rounded-2xl border border-borderLine bg-background/90 shadow-md flex flex-col items-center justify-center text-center">
+              <div className="isa-decoder-chip flex-1 py-5 px-3 rounded-2xl border border-borderLine bg-background/90 shadow-md flex flex-col items-center justify-center text-center">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#ffcc00] animate-pulse mb-2 shadow-[0_0_10px_#ffcc00]" />
                 <div className="text-xs font-bold text-textMain">3-to-8</div>
                 <div className="text-[10px] text-textMuted tracking-wider font-semibold">DECODER</div>
@@ -226,7 +226,7 @@ export default function ControlUnitSection() {
               </div>
 
               {/* Wire Bridge Out */}
-              <div className="flex flex-col justify-between h-48 w-4 text-textMuted/30 text-[10px]">
+              <div className="isa-decoder-wires-out flex flex-col justify-between h-48 w-4 text-textMuted/30 text-[10px]">
                 {DECODER_MAPPINGS.map((op, idx) => (
                   <span key={op.out} className={idx === activeIndex ? 'text-[#ffcc00] font-bold' : ''}>
                     &rsaquo;
@@ -235,7 +235,7 @@ export default function ControlUnitSection() {
               </div>
 
               {/* 8 Output Wire Indicators */}
-              <div className="flex flex-col gap-1 w-28 text-[10px]">
+              <div className="isa-decoder-outputs flex flex-col gap-1 w-28 text-[10px]">
                 {DECODER_MAPPINGS.map((op, idx) => {
                   const isActive = idx === activeIndex;
                   return (
