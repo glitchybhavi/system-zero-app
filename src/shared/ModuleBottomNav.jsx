@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function ModuleBottomNav({ tabs, activeId, onSelect, controls }) {
+export default function ModuleBottomNav({ tabs, activeId, onSelect, controls, hidden = false }) {
   const [hideNearFooter, setHideNearFooter] = useState(false);
 
   useEffect(() => {
@@ -19,7 +19,7 @@ export default function ModuleBottomNav({ tabs, activeId, onSelect, controls }) 
     <nav
       aria-label="Section navigation"
       className={`module-bottom-nav fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-card/90 backdrop-blur-xl border border-borderLine px-4 py-2 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.35)] flex items-center gap-1.5 md:gap-2.5 text-xs font-mono max-w-[95vw] overflow-x-auto ${
-        hideNearFooter ? 'is-hidden' : ''
+        hideNearFooter || hidden ? 'is-hidden' : ''
       }`}
     >
       {tabs.map((tab) => (

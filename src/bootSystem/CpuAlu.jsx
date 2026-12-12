@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { motion } from 'framer-motion';
-import { Calculator, Code, Cpu, Play, RotateCcw, Info, Zap, Layers } from 'lucide-react';
+import { Calculator, Code, Cpu, Play, RotateCcw, Info, Zap, Layers, ArrowDown } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 export default function CpuAlu() {
-  const mountRef = useRef(null);
+  const [canvasHost, setCanvasHost] = useState(null);
   const aluController = useRef(null);
   const { theme } = useTheme();
 
@@ -20,8 +20,9 @@ export default function CpuAlu() {
 
   // === 3D SCENE SETUP ===
   useEffect(() => {
-    const container = mountRef.current;
-    if (!container || container.childNodes.length > 0) return;
+    const container = canvasHost;
+    if (!container) return;
+    container.innerHTML = '';
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
@@ -30,8 +31,8 @@ export default function CpuAlu() {
     scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(2, 16, 20);
-    camera.lookAt(2, 0, 0);
+    camera.position.set(0, 17, 22);
+    camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
@@ -39,9 +40,9 @@ export default function CpuAlu() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // Root Group (shifted right to balance with left-hand text overlay)
+    // Root Group centered symmetrically between left and right panels
     const rootGroup = new THREE.Group();
-    rootGroup.position.set(2.2, 0, 0);
+    rootGroup.position.set(0, 0, 0);
     scene.add(rootGroup);
 
     // --- LIGHTING ---
@@ -325,10 +326,12 @@ export default function CpuAlu() {
     return () => {
       cancelAnimationFrame(reqId);
       window.removeEventListener('resize', handleResize);
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      if (container && renderer.domElement && container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement);
+      }
       renderer.dispose();
     };
-  }, [theme]);
+  }, [theme, canvasHost]);
 
   // === ALU MATHEMATICAL LOGIC ===
   const executeOperation = async (op) => {
@@ -412,334 +415,345 @@ export default function CpuAlu() {
 
   const glassPanelClass = "bg-white/40 dark:bg-black/60 backdrop-blur-xl border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-6 pointer-events-auto";
 
+  const scrollToAluSim = () => {
+    document.getElementById('alu-simulator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <section className="relative w-full bg-background">
-      
-      {/* 1. STICKY BACKGROUND: Stays locked to the screen ONLY while scrolling through this section */}
-      <div className="sticky top-0 w-full h-screen z-0 pointer-events-none overflow-hidden">
-        <div ref={mountRef} className="absolute inset-0" />
+    <div className="w-full bg-background">
+      {/* INTRODUCTORY CARD: Execution & Logic Engine (Dedicated Space Before 3D ALU) */}
+      <div className="module-section min-h-[85vh] flex flex-col items-center justify-center gap-6 py-16 md:py-20 pb-24 px-6 border-b border-borderLine">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLine pb-4">
+            <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+              [ PHASE 01 : EXECUTION & LOGIC ENGINE ]
+            </span>
+            <span className="text-xs font-mono text-textMuted">
+              SUBSYSTEM: 4-BIT ALU
+            </span>
+          </div>
 
-        {/* I/O CONTROL PANEL (Top Right) */}
-        <div className="absolute top-20 right-6 md:right-12 w-80 z-20 hidden md:block pointer-events-auto">
-          <motion.div initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} className={glassPanelClass}>
-            <div className="flex items-center justify-between border-b border-borderLine pb-3 mb-4">
-              <h3 className="font-mono text-primary font-bold flex items-center gap-2 text-sm tracking-wide">
-                <Cpu size={16} /> 4-BIT ALU CORE
-              </h3>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                SCHEMATIC V-CORE
-              </span>
-            </div>
-            
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-mono text-textMuted mb-1 flex justify-between">
-                  <span>INPUT A (0-15)</span>
-                  <span className="text-primary font-bold">{Number(inpA & 15).toString(2).padStart(4, '0')}</span>
-                </label>
-                <input 
-                  type="number" min="0" max="15" 
-                  value={inpA} 
-                  onChange={(e) => setInpA(Math.max(0, Math.min(15, Number(e.target.value))))} 
-                  disabled={isComputing} 
-                  className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-sm focus:border-primary outline-none transition-colors" 
-                />
+          <div className="space-y-3">
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-textMain">
+              The Arithmetic Logic Unit: <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Silicon Computation.</span>
+            </h2>
+            <p className="text-base md:text-lg text-textMuted leading-relaxed">
+              With the register file established to buffer data, the CPU activates its central execution engine. The ALU performs all fundamental mathematical additions, subtractions, and boolean transformations.
+            </p>
+          </div>
+
+          {/* Educational Insight Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
+              <div className="text-xs font-mono font-bold text-primary flex items-center gap-2">
+                <Layers size={14} /> COMBINATIONAL GATES & PROPAGATION
               </div>
-
-              <div>
-                <label className="text-xs font-mono text-textMuted mb-1 flex justify-between">
-                  <span>INPUT B (0-15)</span>
-                  <span className="text-[#1fd655] font-bold">{Number(inpB & 15).toString(2).padStart(4, '0')}</span>
-                </label>
-                <input 
-                  type="number" min="0" max="15" 
-                  value={inpB} 
-                  onChange={(e) => setInpB(Math.max(0, Math.min(15, Number(e.target.value))))} 
-                  disabled={isComputing} 
-                  className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-sm focus:border-primary outline-none transition-colors" 
-                />
-              </div>
-
-              {/* Operation Selector & Run Button */}
-              <div className="pt-2 flex gap-2">
-                <select 
-                  value={selectedOp} 
-                  onChange={(e) => setSelectedOp(e.target.value)}
-                  disabled={isComputing}
-                  className="flex-1 bg-background border border-borderLine rounded p-2 text-textMain font-mono text-xs focus:border-primary outline-none"
-                >
-                  <optgroup label="Arithmetic">
-                    <option value="ADD">ADD (A + B)</option>
-                    <option value="SUB">SUB (A - B)</option>
-                    <option value="INC">INC (A + 1)</option>
-                  </optgroup>
-                  <optgroup label="Logic">
-                    <option value="AND">AND (A & B)</option>
-                    <option value="OR">OR (A | B)</option>
-                    <option value="XOR">XOR (A ^ B)</option>
-                    <option value="CMA">CMA (~A)</option>
-                    <option value="CIR">CIR (Rotate A)</option>
-                  </optgroup>
-                </select>
-
-                <button 
-                  onClick={() => executeOperation(selectedOp)}
-                  disabled={isComputing}
-                  className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-mono font-bold text-xs rounded transition-all flex items-center gap-1 shadow-md hover:shadow-primary/30 disabled:opacity-50"
-                >
-                  <Zap size={14} /> RUN
-                </button>
-
-                <button 
-                  onClick={handleClear}
-                  disabled={isComputing}
-                  className="p-2 border border-borderLine bg-background/50 hover:bg-red-500/20 hover:border-red-500 text-textMuted hover:text-red-400 rounded transition-all"
-                  title="Clear ALU"
-                >
-                  <RotateCcw size={14} />
-                </button>
-              </div>
-              
-              {/* Output Monitor Display */}
-              <div className="bg-background/80 p-3.5 rounded-xl border border-borderLine mt-3 space-y-1.5 font-mono">
-                <div className="flex justify-between text-xs pb-1.5 border-b border-borderLine">
-                  <span className="text-textMuted">Status:</span>
-                  <span className="font-bold tracking-wider" style={{ color: statusColor }}>{status}</span>
-                </div>
-                <div className="flex justify-between text-sm pt-1">
-                  <span className="text-textMuted text-xs">Decimal Out:</span>
-                  <span className="text-[#ff007f] font-bold">{result.dec}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-textMuted text-xs">4-Bit Binary:</span>
-                  <span className="text-[#00f2fe] font-bold tracking-widest">{result.bin}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-textMuted text-xs">Carry / Borrow:</span>
-                  <span className="text-textMain font-bold">{result.carry}</span>
-                </div>
-              </div>
-
-            </div>
-          </motion.div>
-        </div>
-      </div>
-
-      {/* 2. SCROLLING CONTENT LAYER: Stacks normal screens on top of the sticky background */}
-      <div className="relative z-10 w-full flex flex-col pointer-events-none -mt-[100vh]">
-        
-        {/* Screen 1: ALU Comprehensive Architectural Intro */}
-        <div className="h-screen w-full flex items-center justify-start px-6 md:px-16 max-w-7xl mx-auto">
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }} 
-            whileInView={{ opacity: 1, x: 0 }} 
-            viewport={{ margin: "-20% 0px -20% 0px" }} 
-            className={`${glassPanelClass} w-full max-w-xl space-y-4`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borderLine pb-3">
-              <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
-                [ PHASE 01 : EXECUTION & LOGIC ENGINE ]
-              </span>
-              <span className="text-[11px] font-mono text-textMuted">
-                SUBSYSTEM: 4-BIT ALU
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="text-2xl md:text-3xl font-bold text-textMain tracking-tight">
-                The Arithmetic Logic Unit: <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Silicon Computation.</span>
-              </h3>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
-                With the register file established to buffer data, the CPU activates its central execution engine. The ALU performs all fundamental mathematical additions, subtractions, and boolean transformations.
+                Logic circuits (AND, OR, Full Adders) settle electrical voltages in nanoseconds, propagating carry bits across high-speed bus lines.
               </p>
             </div>
 
-            {/* Educational Insight Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="p-3.5 rounded-xl bg-background/60 border border-borderLine space-y-1.5">
-                <div className="text-[11px] font-mono font-bold text-primary flex items-center gap-1.5">
-                  <Layers size={13} /> COMBINATIONAL GATES & PROPAGATION
-                </div>
-                <p className="text-[11px] text-textMuted leading-relaxed">
-                  Logic circuits (AND, OR, Full Adders) settle electrical voltages in nanoseconds, propagating carry bits across high-speed bus lines.
-                </p>
+            <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
+              <div className="text-xs font-mono font-bold text-secondary flex items-center gap-2">
+                <Zap size={14} /> ARITHMETIC VS BITWISE LOGIC
               </div>
-
-              <div className="p-3.5 rounded-xl bg-background/60 border border-borderLine space-y-1.5">
-                <div className="text-[11px] font-mono font-bold text-secondary flex items-center gap-1.5">
-                  <Zap size={13} /> ARITHMETIC VS BITWISE LOGIC
-                </div>
-                <p className="text-[11px] text-textMuted leading-relaxed">
-                  Distinguishes math operations with carry/borrow flags (<span className="text-[#00f2fe] font-mono">ADD</span>, <span className="text-[#ff007f] font-mono">SUB</span>) from bitwise bit-manipulation masks (<span className="text-[#8b5cf6] font-mono">AND</span>, <span className="text-[#ffd700] font-mono">XOR</span>).
-                </p>
-              </div>
+              <p className="text-xs md:text-sm text-textMuted leading-relaxed">
+                Distinguishes math operations with carry/borrow flags (<span className="text-[#00f2fe] font-mono">ADD</span>, <span className="text-[#ff007f] font-mono">SUB</span>) from bitwise bit-manipulation masks (<span className="text-[#8b5cf6] font-mono">AND</span>, <span className="text-[#ffd700] font-mono">XOR</span>).
+              </p>
             </div>
+          </div>
 
-            {/* Interactive Operations Roadmap */}
-            <div className="pt-1">
-              <div className="text-[11px] font-mono text-textMuted mb-1.5">SUPPORTED ALU OPERATION SUITE:</div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center font-mono text-xs">
-                <div className="p-1.5 rounded-lg bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe]">
-                  <div className="font-bold text-[11px]">ADD</div>
-                  <div className="text-[9px] opacity-80">Sum</div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-[#ff007f]/10 border border-[#ff007f]/30 text-[#ff007f]">
-                  <div className="font-bold text-[11px]">SUB</div>
-                  <div className="text-[9px] opacity-80">Diff</div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-[#1fd655]/10 border border-[#1fd655]/30 text-[#1fd655]">
-                  <div className="font-bold text-[11px]">INC</div>
-                  <div className="text-[9px] opacity-80">A + 1</div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-[#8b5cf6]/10 border border-[#8b5cf6]/30 text-[#8b5cf6]">
-                  <div className="font-bold text-[11px]">AND</div>
-                  <div className="text-[9px] opacity-80">Mask</div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-[#ffd700]/10 border border-[#ffd700]/30 text-[#ffd700]">
-                  <div className="font-bold text-[11px]">XOR</div>
-                  <div className="text-[9px] opacity-80">Parity</div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe]">
-                  <div className="font-bold text-[11px]">CIR</div>
-                  <div className="text-[9px] opacity-80">Rotate</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-1 text-center text-xs font-mono text-textMuted flex items-center justify-center gap-1.5">
-              <span>Scroll down to test Arithmetic & Logic execution tables</span>
-              <span className="text-primary">&darr;</span>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Screen 2: Arithmetic Table */}
-        <div className="h-screen w-full flex items-center justify-start px-6 md:px-20 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ margin: "-20% 0px -20% 0px" }} className={`${glassPanelClass} w-full max-w-md`}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-[#00f2fe]/20 rounded-lg">
-                <Calculator size={20} className="text-[#00f2fe]" />
-              </div>
-              <h3 className="font-mono font-bold text-xl text-textMain drop-shadow-md dark:drop-shadow-none">Arithmetic Operations</h3>
-            </div>
-            <p className="text-sm text-textMuted mb-4">Click any row below to trigger circuit trace pulses and calculate results:</p>
-            
-            <div className="flex flex-col gap-2">
-              <button 
-                onClick={() => executeOperation('ADD')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-3 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#00f2fe] font-bold font-mono mr-3">ADD</span>
-                  <span className="text-sm text-textMuted group-hover:text-textMain transition-colors">A + B (Addition with Carry)</span>
-                </div>
-                <Play size={16} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity" />
+          {/* Interactive Operations Roadmap */}
+          <div className="pt-2">
+            <div className="text-xs font-mono text-textMuted mb-2">SUPPORTED ALU OPERATION SUITE:</div>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center font-mono text-xs">
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] hover:bg-[#00f2fe]/20 hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="font-bold">ADD</div>
+                <div className="text-[10px] opacity-80">Sum</div>
               </button>
-              
-              <button 
-                onClick={() => executeOperation('SUB')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-3 rounded-lg border border-borderLine bg-background/40 hover:bg-[#ff007f]/10 hover:border-[#ff007f] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#ff007f] font-bold font-mono mr-3">SUB</span>
-                  <span className="text-sm text-textMuted group-hover:text-textMain transition-colors">A - B (Subtraction with Borrow)</span>
-                </div>
-                <Play size={16} className="text-[#ff007f] opacity-0 group-hover:opacity-100 transition-opacity" />
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#ff007f]/10 border border-[#ff007f]/30 text-[#ff007f] hover:bg-[#ff007f]/20 hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="font-bold">SUB</div>
+                <div className="text-[10px] opacity-80">Diff</div>
               </button>
-
-              <button 
-                onClick={() => executeOperation('INC')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-3 rounded-lg border border-borderLine bg-background/40 hover:bg-[#1fd655]/10 hover:border-[#1fd655] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#1fd655] font-bold font-mono mr-3">INC</span>
-                  <span className="text-sm text-textMuted group-hover:text-textMain transition-colors">A + 1 (Increment Register A)</span>
-                </div>
-                <Play size={16} className="text-[#1fd655] opacity-0 group-hover:opacity-100 transition-opacity" />
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#1fd655]/10 border border-[#1fd655]/30 text-[#1fd655] hover:bg-[#1fd655]/20 hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="font-bold">INC</div>
+                <div className="text-[10px] opacity-80">A + 1</div>
+              </button>
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#8b5cf6]/10 border border-[#8b5cf6]/30 text-[#8b5cf6] hover:bg-[#8b5cf6]/20 hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="font-bold">AND</div>
+                <div className="text-[10px] opacity-80">Mask</div>
+              </button>
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#ffd700]/10 border border-[#ffd700]/30 text-[#ffd700] hover:bg-[#ffd700]/20 hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="font-bold">XOR</div>
+                <div className="text-[10px] opacity-80">Parity</div>
+              </button>
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] hover:bg-[#00f2fe]/20 hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="font-bold">CIR</div>
+                <div className="text-[10px] opacity-80">Rotate</div>
               </button>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
 
-        {/* Screen 3: Logic Table */}
-        <div className="h-screen w-full flex items-center justify-start px-6 md:px-20 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ margin: "-20% 0px -20% 0px" }} className={`${glassPanelClass} w-full max-w-md`}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-[#ff007f]/20 rounded-lg">
-                <Code size={20} className="text-[#ff007f]" />
-              </div>
-              <h3 className="font-mono font-bold text-xl text-textMain drop-shadow-md dark:drop-shadow-none">Bitwise Logic Operations</h3>
-            </div>
-            <p className="text-sm text-textMuted mb-4">Click any row to execute bitwise circuit gate transformations:</p>
-            
-            <div className="flex flex-col gap-2">
-              <button 
-                onClick={() => executeOperation('AND')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-2.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#ff007f]/10 hover:border-[#ff007f] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#ff007f] font-bold font-mono mr-3">AND</span>
-                  <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A & B (Bitwise Conjunction)</span>
-                </div>
-                <Play size={14} className="text-[#ff007f] opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-
-              <button 
-                onClick={() => executeOperation('OR')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-2.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#00f2fe] font-bold font-mono mr-3">OR</span>
-                  <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A | B (Bitwise Disjunction)</span>
-                </div>
-                <Play size={14} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-
-              <button 
-                onClick={() => executeOperation('XOR')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-2.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#ffcc00]/10 hover:border-[#ffcc00] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#ffcc00] font-bold font-mono mr-3">XOR</span>
-                  <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A ^ B (Exclusive OR)</span>
-                </div>
-                <Play size={14} className="text-[#ffcc00] opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-              
-              <button 
-                onClick={() => executeOperation('CMA')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-2.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#8b5cf6]/10 hover:border-[#8b5cf6] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#8b5cf6] font-bold font-mono mr-3">CMA</span>
-                  <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">~A (Bitwise Invert / NOT)</span>
-                </div>
-                <Play size={14} className="text-[#8b5cf6] opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-
-              <button 
-                onClick={() => executeOperation('CIR')} 
-                disabled={isComputing} 
-                className="w-full flex items-center justify-between p-2.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
-              >
-                <div>
-                  <span className="text-[#00f2fe] font-bold font-mono mr-3">CIR</span>
-                  <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">Rotate Right A with Carry E</span>
-                </div>
-                <Play size={14} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-            </div>
-          </motion.div>
-        </div>
-
+        <button
+          type="button"
+          onClick={scrollToAluSim}
+          className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+        >
+          <Play size={14} className="fill-current" />
+          <span>Launch 3D ALU Simulator</span>
+          <ArrowDown size={14} />
+        </button>
       </div>
-    </section>
+
+      {/* INTERACTIVE 3D ALU SIMULATOR */}
+      <div id="alu-simulator" className="relative w-full min-h-screen flex items-center bg-background border-b border-borderLine overflow-hidden">
+        {/* Centered 3D ALU Canvas */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div ref={setCanvasHost} className="w-full h-full" />
+        </div>
+
+        {/* Symmetrical Left & Right Control Overlays */}
+        <div className="relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-6 px-6 lg:px-10 pt-20 pb-24 pointer-events-none">
+          
+          {/* Left Column: Arithmetic & Bitwise Logic Tables */}
+          <div className="w-full max-w-md lg:w-80 xl:w-[340px] flex flex-col gap-3.5">
+            {/* Card 1: Arithmetic Table */}
+            <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.15 }} className={`${glassPanelClass} !p-4`}>
+              <div className="flex items-center gap-2.5 mb-2">
+                <div className="p-1.5 bg-[#00f2fe]/20 rounded-lg">
+                  <Calculator size={16} className="text-[#00f2fe]" />
+                </div>
+                <h3 className="font-mono font-bold text-base text-textMain drop-shadow-md dark:drop-shadow-none">Arithmetic Operations</h3>
+              </div>
+              <p className="text-[11px] text-textMuted mb-2.5">Click any row to trigger circuit pulses:</p>
+              
+              <div className="flex flex-col gap-1.5">
+                <button 
+                  onClick={() => executeOperation('ADD')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#00f2fe] font-bold font-mono text-xs mr-2.5">ADD</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A + B (Addition with Carry)</span>
+                  </div>
+                  <Play size={13} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+                
+                <button 
+                  onClick={() => executeOperation('SUB')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-borderLine bg-background/40 hover:bg-[#ff007f]/10 hover:border-[#ff007f] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#ff007f] font-bold font-mono text-xs mr-2.5">SUB</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A - B (Subtraction with Borrow)</span>
+                  </div>
+                  <Play size={13} className="text-[#ff007f] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+
+                <button 
+                  onClick={() => executeOperation('INC')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-borderLine bg-background/40 hover:bg-[#1fd655]/10 hover:border-[#1fd655] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#1fd655] font-bold font-mono text-xs mr-2.5">INC</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A + 1 (Increment Register A)</span>
+                  </div>
+                  <Play size={13} className="text-[#1fd655] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Card 2: Logic Table */}
+            <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.15 }} className={`${glassPanelClass} !p-4`}>
+              <div className="flex items-center gap-2.5 mb-2">
+                <div className="p-1.5 bg-[#ff007f]/20 rounded-lg">
+                  <Code size={16} className="text-[#ff007f]" />
+                </div>
+                <h3 className="font-mono font-bold text-base text-textMain drop-shadow-md dark:drop-shadow-none">Bitwise Logic Operations</h3>
+              </div>
+              <p className="text-[11px] text-textMuted mb-2.5">Click any row for bitwise gate operations:</p>
+              
+              <div className="flex flex-col gap-1.5">
+                <button 
+                  onClick={() => executeOperation('AND')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#ff007f]/10 hover:border-[#ff007f] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#ff007f] font-bold font-mono text-xs mr-2.5">AND</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A & B (Bitwise Conjunction)</span>
+                  </div>
+                  <Play size={13} className="text-[#ff007f] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+
+                <button 
+                  onClick={() => executeOperation('OR')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#00f2fe] font-bold font-mono text-xs mr-2.5">OR</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A | B (Bitwise Disjunction)</span>
+                  </div>
+                  <Play size={13} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+
+                <button 
+                  onClick={() => executeOperation('XOR')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#ffcc00]/10 hover:border-[#ffcc00] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#ffcc00] font-bold font-mono text-xs mr-2.5">XOR</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A ^ B (Exclusive OR)</span>
+                  </div>
+                  <Play size={13} className="text-[#ffcc00] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+                
+                <button 
+                  onClick={() => executeOperation('CMA')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#8b5cf6]/10 hover:border-[#8b5cf6] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#8b5cf6] font-bold font-mono text-xs mr-2.5">CMA</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">~A (Bitwise Invert / NOT)</span>
+                  </div>
+                  <Play size={13} className="text-[#8b5cf6] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+
+                <button 
+                  onClick={() => executeOperation('CIR')} 
+                  disabled={isComputing} 
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
+                >
+                  <div>
+                    <span className="text-[#00f2fe] font-bold font-mono text-xs mr-2.5">CIR</span>
+                    <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">Rotate Right A with Carry E</span>
+                  </div>
+                  <Play size={13} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Right Column: I/O Control Panel */}
+          <div className="w-full max-w-md lg:w-80 xl:w-[340px]">
+            <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.15 }} className={glassPanelClass}>
+              <div className="flex items-center justify-between border-b border-borderLine pb-3 mb-4">
+                <h3 className="font-mono text-primary font-bold flex items-center gap-2 text-sm tracking-wide">
+                  <Cpu size={16} /> 4-BIT ALU CORE
+                </h3>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                  SCHEMATIC V-CORE
+                </span>
+              </div>
+              
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs font-mono text-textMuted mb-1 flex justify-between">
+                    <span>INPUT A (0-15)</span>
+                    <span className="text-primary font-bold">{Number(inpA & 15).toString(2).padStart(4, '0')}</span>
+                  </label>
+                  <input 
+                    type="number" min="0" max="15" 
+                    value={inpA} 
+                    onChange={(e) => setInpA(Math.max(0, Math.min(15, Number(e.target.value))))} 
+                    disabled={isComputing} 
+                    className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-sm focus:border-primary outline-none transition-colors" 
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-mono text-textMuted mb-1 flex justify-between">
+                    <span>INPUT B (0-15)</span>
+                    <span className="text-[#1fd655] font-bold">{Number(inpB & 15).toString(2).padStart(4, '0')}</span>
+                  </label>
+                  <input 
+                    type="number" min="0" max="15" 
+                    value={inpB} 
+                    onChange={(e) => setInpB(Math.max(0, Math.min(15, Number(e.target.value))))} 
+                    disabled={isComputing} 
+                    className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-sm focus:border-primary outline-none transition-colors" 
+                  />
+                </div>
+
+                {/* Operation Selector & Run Button */}
+                <div className="pt-2 flex gap-2">
+                  <select 
+                    value={selectedOp} 
+                    onChange={(e) => setSelectedOp(e.target.value)}
+                    disabled={isComputing}
+                    className="flex-1 bg-background border border-borderLine rounded p-2 text-textMain font-mono text-xs focus:border-primary outline-none"
+                  >
+                    <optgroup label="Arithmetic">
+                      <option value="ADD">ADD (A + B)</option>
+                      <option value="SUB">SUB (A - B)</option>
+                      <option value="INC">INC (A + 1)</option>
+                    </optgroup>
+                    <optgroup label="Logic">
+                      <option value="AND">AND (A & B)</option>
+                      <option value="OR">OR (A | B)</option>
+                      <option value="XOR">XOR (A ^ B)</option>
+                      <option value="CMA">CMA (~A)</option>
+                      <option value="CIR">CIR (Rotate A)</option>
+                    </optgroup>
+                  </select>
+
+                  <button 
+                    onClick={() => executeOperation(selectedOp)}
+                    disabled={isComputing}
+                    className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-mono font-bold text-xs rounded transition-all flex items-center gap-1 shadow-md hover:shadow-primary/30 disabled:opacity-50"
+                  >
+                    <Zap size={14} /> RUN
+                  </button>
+
+                  <button 
+                    onClick={handleClear}
+                    disabled={isComputing}
+                    className="p-2 border border-borderLine bg-background/50 hover:bg-red-500/20 hover:border-red-500 text-textMuted hover:text-red-400 rounded transition-all"
+                    title="Clear ALU"
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                </div>
+                
+                {/* Output Monitor Display */}
+                <div className="bg-background/80 p-3.5 rounded-xl border border-borderLine mt-3 space-y-1.5 font-mono">
+                  <div className="flex justify-between text-xs pb-1.5 border-b border-borderLine">
+                    <span className="text-textMuted">Status:</span>
+                    <span className="font-bold tracking-wider" style={{ color: statusColor }}>{status}</span>
+                  </div>
+                  <div className="flex justify-between text-sm pt-1">
+                    <span className="text-textMuted text-xs">Decimal Out:</span>
+                    <span className="text-[#ff007f] font-bold">{result.dec}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-textMuted text-xs">4-Bit Binary:</span>
+                    <span className="text-[#00f2fe] font-bold tracking-widest">{result.bin}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-textMuted text-xs">Carry / Borrow:</span>
+                    <span className="text-textMain font-bold">{result.carry}</span>
+                  </div>
+                </div>
+
+              </div>
+            </motion.div>
+          </div>
+
+        </div>
+      </div>
+    </div>
   );
 }

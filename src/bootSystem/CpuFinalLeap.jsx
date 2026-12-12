@@ -371,10 +371,9 @@ export default function CpuFinalLeap() {
   };
 
   return (
-    <section 
+    <div 
       ref={sectionRef}
-      id="cpu-forge" 
-      className="relative w-full min-h-screen bg-background flex flex-col items-center justify-between overflow-hidden pt-8 pb-14"
+      className="relative w-full min-h-[85vh] bg-background flex flex-col items-center justify-between overflow-hidden pt-24 pb-24"
     >
       
       {/* 1. TOP HEADER OVERLAY (Cleanly positioned above the motherboard with zero overlap) */}
@@ -419,6 +418,6 @@ export default function CpuFinalLeap() {
 
       </div>
 
-    </section>
+    </div>
   );
 }

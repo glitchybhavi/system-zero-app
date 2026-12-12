@@ -205,7 +205,7 @@ export default function MotherboardHook() {
   };
 
   return (
-    <section className="relative w-full h-screen bg-background overflow-hidden border-b border-borderLine">
+    <div className="relative w-full h-screen min-h-[600px] bg-background overflow-hidden border-b border-borderLine">
       <div ref={mountRef} className="absolute inset-0 z-0 pointer-events-none" />
 
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none">
@@ -247,7 +247,7 @@ export default function MotherboardHook() {
               key="error-card"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="pointer-events-auto bg-card/85 backdrop-blur-xl border border-[#ff0044]/50 p-8 rounded-3xl shadow-[0_0_50px_rgba(255,0,68,0.2)] max-w-lg text-center mt-32"
+              className="pointer-events-auto bg-card/85 backdrop-blur-xl border border-[#ff0044]/50 p-8 rounded-3xl shadow-[0_0_50px_rgba(255,0,68,0.2)] max-w-lg text-center mt-8"
             >
               <div className="w-16 h-16 rounded-full bg-[#ff0044]/10 flex items-center justify-center mx-auto mb-6 text-[#ff0044]">
                 <AlertTriangle size={32} />
@@ -261,7 +261,7 @@ export default function MotherboardHook() {
                 <span className="text-textMain font-bold">CRITICAL: No Central Processing Unit detected.</span>
               </p>
               <button 
-  onClick={() => document.getElementById('cpu-forge')?.scrollIntoView({ behavior: 'smooth' })}
+  onClick={() => document.getElementById('registers')?.scrollIntoView({ behavior: 'smooth' })}
   className="px-6 py-3 bg-[#ff0044] text-white rounded-lg font-bold shadow-lg hover:bg-[#cc0036] transition-colors w-full tracking-wide"
 >
   Forging Sequence Initiated ↓
@@ -270,6 +270,6 @@ export default function MotherboardHook() {
           )}
         </AnimatePresence>
       </div>
-    </section>
+    </div>
   );
 }

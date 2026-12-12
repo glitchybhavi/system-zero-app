@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { motion, useInView } from 'framer-motion';
-import { Navigation, MapPin, Activity, Database, Code, Shield, Play, RotateCcw, ArrowRight, Layers, Lock, Zap } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Navigation, MapPin, Activity, Database, Code, Shield, Play, RotateCcw, Layers, Zap, ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 // ==========================================
@@ -28,13 +28,13 @@ const IntroAnimation = () => {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0); 
+    renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
     const tunnelGroup = new THREE.Group();
     scene.add(tunnelGroup);
 
-    const lineColor = theme === 'dark' ? 0x00f2fe : 0x4f46e5; 
+    const lineColor = theme === 'dark' ? 0x00f2fe : 0x4f46e5;
     const lineMat = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0.35 });
 
     for (let i = 0; i < 70; i++) {
@@ -45,9 +45,9 @@ const IntroAnimation = () => {
       ]);
       const line = new THREE.Line(geo, lineMat);
       line.position.set(
-        (Math.random() - 0.5) * 40, 
-        (Math.random() - 0.5) * 30, 
-        -10 - Math.random() * 80 
+        (Math.random() - 0.5) * 40,
+        (Math.random() - 0.5) * 30,
+        -10 - Math.random() * 80
       );
       tunnelGroup.add(line);
       tunnelLinesRef.current.push(line);
@@ -59,21 +59,21 @@ const IntroAnimation = () => {
 
     for (let i = 0; i < 8; i++) {
       const grp = new THREE.Group();
-      grp.scale.setScalar(0.3 + Math.random() * 0.3); 
-      
+      grp.scale.setScalar(0.3 + Math.random() * 0.3);
+
       const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2, 16), thickGlass);
       const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.2, 16), silverMetal);
       capTop.position.set(0, 1, 0);
       const capBot = capTop.clone();
       capBot.position.set(0, -1, 0);
-      
+
       const coreMat = new THREE.MeshBasicMaterial({ color: coreColors[i % coreColors.length] });
       const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 16), coreMat);
-      
+
       grp.add(shell, capTop, capBot, core);
       grp.position.set((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 20, -20 - Math.random() * 60);
       grp.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-      
+
       scene.add(grp);
       flyingCylindersRef.current.push({ mesh: grp, rotSpeedX: Math.random() * 0.05, rotSpeedY: Math.random() * 0.05 });
     }
@@ -87,12 +87,12 @@ const IntroAnimation = () => {
     const animate = () => {
       reqId = requestAnimationFrame(animate);
       tunnelLinesRef.current.forEach(line => {
-        line.position.z += 1.4; 
-        if (line.position.z > 15) line.position.z = -80 - Math.random() * 20; 
+        line.position.z += 1.4;
+        if (line.position.z > 15) line.position.z = -80 - Math.random() * 20;
       });
 
       flyingCylindersRef.current.forEach(cyl => {
-        cyl.mesh.position.z += 0.7; 
+        cyl.mesh.position.z += 0.7;
         cyl.mesh.rotation.x += cyl.rotSpeedX;
         cyl.mesh.rotation.y += cyl.rotSpeedY;
         if (cyl.mesh.position.z > 15) {
@@ -136,8 +136,8 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 2, 7.5);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0.8, 1.8, 6.2);
+    camera.lookAt(0.8, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -199,7 +199,7 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     if (pulseRef.current) pulseRef.current();
   }, [pcVal]);
 
-  return <div ref={mountRef} className="w-full h-80" />;
+  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
 };
 
 // --- B. ADDRESS REGISTER (AR) 3D VISUALIZER ---
@@ -213,7 +213,7 @@ const ArVisualizer = ({ arAddress }) => {
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 3, 8.5);
+    camera.position.set(0, 2.3, 6.8);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -301,7 +301,7 @@ const ArVisualizer = ({ arAddress }) => {
     });
   }, [arAddress]);
 
-  return <div ref={mountRef} className="w-full h-80" />;
+  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
 };
 
 // --- C. ACCUMULATOR (AC) 3D VISUALIZER ---
@@ -315,7 +315,7 @@ const AcVisualizer = ({ acValue }) => {
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 7.5);
+    camera.position.set(0, 0, 5.4);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -383,7 +383,7 @@ const AcVisualizer = ({ acValue }) => {
     }
   }, [acValue]);
 
-  return <div ref={mountRef} className="w-full h-80" />;
+  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
 };
 
 // --- D. DATA REGISTER (DR) 3D VISUALIZER ---
@@ -396,7 +396,7 @@ const DrVisualizer = ({ drValue }) => {
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 8.0);
+    camera.position.set(0, 0, 5.6);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -466,7 +466,7 @@ const DrVisualizer = ({ drValue }) => {
     });
   }, [drValue]);
 
-  return <div ref={mountRef} className="w-full h-80" />;
+  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
 };
 
 // --- E. INSTRUCTION REGISTER (IR) 3D VISUALIZER ---
@@ -479,7 +479,7 @@ const IrVisualizer = ({ irInstruction }) => {
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 8.5);
+    camera.position.set(0, 0, 6.0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -548,7 +548,7 @@ const IrVisualizer = ({ irInstruction }) => {
     }, 400);
   }, [irInstruction]);
 
-  return <div ref={mountRef} className="w-full h-80" />;
+  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
 };
 
 // --- F. TEMPORARY REGISTER (TR) 3D VISUALIZER ---
@@ -561,7 +561,7 @@ const TrVisualizer = ({ isStashed }) => {
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 7.5);
+    camera.position.set(0, 0, 5.6);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -629,12 +629,21 @@ const TrVisualizer = ({ isStashed }) => {
     }
   }, [isStashed]);
 
-  return <div ref={mountRef} className="w-full h-80" />;
+  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
 };
 
 // ==========================================
 // 3. MAIN CPU REGISTERS PAGE
 // ==========================================
+const REGISTER_NAV_ITEMS = [
+  { id: 'reg-pc', code: 'PC', name: 'Program Counter (PC)', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] border-[#00f2fe]/50 shadow-sm' },
+  { id: 'reg-ar', code: 'AR', name: 'Address Register (AR)', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] border-[#1fd655]/50 shadow-sm' },
+  { id: 'reg-ac', code: 'AC', name: 'Accumulator (AC)', activeClass: 'bg-[#ff007f]/20 text-[#ff007f] border-[#ff007f]/50 shadow-sm' },
+  { id: 'reg-dr', code: 'DR', name: 'Data Register (DR)', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] border-[#ffcc00]/50 shadow-sm' },
+  { id: 'reg-ir', code: 'IR', name: 'Instruction Register (IR)', activeClass: 'bg-[#8b5cf6]/20 text-[#8b5cf6] border-[#8b5cf6]/50 shadow-sm' },
+  { id: 'reg-tr', code: 'TR', name: 'Temporary Register (TR)', activeClass: 'bg-[#06b6d4]/20 text-[#06b6d4] border-[#06b6d4]/50 shadow-sm' },
+];
+
 export default function CpuRegisters() {
   // Interactive Lab States for each register
   const [pcVal, setPcVal] = useState(0);
@@ -644,15 +653,53 @@ export default function CpuRegisters() {
   const [irInstruction, setIrInstruction] = useState("ADD 0x120");
   const [isStashed, setIsStashed] = useState(false);
 
+  const registersListRef = useRef(null);
+  const [activeReg, setActiveReg] = useState('reg-pc');
+  const [showSideNav, setShowSideNav] = useState(false);
+
+  // Show the floating side rail only while viewing the single-register simulator stage
+  useEffect(() => {
+    const stageEl = registersListRef.current;
+    if (!stageEl) return;
+
+    const stageObserver = new IntersectionObserver(
+      ([entry]) => setShowSideNav(entry.isIntersecting),
+      { rootMargin: '-30% 0px -30% 0px', threshold: 0 }
+    );
+    stageObserver.observe(stageEl);
+
+    return () => stageObserver.disconnect();
+  }, []);
+
+  const activeIndex = REGISTER_NAV_ITEMS.findIndex((r) => r.id === activeReg);
+
+  const openRegisterInSim = (id) => {
+    setActiveReg(id);
+    registersListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const scrollToRegisterSim = () => {
+    registersListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const goPrevRegister = () => {
+    const prevIdx = (activeIndex - 1 + REGISTER_NAV_ITEMS.length) % REGISTER_NAV_ITEMS.length;
+    setActiveReg(REGISTER_NAV_ITEMS[prevIdx].id);
+  };
+
+  const goNextRegister = () => {
+    const nextIdx = (activeIndex + 1) % REGISTER_NAV_ITEMS.length;
+    setActiveReg(REGISTER_NAV_ITEMS[nextIdx].id);
+  };
+
   return (
-    <section id="cpu-forge" className="w-full bg-background overflow-x-hidden">
-      
+    <div className="w-full bg-background overflow-x-hidden">
       {/* Intro Space (Warp Speed Tunnel Animation) */}
-      <div className="w-full h-screen flex flex-col items-center justify-center relative overflow-hidden">
+      <div className="w-full h-[85vh] min-h-[500px] flex flex-col items-center justify-center relative overflow-hidden border-b border-borderLine">
         <div className="absolute inset-0 z-0">
           <IntroAnimation />
         </div>
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
@@ -665,13 +712,13 @@ export default function CpuRegisters() {
       </div>
 
       {/* INTRODUCTORY CARD: The Register Architecture & Forging Sequence */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6 relative z-10 border-b border-borderLine">
+      <div id="register-file" className="module-section scroll-mt-16 min-h-[85vh] flex flex-col items-center justify-center gap-6 py-16 md:py-20 pb-24 px-6 relative z-10 border-b border-borderLine">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6"
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLine pb-4">
             <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
@@ -716,320 +763,458 @@ export default function CpuRegisters() {
           <div className="pt-2">
             <div className="text-xs font-mono text-textMuted mb-2">DATAPATH PIPELINE REGISTERS:</div>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center font-mono text-xs">
-              <div className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe]">
+              <button
+                type="button"
+                onClick={() => openRegisterInSim('reg-pc')}
+                className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] hover:bg-[#00f2fe]/20 hover:scale-[1.02] transition-all cursor-pointer"
+              >
                 <div className="font-bold">PC</div>
                 <div className="text-[10px] opacity-80">Pointer</div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#1fd655]/10 border border-[#1fd655]/30 text-[#1fd655]">
+              </button>
+              <button
+                type="button"
+                onClick={() => openRegisterInSim('reg-ar')}
+                className="p-2.5 rounded-xl bg-[#1fd655]/10 border border-[#1fd655]/30 text-[#1fd655] hover:bg-[#1fd655]/20 hover:scale-[1.02] transition-all cursor-pointer"
+              >
                 <div className="font-bold">AR</div>
                 <div className="text-[10px] opacity-80">Address</div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#ffcc00]/10 border border-[#ffcc00]/30 text-[#ffcc00]">
+              </button>
+              <button
+                type="button"
+                onClick={() => openRegisterInSim('reg-dr')}
+                className="p-2.5 rounded-xl bg-[#ffcc00]/10 border border-[#ffcc00]/30 text-[#ffcc00] hover:bg-[#ffcc00]/20 hover:scale-[1.02] transition-all cursor-pointer"
+              >
                 <div className="font-bold">DR</div>
                 <div className="text-[10px] opacity-80">Operand</div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#ff007f]/10 border border-[#ff007f]/30 text-[#ff007f]">
+              </button>
+              <button
+                type="button"
+                onClick={() => openRegisterInSim('reg-ac')}
+                className="p-2.5 rounded-xl bg-[#ff007f]/10 border border-[#ff007f]/30 text-[#ff007f] hover:bg-[#ff007f]/20 hover:scale-[1.02] transition-all cursor-pointer"
+              >
                 <div className="font-bold">AC</div>
                 <div className="text-[10px] opacity-80">Math Core</div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#8b5cf6]/10 border border-[#8b5cf6]/30 text-[#8b5cf6]">
+              </button>
+              <button
+                type="button"
+                onClick={() => openRegisterInSim('reg-ir')}
+                className="p-2.5 rounded-xl bg-[#8b5cf6]/10 border border-[#8b5cf6]/30 text-[#8b5cf6] hover:bg-[#8b5cf6]/20 hover:scale-[1.02] transition-all cursor-pointer"
+              >
                 <div className="font-bold">IR</div>
                 <div className="text-[10px] opacity-80">Decoder</div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#06b6d4]/10 border border-[#06b6d4]/30 text-[#06b6d4]">
+              </button>
+              <button
+                type="button"
+                onClick={() => openRegisterInSim('reg-tr')}
+                className="p-2.5 rounded-xl bg-[#06b6d4]/10 border border-[#06b6d4]/30 text-[#06b6d4] hover:bg-[#06b6d4]/20 hover:scale-[1.02] transition-all cursor-pointer"
+              >
                 <div className="font-bold">TR</div>
                 <div className="text-[10px] opacity-80">Scratchpad</div>
-              </div>
+              </button>
             </div>
           </div>
+        </motion.div>
 
-          <div className="pt-2 text-center text-xs font-mono text-textMuted flex items-center justify-center gap-1.5">
-            <span>Scroll down to interact with and simulate each register</span>
-            <span className="text-primary">&darr;</span>
+        <button
+          type="button"
+          onClick={scrollToRegisterSim}
+          className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+        >
+          <Play size={14} className="fill-current" />
+          <span>Launch Register Simulator</span>
+          <ArrowDown size={14} />
+        </button>
+      </div>
+
+      {/* Floating Left Register Switcher Sidebar (Desktop >= 1280px) */}
+      <aside
+        aria-label="Register navigation"
+        className={`hidden xl:flex fixed left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-1.5 bg-card/90 backdrop-blur-xl border border-borderLine p-2 rounded-2xl shadow-[0_10px_35px_rgba(0,0,0,0.35)] font-mono transition-all duration-300 ${
+          showSideNav ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'
+        }`}
+      >
+        <span className="text-[9px] text-textMuted text-center tracking-widest uppercase pb-1 border-b border-borderLine">
+          REGS
+        </span>
+        {REGISTER_NAV_ITEMS.map((reg) => (
+          <button
+            key={reg.id}
+            type="button"
+            onClick={() => setActiveReg(reg.id)}
+            title={reg.name}
+            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all text-center ${
+              activeReg === reg.id
+                ? reg.activeClass
+                : 'border-transparent text-textMuted hover:text-textMain hover:bg-background/60'
+            }`}
+          >
+            {reg.code}
+          </button>
+        ))}
+      </aside>
+
+      {/* FULL-VIEWPORT SINGLE REGISTER SIMULATOR STAGE */}
+      <div
+        ref={registersListRef}
+        className="module-section min-h-screen flex flex-col items-center justify-center pt-20 pb-24 px-6 xl:pl-32 xl:pr-12 border-b border-borderLine"
+      >
+        {/* Compact register switcher for screens < 1280px where the left rail is hidden */}
+        <div className="flex xl:hidden flex-wrap items-center justify-center gap-1.5 mb-6 bg-card/80 backdrop-blur-xl border border-borderLine p-1.5 rounded-2xl font-mono">
+          {REGISTER_NAV_ITEMS.map((reg) => (
+            <button
+              key={reg.id}
+              type="button"
+              onClick={() => setActiveReg(reg.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                activeReg === reg.id
+                  ? reg.activeClass
+                  : 'border-transparent text-textMuted hover:text-textMain'
+              }`}
+            >
+              {reg.code}
+            </button>
+          ))}
+        </div>
+
+        <motion.div
+          key={activeReg}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+          className="w-full max-w-[1600px] mx-auto"
+        >
+          {/* 1. PROGRAM COUNTER (PC) */}
+          {activeReg === 'reg-pc' && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
+              <div className="w-full md:w-[52%] flex">
+                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-[#00f2fe]/20 text-[#00f2fe] shrink-0">
+                          <Navigation size={24} />
+                        </div>
+                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Program Counter (PC)</h3>
+                      </div>
+                      <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">1 / 6</span>
+                    </div>
+                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                      Holds the memory address of the next instruction to be fetched. It automatically advances sequentially after each instruction fetch cycle.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-textMuted">Current Address:</span>
+                      <span className="text-[#00f2fe] font-bold text-xl">0x{pcVal.toString(16).toUpperCase().padStart(3, '0')}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm border-t border-borderLine pt-3">
+                      <span className="text-textMuted">Instruction Ptr:</span>
+                      <span className="text-textMain font-semibold">Memory Slot #{pcVal}</span>
+                    </div>
+                    <div className="pt-2 flex gap-2.5">
+                      <button 
+                        onClick={() => setPcVal(prev => (prev + 1) & 0xFFF)}
+                        className="flex-1 py-3 px-4 bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-[#00f2fe] text-xs md:text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
+                      >
+                        <Play size={15} /> FETCH NEXT (PC++)
+                      </button>
+                      <button 
+                        onClick={() => setPcVal(0)}
+                        className="p-3 border border-borderLine bg-background/50 hover:bg-red-500/20 text-textMuted hover:text-red-400 rounded-xl transition-all"
+                        title="Reset PC"
+                      >
+                        <RotateCcw size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="w-full md:w-[48%] flex items-center justify-center">
+                <PcVisualizer pcVal={pcVal} />
+              </div>
+            </div>
+          )}
+
+          {/* 2. ADDRESS REGISTER (AR) */}
+          {activeReg === 'reg-ar' && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
+              <div className="w-full md:w-[52%] flex">
+                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-[#1fd655]/20 text-[#1fd655] shrink-0">
+                          <MapPin size={24} />
+                        </div>
+                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Address Register (AR)</h3>
+                      </div>
+                      <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">2 / 6</span>
+                    </div>
+                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                      Locks onto the direct 12-bit physical address in memory for read/write operations. The green pointer laser shows AR latching onto a target memory cell.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-textMuted">Latched Address:</span>
+                      <span className="text-[#1fd655] font-bold text-xl">{arAddress}</span>
+                    </div>
+                    <div className="text-xs md:text-sm text-textMuted">Select Target Memory Address:</div>
+                    <div className="grid grid-cols-4 gap-2 pt-1">
+                      {['0x020', '0x08A', '0x1F4', '0x3A0'].map(addr => (
+                        <button
+                          key={addr}
+                          onClick={() => setArAddress(addr)}
+                          className={`py-3 text-xs md:text-sm rounded-xl border transition-all ${
+                            arAddress === addr 
+                              ? 'bg-[#1fd655]/20 border-[#1fd655] text-[#1fd655] font-bold' 
+                              : 'bg-background border-borderLine text-textMuted hover:text-textMain'
+                          }`}
+                        >
+                          {addr}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="w-full md:w-[48%] flex items-center justify-center">
+                <ArVisualizer arAddress={arAddress} />
+              </div>
+            </div>
+          )}
+
+          {/* 3. ACCUMULATOR (AC) */}
+          {activeReg === 'reg-ac' && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
+              <div className="w-full md:w-[52%] flex">
+                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-[#ff007f]/20 text-[#ff007f] shrink-0">
+                          <Activity size={24} />
+                        </div>
+                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Accumulator (AC)</h3>
+                      </div>
+                      <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">3 / 6</span>
+                    </div>
+                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                      The primary processor calculation register. The ALU constantly pulls operands from it and dumps arithmetic & logic results back into the accumulator.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-textMuted">AC Decimal:</span>
+                      <span className="text-[#ff007f] font-bold text-2xl">{acValue}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm border-t border-borderLine pt-3">
+                      <span className="text-textMuted">Binary Output:</span>
+                      <span className="text-textMain font-bold tracking-wider">{acValue.toString(2).padStart(8, '0')}</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 pt-2">
+                      <button onClick={() => setAcValue(v => (v + 1) & 0xFF)} className="py-3 bg-background border border-borderLine hover:border-[#ff007f] hover:text-[#ff007f] text-xs md:text-sm font-bold rounded-xl transition-all">+1</button>
+                      <button onClick={() => setAcValue(v => (v + 5) & 0xFF)} className="py-3 bg-background border border-borderLine hover:border-[#ff007f] hover:text-[#ff007f] text-xs md:text-sm font-bold rounded-xl transition-all">+5</button>
+                      <button onClick={() => setAcValue(v => (v * 2) & 0xFF)} className="py-3 bg-background border border-borderLine hover:border-[#ff007f] hover:text-[#ff007f] text-xs md:text-sm font-bold rounded-xl transition-all">x2</button>
+                      <button onClick={() => setAcValue(0)} className="py-3 bg-background border border-borderLine hover:border-red-500 hover:text-red-400 text-xs md:text-sm font-bold rounded-xl transition-all">CLR</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="w-full md:w-[48%] flex items-center justify-center">
+                <AcVisualizer acValue={acValue} />
+              </div>
+            </div>
+          )}
+
+          {/* 4. DATA REGISTER (DR) */}
+          {activeReg === 'reg-dr' && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
+              <div className="w-full md:w-[52%] flex">
+                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-[#ffcc00]/20 text-[#ffcc00] shrink-0">
+                          <Database size={24} />
+                        </div>
+                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Data Register (DR)</h3>
+                      </div>
+                      <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">4 / 6</span>
+                    </div>
+                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                      Acts as a high-speed buffer for memory operands. When data is pulled out of RAM, it rests inside the DR chamber before the ALU executes computations.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-textMuted">Buffered Byte:</span>
+                      <span className="text-[#ffcc00] font-bold text-xl">0x{drValue.toString(16).toUpperCase().padStart(2, '0')} ({drValue})</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm border-t border-borderLine pt-3">
+                      <span className="text-textMuted">8-Bit Bitstream:</span>
+                      <span className="text-textMain font-bold tracking-wider">{drValue.toString(2).padStart(8, '0')}</span>
+                    </div>
+                    <div className="pt-2 flex gap-2">
+                      <button 
+                        onClick={() => setDrValue(Math.floor(Math.random() * 256))}
+                        className="flex-1 py-3 px-4 bg-[#ffcc00]/20 hover:bg-[#ffcc00]/30 border border-[#ffcc00]/40 text-[#ffcc00] text-xs md:text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
+                      >
+                        <Zap size={15} /> FETCH RANDOM OPERAND
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="w-full md:w-[48%] flex items-center justify-center">
+                <DrVisualizer drValue={drValue} />
+              </div>
+            </div>
+          )}
+
+          {/* 5. INSTRUCTION REGISTER (IR) */}
+          {activeReg === 'reg-ir' && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
+              <div className="w-full md:w-[52%] flex">
+                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-[#8b5cf6]/20 text-[#8b5cf6] shrink-0">
+                          <Code size={24} />
+                        </div>
+                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Instruction Register (IR)</h3>
+                      </div>
+                      <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">5 / 6</span>
+                    </div>
+                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                      Holds the fetched 16-bit instruction word. The 3D cylinder splits mechanically into Addressing Mode [I], Operation Code [Opcode], and Memory Address.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-textMuted">Instruction Word:</span>
+                      <span className="text-[#8b5cf6] font-bold text-xl">{irInstruction}</span>
+                    </div>
+                    
+                    <div className="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
+                      <div className="p-2.5 rounded-xl bg-[#8b5cf6]/20 border border-[#8b5cf6]/40 text-[#8b5cf6]">
+                        <div className="font-bold">I (Bit 15)</div>
+                        <div>Direct (0)</div>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-[#ff007f]/20 border border-[#ff007f]/40 text-[#ff007f]">
+                        <div className="font-bold">OP (14-12)</div>
+                        <div>{irInstruction.split(' ')[0]}</div>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-[#00f2fe]/20 border border-[#00f2fe]/40 text-[#00f2fe]">
+                        <div className="font-bold">ADDR (11-0)</div>
+                        <div>{irInstruction.split(' ')[1]}</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-2">
+                      {['ADD 0x120', 'LDA 0x200', 'BUN 0x050'].map(inst => (
+                        <button
+                          key={inst}
+                          onClick={() => setIrInstruction(inst)}
+                          className={`py-2.5 text-xs md:text-sm rounded-xl border transition-all ${
+                            irInstruction === inst 
+                              ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-[#8b5cf6] font-bold' 
+                              : 'bg-background border-borderLine text-textMuted hover:text-textMain'
+                          }`}
+                        >
+                          {inst.split(' ')[0]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="w-full md:w-[48%] flex items-center justify-center">
+                <IrVisualizer irInstruction={irInstruction} />
+              </div>
+            </div>
+          )}
+
+          {/* 6. TEMPORARY REGISTER (TR) */}
+          {activeReg === 'reg-tr' && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
+              <div className="w-full md:w-[52%] flex">
+                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-[#06b6d4]/20 text-[#06b6d4] shrink-0">
+                          <Shield size={24} />
+                        </div>
+                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Temporary Register (TR)</h3>
+                      </div>
+                      <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">6 / 6</span>
+                    </div>
+                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                      Provides a protected scratchpad chamber for in-flight intermediate values during multi-step micro-operations without corrupting primary registers.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-textMuted">Chamber Status:</span>
+                      <span className={isStashed ? "text-[#06b6d4] font-bold" : "text-textMuted"}>
+                        {isStashed ? "[DATA SHIELDED & STASHED]" : "[EMPTY / READY]"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm border-t border-borderLine pt-3">
+                      <span className="text-textMuted">Stored Word:</span>
+                      <span className="text-textMain font-bold">{isStashed ? "0x9B1C (Active)" : "--"}</span>
+                    </div>
+                    <div className="pt-2 flex gap-2">
+                      <button 
+                        onClick={() => setIsStashed(prev => !prev)}
+                        className={`w-full py-3 px-4 text-xs md:text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all ${
+                          isStashed 
+                            ? 'bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500/30' 
+                            : 'bg-[#06b6d4]/20 border border-[#06b6d4]/40 text-[#06b6d4] hover:bg-[#06b6d4]/30'
+                        }`}
+                      >
+                        <Shield size={15} /> {isStashed ? "RESTORE DATA TO BUS" : "STASH IN-FLIGHT VALUE"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="w-full md:w-[48%] flex items-center justify-center">
+                <TrVisualizer isStashed={isStashed} />
+              </div>
+            </div>
+          )}
+
+          {/* Previous / Next Register Controls */}
+          <div className="mt-12 flex items-center justify-center gap-4 font-mono text-xs">
+            <button
+              type="button"
+              onClick={goPrevRegister}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card/70 border border-borderLine text-textMuted hover:text-textMain hover:border-primary/50 transition-all cursor-pointer"
+            >
+              <ChevronLeft size={14} />
+              <span>Prev Register</span>
+            </button>
+            <button
+              type="button"
+              onClick={goNextRegister}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card/70 border border-borderLine text-textMuted hover:text-textMain hover:border-primary/50 transition-all cursor-pointer"
+            >
+              <span>Next Register</span>
+              <ChevronRight size={14} />
+            </button>
           </div>
         </motion.div>
       </div>
 
-      {/* 1. PROGRAM COUNTER (PC) */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6">
-        <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe]">
-                  <Navigation size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Program Counter (PC)</h3>
-              </div>
-              <p className="text-sm text-textMuted leading-relaxed mb-5">
-                Holds the memory address of the next instruction to be fetched. It automatically advances sequentially after each instruction fetch cycle.
-              </p>
-              
-              <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-3 font-mono">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-textMuted">Current Address:</span>
-                  <span className="text-[#00f2fe] font-bold text-base">0x{pcVal.toString(16).toUpperCase().padStart(3, '0')}</span>
-                </div>
-                <div className="flex justify-between items-center text-xs border-t border-borderLine pt-2">
-                  <span className="text-textMuted">Instruction Ptr:</span>
-                  <span className="text-textMain font-medium">Memory Slot #{pcVal}</span>
-                </div>
-                <div className="pt-2 flex gap-2">
-                  <button 
-                    onClick={() => setPcVal(prev => (prev + 1) & 0xFFF)}
-                    className="flex-1 py-2 px-3 bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-[#00f2fe] text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Play size={14} /> FETCH NEXT (PC++)
-                  </button>
-                  <button 
-                    onClick={() => setPcVal(0)}
-                    className="p-2 border border-borderLine bg-background/50 hover:bg-red-500/20 text-textMuted hover:text-red-400 rounded-lg transition-all"
-                    title="Reset PC"
-                  >
-                    <RotateCcw size={14} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 flex justify-center">
-            <PcVisualizer pcVal={pcVal} />
-          </div>
-        </div>
-      </div>
-
-      {/* 2. ADDRESS REGISTER (AR) */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6">
-        <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-10">
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-[#1fd655]/20 text-[#1fd655]">
-                  <MapPin size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Address Register (AR)</h3>
-              </div>
-              <p className="text-sm text-textMuted leading-relaxed mb-5">
-                Locks onto the direct 12-bit physical address in memory for read/write operations. The green pointer laser shows AR latching onto a target memory cell.
-              </p>
-              
-              <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-3 font-mono">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-textMuted">Latched Address:</span>
-                  <span className="text-[#1fd655] font-bold text-base">{arAddress}</span>
-                </div>
-                <div className="text-xs text-textMuted">Select Target Memory Address:</div>
-                <div className="grid grid-cols-4 gap-1.5 pt-1">
-                  {['0x020', '0x08A', '0x1F4', '0x3A0'].map(addr => (
-                    <button
-                      key={addr}
-                      onClick={() => setArAddress(addr)}
-                      className={`py-1.5 text-xs rounded border transition-all ${
-                        arAddress === addr 
-                          ? 'bg-[#1fd655]/20 border-[#1fd655] text-[#1fd655] font-bold' 
-                          : 'bg-background border-borderLine text-textMuted hover:text-textMain'
-                      }`}
-                    >
-                      {addr}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 flex justify-center">
-            <ArVisualizer arAddress={arAddress} />
-          </div>
-        </div>
-      </div>
-
-      {/* 3. ACCUMULATOR (AC) */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6">
-        <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-[#ff007f]/20 text-[#ff007f]">
-                  <Activity size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Accumulator (AC)</h3>
-              </div>
-              <p className="text-sm text-textMuted leading-relaxed mb-5">
-                The primary processor calculation register. The ALU constantly pulls operands from it and dumps arithmetic & logic results back into the accumulator.
-              </p>
-              
-              <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-3 font-mono">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-textMuted">AC Decimal:</span>
-                  <span className="text-[#ff007f] font-bold text-lg">{acValue}</span>
-                </div>
-                <div className="flex justify-between items-center text-xs border-t border-borderLine pt-2">
-                  <span className="text-textMuted">Binary Output:</span>
-                  <span className="text-textMain font-bold">{acValue.toString(2).padStart(8, '0')}</span>
-                </div>
-                <div className="grid grid-cols-4 gap-1.5 pt-2">
-                  <button onClick={() => setAcValue(v => (v + 1) & 0xFF)} className="p-2 bg-background border border-borderLine hover:border-[#ff007f] hover:text-[#ff007f] text-xs font-bold rounded transition-all">+1</button>
-                  <button onClick={() => setAcValue(v => (v + 5) & 0xFF)} className="p-2 bg-background border border-borderLine hover:border-[#ff007f] hover:text-[#ff007f] text-xs font-bold rounded transition-all">+5</button>
-                  <button onClick={() => setAcValue(v => (v * 2) & 0xFF)} className="p-2 bg-background border border-borderLine hover:border-[#ff007f] hover:text-[#ff007f] text-xs font-bold rounded transition-all">x2</button>
-                  <button onClick={() => setAcValue(0)} className="p-2 bg-background border border-borderLine hover:border-red-500 hover:text-red-400 text-xs font-bold rounded transition-all">CLR</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 flex justify-center">
-            <AcVisualizer acValue={acValue} />
-          </div>
-        </div>
-      </div>
-
-      {/* 4. DATA REGISTER (DR) */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6">
-        <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-10">
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-[#ffcc00]/20 text-[#ffcc00]">
-                  <Database size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Data Register (DR)</h3>
-              </div>
-              <p className="text-sm text-textMuted leading-relaxed mb-5">
-                Acts as a high-speed buffer for memory operands. When data is pulled out of RAM, it rests inside the DR chamber before the ALU executes computations.
-              </p>
-              
-              <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-3 font-mono">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-textMuted">Buffered Byte:</span>
-                  <span className="text-[#ffcc00] font-bold text-base">0x{drValue.toString(16).toUpperCase().padStart(2, '0')} ({drValue})</span>
-                </div>
-                <div className="flex justify-between items-center text-xs border-t border-borderLine pt-2">
-                  <span className="text-textMuted">8-Bit Bitstream:</span>
-                  <span className="text-textMain font-bold">{drValue.toString(2).padStart(8, '0')}</span>
-                </div>
-                <div className="pt-2 flex gap-2">
-                  <button 
-                    onClick={() => setDrValue(Math.floor(Math.random() * 256))}
-                    className="flex-1 py-2 px-3 bg-[#ffcc00]/20 hover:bg-[#ffcc00]/30 border border-[#ffcc00]/40 text-[#ffcc00] text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Zap size={14} /> FETCH RANDOM OPERAND
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 flex justify-center">
-            <DrVisualizer drValue={drValue} />
-          </div>
-        </div>
-      </div>
-
-      {/* 5. INSTRUCTION REGISTER (IR) */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6">
-        <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-[#8b5cf6]/20 text-[#8b5cf6]">
-                  <Code size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Instruction Register (IR)</h3>
-              </div>
-              <p className="text-sm text-textMuted leading-relaxed mb-5">
-                Holds the fetched 16-bit instruction word. The 3D cylinder splits mechanically into Addressing Mode [I], Operation Code [Opcode], and Memory Address.
-              </p>
-              
-              <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-3 font-mono">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-textMuted">Instruction Word:</span>
-                  <span className="text-[#8b5cf6] font-bold text-base">{irInstruction}</span>
-                </div>
-                
-                <div className="grid grid-cols-3 gap-1.5 pt-1 text-center text-[10px]">
-                  <div className="p-1.5 rounded bg-[#8b5cf6]/20 border border-[#8b5cf6]/40 text-[#8b5cf6]">
-                    <div className="font-bold">I (Bit 15)</div>
-                    <div>Direct (0)</div>
-                  </div>
-                  <div className="p-1.5 rounded bg-[#ff007f]/20 border border-[#ff007f]/40 text-[#ff007f]">
-                    <div className="font-bold">OP (14-12)</div>
-                    <div>{irInstruction.split(' ')[0]}</div>
-                  </div>
-                  <div className="p-1.5 rounded bg-[#00f2fe]/20 border border-[#00f2fe]/40 text-[#00f2fe]">
-                    <div className="font-bold">ADDR (11-0)</div>
-                    <div>{irInstruction.split(' ')[1]}</div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5 pt-2">
-                  {['ADD 0x120', 'LDA 0x200', 'BUN 0x050'].map(inst => (
-                    <button
-                      key={inst}
-                      onClick={() => setIrInstruction(inst)}
-                      className={`py-1.5 text-xs rounded border transition-all ${
-                        irInstruction === inst 
-                          ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-[#8b5cf6] font-bold' 
-                          : 'bg-background border-borderLine text-textMuted hover:text-textMain'
-                      }`}
-                    >
-                      {inst.split(' ')[0]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 flex justify-center">
-            <IrVisualizer irInstruction={irInstruction} />
-          </div>
-        </div>
-      </div>
-
-      {/* 6. TEMPORARY REGISTER (TR) */}
-      <div className="min-h-screen flex items-center justify-center py-20 px-6">
-        <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-10">
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-[#06b6d4]/20 text-[#06b6d4]">
-                  <Shield size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Temporary Register (TR)</h3>
-              </div>
-              <p className="text-sm text-textMuted leading-relaxed mb-5">
-                Provides a protected scratchpad chamber for in-flight intermediate values during multi-step micro-operations without corrupting primary registers.
-              </p>
-              
-              <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-3 font-mono">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-textMuted">Chamber Status:</span>
-                  <span className={isStashed ? "text-[#06b6d4] font-bold" : "text-textMuted"}>
-                    {isStashed ? "[DATA SHIELDED & STASHED]" : "[EMPTY / READY]"}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-xs border-t border-borderLine pt-2">
-                  <span className="text-textMuted">Stored Word:</span>
-                  <span className="text-textMain font-bold">{isStashed ? "0x9B1C (Active)" : "--"}</span>
-                </div>
-                <div className="pt-2 flex gap-2">
-                  <button 
-                    onClick={() => setIsStashed(prev => !prev)}
-                    className={`w-full py-2.5 px-3 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-                      isStashed 
-                        ? 'bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500/30' 
-                        : 'bg-[#06b6d4]/20 border border-[#06b6d4]/40 text-[#06b6d4] hover:bg-[#06b6d4]/30'
-                    }`}
-                  >
-                    <Shield size={14} /> {isStashed ? "RESTORE DATA TO BUS" : "STASH IN-FLIGHT VALUE"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 flex justify-center">
-            <TrVisualizer isStashed={isStashed} />
-          </div>
-        </div>
-      </div>
-
-    </section>
+    </div>
   );
 }
