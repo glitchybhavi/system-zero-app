@@ -17,17 +17,33 @@ export default function MotherboardHook() {
 
     // 1. SCENE SETUP
     const scene = new THREE.Scene();
-    
-    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 14, 10);
-    camera.lookAt(0, 0, 0);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.domElement.style.display = 'block';
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
+
+    // Pull camera back on portrait/narrow or short landscape screens so the full PCB stays in view
+    const fitCameraToContainer = () => {
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || window.innerHeight;
+      const aspect = width / height;
+      const baseDist = Math.hypot(14, 10);
+      const neededDist = 7.0 / (Math.tan(THREE.MathUtils.degToRad(20)) * Math.max(aspect, 0.42));
+      const shortScale = height < 500 ? 1.35 : 1;
+      const scale = Math.max(1, neededDist / baseDist, shortScale);
+
+      camera.aspect = aspect;
+      camera.position.set(0, 14 * scale, 10 * scale);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 1.5 : 2));
+      renderer.setSize(width, height);
+    };
+    fitCameraToContainer();
 
     const boardGroup = new THREE.Group();
     scene.add(boardGroup);
@@ -147,11 +163,11 @@ export default function MotherboardHook() {
 
     // ========== 5. ANIMATION LOOP ==========
     let reqId;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       reqId = requestAnimationFrame(animate);
-      const time = clock.getElapsedTime();
+      const time = (performance.now() - startTime) / 1000;
 
       boardGroup.position.y = Math.sin(time * 1.5) * 0.1;
       boardGroup.rotation.y = Math.sin(time * 0.5) * 0.02;
@@ -167,15 +183,16 @@ export default function MotherboardHook() {
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      fitCameraToContainer();
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
 
     return () => {
       cancelAnimationFrame(reqId);
       window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
       if (container && renderer.domElement) {
         container.removeChild(renderer.domElement);
       }
@@ -205,10 +222,10 @@ export default function MotherboardHook() {
   };
 
   return (
-    <div className="relative w-full h-screen min-h-[600px] bg-background overflow-hidden border-b border-borderLine">
+    <div className="relative w-full h-[100svh] min-h-[360px] [@media(min-height:600px)]:min-h-[560px] bg-background overflow-hidden border-b border-borderLine">
       <div ref={mountRef} className="absolute inset-0 z-0 pointer-events-none" />
 
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none">
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 sm:px-6 pt-16 pb-4 pointer-events-none">
         <AnimatePresence mode="wait">
           {bootState === 'idle' && (
             <motion.div 
@@ -216,15 +233,16 @@ export default function MotherboardHook() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className="flex flex-col items-center gap-6 pointer-events-auto"
+              className="flex flex-col items-center gap-4 sm:gap-6 pointer-events-auto"
             >
               <button 
                 onClick={handlePowerClick}
-                className="w-24 h-24 rounded-full bg-card border-2 border-borderLine flex items-center justify-center text-textMuted hover:text-primary hover:border-primary hover:shadow-[0_0_30px_var(--accent-primary)] transition-all duration-300 group"
+                aria-label="Initialize System"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-card border-2 border-borderLine flex items-center justify-center text-textMuted hover:text-primary hover:border-primary hover:shadow-[0_0_30px_var(--accent-primary)] transition-all duration-300 group cursor-pointer"
               >
-                <Power size={40} className="group-hover:scale-110 transition-transform" />
+                <Power className="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-110 transition-transform" />
               </button>
-              <span className="font-mono text-sm tracking-widest text-textMuted uppercase bg-background/50 px-3 py-1 rounded-full backdrop-blur-md">
+              <span className="font-mono text-xs sm:text-sm tracking-widest text-textMuted uppercase bg-background/60 px-3 py-1 rounded-full backdrop-blur-md text-center">
                 Initialize System
               </span>
             </motion.div>
@@ -236,7 +254,7 @@ export default function MotherboardHook() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="font-mono text-primary tracking-widest animate-pulse bg-background/50 px-4 py-2 rounded-full backdrop-blur-md"
+              className="font-mono text-xs sm:text-sm text-primary tracking-widest animate-pulse bg-background/60 px-4 py-2 rounded-full backdrop-blur-md text-center"
             >
               System powering on...
             </motion.div>
@@ -247,25 +265,25 @@ export default function MotherboardHook() {
               key="error-card"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="pointer-events-auto bg-card/85 backdrop-blur-xl border border-[#ff0044]/50 p-8 rounded-3xl shadow-[0_0_50px_rgba(255,0,68,0.2)] max-w-lg text-center mt-8"
+              className="pointer-events-auto w-full max-w-lg max-h-[calc(100svh-4.75rem)] overflow-y-auto bg-card/85 backdrop-blur-xl border border-[#ff0044]/50 p-5 sm:p-8 [@media(max-height:500px)]:py-3 [@media(max-height:500px)]:px-5 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(255,0,68,0.2)] text-center sm:mt-4 [@media(max-height:500px)]:mt-0"
             >
-              <div className="w-16 h-16 rounded-full bg-[#ff0044]/10 flex items-center justify-center mx-auto mb-6 text-[#ff0044]">
-                <AlertTriangle size={32} />
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#ff0044]/10 flex items-center justify-center mx-auto mb-4 sm:mb-6 text-[#ff0044] [@media(max-height:500px)]:hidden">
+                <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
-              <h2 className="text-3xl font-bold text-textMain mb-4 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl [@media(max-height:500px)]:text-lg font-bold text-textMain mb-3 sm:mb-4 [@media(max-height:500px)]:mb-1.5 tracking-tight">
                 Hardware Failure
               </h2>
-              <p className="text-textMuted leading-relaxed mb-6 font-mono text-sm bg-background/80 p-4 rounded-xl border border-borderLine text-left">
+              <p className="text-textMuted leading-relaxed mb-5 sm:mb-6 [@media(max-height:500px)]:mb-2.5 font-mono text-xs sm:text-sm bg-background/80 p-3.5 sm:p-4 [@media(max-height:500px)]:p-2.5 rounded-xl border border-borderLine text-left break-words">
                 <span className="text-[#ff0044] font-bold">ERR_CODE: 0x00000000</span><br/>
                 Cannot establish bus connection.<br/>
                 <span className="text-textMain font-bold">CRITICAL: No Central Processing Unit detected.</span>
               </p>
               <button 
-  onClick={() => document.getElementById('registers')?.scrollIntoView({ behavior: 'smooth' })}
-  className="px-6 py-3 bg-[#ff0044] text-white rounded-lg font-bold shadow-lg hover:bg-[#cc0036] transition-colors w-full tracking-wide"
->
-  Forging Sequence Initiated ↓
-</button>
+                onClick={() => document.getElementById('registers')?.scrollIntoView({ behavior: 'smooth' })}
+                className="px-5 py-3 [@media(max-height:500px)]:py-2 min-h-[40px] sm:min-h-[44px] bg-[#ff0044] text-white rounded-lg font-bold text-sm sm:text-base shadow-lg hover:bg-[#cc0036] transition-colors w-full tracking-wide cursor-pointer"
+              >
+                Forging Sequence Initiated ↓
+              </button>
             </motion.div>
           )}
         </AnimatePresence>

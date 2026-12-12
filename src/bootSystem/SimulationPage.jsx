@@ -61,11 +61,11 @@ export default function SimulationPage() {
           <MotherboardHook />
         </section>
 
-        <section id="registers" className="scroll-mt-16">
+        <section id="registers">
           <CpuRegisters />
         </section>
 
-        <section id="alu" className="scroll-mt-16">
+        <section id="alu">
           <CpuAlu />
         </section>
 

@@ -18,23 +18,40 @@ export default function CpuFinalLeap() {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-
     // 1. SCENE SETUP
     const scene = new THREE.Scene();
     scene.background = null;
 
-    // Camera angled slightly higher looking down at the motherboard
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 15, 14.5);
-    camera.lookAt(0, -1.4, 0);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    let baseCamY = 15;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
+
+    // Fit motherboard cleanly inside both full-screen desktop and dedicated mobile/tablet stages
+    const fitCameraToContainer = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      const aspect = w / h;
+      const isStacked = window.innerWidth < 1024;
+      const baseDist = Math.hypot(15, 14.5);
+      const neededDist = 7.0 / (Math.tan(THREE.MathUtils.degToRad(19)) * Math.max(aspect, 0.42));
+      const baseScale = isStacked ? 0.85 : 1;
+      const scale = Math.max(baseScale, neededDist / baseDist);
+
+      baseCamY = 15 * scale;
+      camera.aspect = aspect;
+      camera.position.set(0, baseCamY, 14.5 * scale);
+      camera.lookAt(0, isStacked ? -1.5 : -1.4, 0);
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
+      renderer.setSize(w, h);
+    };
+    fitCameraToContainer();
 
     // Board Group shifted slightly downwards so it never overlaps the top text
     const boardGroup = new THREE.Group();
@@ -264,21 +281,24 @@ export default function CpuFinalLeap() {
 
     // ========== 5. RENDER LOOP ==========
     let reqId;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
+    let lastTime = startTime;
 
     const animate = () => {
       reqId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      const time = clock.getElapsedTime();
+      const now = performance.now();
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const time = (now - startTime) / 1000;
 
       // Camera Shake decay on impact
       if (shakeIntensity > 0.001) {
         camera.position.x = (Math.random() - 0.5) * shakeIntensity;
-        camera.position.y = 15 + (Math.random() - 0.5) * shakeIntensity;
+        camera.position.y = baseCamY + (Math.random() - 0.5) * shakeIntensity;
         shakeIntensity *= 0.85;
       } else {
         camera.position.x = 0;
-        camera.position.y = 15;
+        camera.position.y = baseCamY;
       }
 
       // Calm ambient levitation of the motherboard
@@ -339,15 +359,16 @@ export default function CpuFinalLeap() {
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      fitCameraToContainer();
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
 
     return () => {
       cancelAnimationFrame(reqId);
       window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -373,18 +394,18 @@ export default function CpuFinalLeap() {
   return (
     <div 
       ref={sectionRef}
-      className="relative w-full min-h-[85vh] bg-background flex flex-col items-center justify-between overflow-hidden pt-24 pb-24"
+      className="relative w-full lg:min-h-[100svh] bg-background flex flex-col items-center justify-between gap-4 lg:gap-0 overflow-hidden pt-20 sm:pt-24 pb-28 sm:pb-24"
     >
       
       {/* 1. TOP HEADER OVERLAY (Cleanly positioned above the motherboard with zero overlap) */}
-      <div className="relative z-20 flex flex-col items-center max-w-4xl mx-auto px-6 text-center pointer-events-none">
+      <div className="relative z-20 flex flex-col items-center max-w-4xl mx-auto px-4 sm:px-6 text-center pointer-events-none">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="bg-card/85 backdrop-blur-xl border border-borderLine px-8 py-5 rounded-2xl shadow-2xl max-w-xl pointer-events-auto"
+          className="bg-card/85 backdrop-blur-xl border border-borderLine px-5 py-3.5 sm:px-8 sm:py-5 rounded-2xl shadow-2xl max-w-xl pointer-events-auto"
         >
-          <h2 className="text-2xl md:text-3xl font-bold text-textMain tracking-tight mb-2">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-textMain tracking-tight mb-1.5 sm:mb-2">
             System Architecture <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Synthesized.</span>
           </h2>
           <p className="text-textMuted text-xs md:text-sm leading-relaxed">
@@ -393,19 +414,19 @@ export default function CpuFinalLeap() {
         </motion.div>
       </div>
 
-      {/* 2. 3D MOTHERBOARD & SMASHING CPU CANVAS (Positioned cleanly below the header) */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
+      {/* 2. 3D MOTHERBOARD & SMASHING CPU: dedicated middle stage on <1024px, full backdrop on desktop */}
+      <div className="relative w-full h-[220px] sm:h-[320px] lg:absolute lg:inset-0 lg:h-full z-0 flex items-center justify-center pointer-events-none">
         <div ref={mountRef} className="w-full h-full" />
       </div>
 
       {/* 3. BOTTOM ACTION CONTROLS */}
-      <div className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-6 mt-auto pointer-events-auto">
+      <div className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-4 sm:px-6 lg:mt-auto pointer-events-auto">
         
 
         {/* Reinitialize / Power Down Action */}
         <button
           onClick={handleUnboot}
-          className={`group relative flex items-center justify-center gap-3 px-8 py-3 text-white font-mono font-semibold text-xs rounded-xl overflow-hidden transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 ${
+          className={`group relative flex items-center justify-center gap-3 px-8 py-3 min-h-[44px] text-white font-mono font-semibold text-xs rounded-xl overflow-hidden transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 cursor-pointer ${
             theme === 'dark' 
               ? 'bg-gradient-to-r from-purple-600 to-indigo-600 shadow-purple-600/30' 
               : 'bg-gradient-to-r from-orange-500 to-amber-600 shadow-orange-500/30'

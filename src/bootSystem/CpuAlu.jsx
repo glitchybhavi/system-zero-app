@@ -24,21 +24,35 @@ export default function CpuAlu() {
     if (!container) return;
     container.innerHTML = '';
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-
     const scene = new THREE.Scene();
     scene.background = null;
 
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 17, 22);
-    camera.lookAt(0, 0, 0);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 150);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
+
+    // Desktop keeps side room for overlays; 1024-1499px pulls slightly back; <1024px fills its dedicated canvas
+    const fitCameraToContainer = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      const aspect = w / h;
+      const baseScale = window.innerWidth < 1024 ? 0.78 : (window.innerWidth < 1500 ? 1.15 : 1);
+      const minFit = 10.5 / (Math.tan(THREE.MathUtils.degToRad(22.5)) * Math.max(aspect, 0.5) * Math.hypot(17, 22));
+      const scale = Math.max(baseScale, minFit);
+
+      camera.aspect = aspect;
+      camera.position.set(0, 17 * scale, 22 * scale);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
+      renderer.setSize(w, h);
+    };
+    fitCameraToContainer();
 
     // Root Group centered symmetrically between left and right panels
     const rootGroup = new THREE.Group();
@@ -275,12 +289,15 @@ export default function CpuAlu() {
 
     // --- RENDER LOOP ---
     let reqId;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
+    let lastTime = startTime;
 
     const animate = () => {
       reqId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      const time = clock.getElapsedTime();
+      const now = performance.now();
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const time = (now - startTime) / 1000;
 
       // Gentle floating of the entire board
       rootGroup.position.y = Math.sin(time * 1.2) * 0.15;
@@ -317,15 +334,16 @@ export default function CpuAlu() {
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      fitCameraToContainer();
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
 
     return () => {
       cancelAnimationFrame(reqId);
       window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
       if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -336,6 +354,9 @@ export default function CpuAlu() {
   // === ALU MATHEMATICAL LOGIC ===
   const executeOperation = async (op) => {
     if (isComputing || !aluController.current) return;
+    if (window.innerWidth < 1024) {
+      document.getElementById('alu-simulator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     
     setIsComputing(true);
     setSelectedOp(op);
@@ -422,46 +443,46 @@ export default function CpuAlu() {
   return (
     <div className="w-full bg-background">
       {/* INTRODUCTORY CARD: Execution & Logic Engine (Dedicated Space Before 3D ALU) */}
-      <div className="module-section min-h-[85vh] flex flex-col items-center justify-center gap-6 py-16 md:py-20 pb-24 px-6 border-b border-borderLine">
+      <div className="lg:min-h-screen flex flex-col items-center justify-center gap-4 2xl:gap-6 pt-20 pb-24 px-4 sm:px-6 border-b border-borderLine">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6"
+          className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-5 sm:p-7 2xl:p-10 rounded-2xl sm:rounded-3xl shadow-2xl space-y-3.5 sm:space-y-4 2xl:space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLine pb-4">
-            <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-borderLine pb-3">
+            <span className="font-mono text-primary font-bold text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full bg-primary/10 border border-primary/20">
               [ PHASE 01 : EXECUTION & LOGIC ENGINE ]
             </span>
-            <span className="text-xs font-mono text-textMuted">
+            <span className="text-[11px] sm:text-xs font-mono text-textMuted">
               SUBSYSTEM: 4-BIT ALU
             </span>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-textMain">
+          <div className="space-y-2">
+            <h2 className="text-2xl sm:text-3xl 2xl:text-5xl font-bold tracking-tight text-textMain">
               The Arithmetic Logic Unit: <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Silicon Computation.</span>
             </h2>
-            <p className="text-base md:text-lg text-textMuted leading-relaxed">
+            <p className="text-sm sm:text-base 2xl:text-lg text-textMuted leading-relaxed">
               With the register file established to buffer data, the CPU activates its central execution engine. The ALU performs all fundamental mathematical additions, subtractions, and boolean transformations.
             </p>
           </div>
 
           {/* Educational Insight Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-              <div className="text-xs font-mono font-bold text-primary flex items-center gap-2">
-                <Layers size={14} /> COMBINATIONAL GATES & PROPAGATION
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-1">
+            <div className="p-3.5 sm:p-4 2xl:p-5 rounded-xl sm:rounded-2xl bg-background/60 border border-borderLine space-y-1.5">
+              <div className="text-[11px] sm:text-xs font-mono font-bold text-primary flex items-center gap-2">
+                <Layers size={14} className="shrink-0" /> COMBINATIONAL GATES & PROPAGATION
               </div>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
                 Logic circuits (AND, OR, Full Adders) settle electrical voltages in nanoseconds, propagating carry bits across high-speed bus lines.
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-              <div className="text-xs font-mono font-bold text-secondary flex items-center gap-2">
-                <Zap size={14} /> ARITHMETIC VS BITWISE LOGIC
+            <div className="p-3.5 sm:p-4 2xl:p-5 rounded-xl sm:rounded-2xl bg-background/60 border border-borderLine space-y-1.5">
+              <div className="text-[11px] sm:text-xs font-mono font-bold text-secondary flex items-center gap-2">
+                <Zap size={14} className="shrink-0" /> ARITHMETIC VS BITWISE LOGIC
               </div>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
                 Distinguishes math operations with carry/borrow flags (<span className="text-[#00f2fe] font-mono">ADD</span>, <span className="text-[#ff007f] font-mono">SUB</span>) from bitwise bit-manipulation masks (<span className="text-[#8b5cf6] font-mono">AND</span>, <span className="text-[#ffd700] font-mono">XOR</span>).
@@ -504,7 +525,7 @@ export default function CpuAlu() {
         <button
           type="button"
           onClick={scrollToAluSim}
-          className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
           <Play size={14} className="fill-current" />
           <span>Launch 3D ALU Simulator</span>
@@ -513,14 +534,14 @@ export default function CpuAlu() {
       </div>
 
       {/* INTERACTIVE 3D ALU SIMULATOR */}
-      <div id="alu-simulator" className="relative w-full min-h-screen flex items-center bg-background border-b border-borderLine overflow-hidden">
-        {/* Centered 3D ALU Canvas */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
+      <div id="alu-simulator" className="relative w-full lg:min-h-screen flex flex-col lg:flex-row lg:items-center bg-background border-b border-borderLine overflow-hidden">
+        {/* Mobile/Tablet: dedicated visible 3D stage at top; Desktop: full-screen centered background */}
+        <div className="relative w-full h-[230px] sm:h-[320px] mt-16 lg:mt-0 lg:absolute lg:inset-0 lg:h-full z-0 pointer-events-none">
           <div ref={setCanvasHost} className="w-full h-full" />
         </div>
 
-        {/* Symmetrical Left & Right Control Overlays */}
-        <div className="relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-6 px-6 lg:px-10 pt-20 pb-24 pointer-events-none">
+        {/* Mobile/Tablet stacks I/O panel right below 3D board; Desktop keeps left & right symmetrical */}
+        <div className="relative z-10 w-full flex flex-col-reverse lg:flex-row items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 lg:px-10 pt-2 lg:pt-20 pb-24 pointer-events-none">
           
           {/* Left Column: Arithmetic & Bitwise Logic Tables */}
           <div className="w-full max-w-md lg:w-80 xl:w-[340px] flex flex-col gap-3.5">
@@ -649,52 +670,61 @@ export default function CpuAlu() {
 
           {/* Right Column: I/O Control Panel */}
           <div className="w-full max-w-md lg:w-80 xl:w-[340px]">
-            <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.15 }} className={glassPanelClass}>
-              <div className="flex items-center justify-between border-b border-borderLine pb-3 mb-4">
+            <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.15 }} className={`${glassPanelClass} !p-4 sm:!p-6`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borderLine pb-3 mb-3.5 sm:mb-4">
                 <h3 className="font-mono text-primary font-bold flex items-center gap-2 text-sm tracking-wide">
                   <Cpu size={16} /> 4-BIT ALU CORE
                 </h3>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
                   SCHEMATIC V-CORE
                 </span>
               </div>
               
-              <div className="space-y-3">
-                <div>
-                  <label className="text-xs font-mono text-textMuted mb-1 flex justify-between">
-                    <span>INPUT A (0-15)</span>
-                    <span className="text-primary font-bold">{Number(inpA & 15).toString(2).padStart(4, '0')}</span>
-                  </label>
-                  <input 
-                    type="number" min="0" max="15" 
-                    value={inpA} 
-                    onChange={(e) => setInpA(Math.max(0, Math.min(15, Number(e.target.value))))} 
-                    disabled={isComputing} 
-                    className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-sm focus:border-primary outline-none transition-colors" 
-                  />
-                </div>
+              <div className="space-y-2.5 sm:space-y-3">
+                <div className="grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
+                  <div>
+                    <label htmlFor="alu-input-a" className="text-xs font-mono text-textMuted mb-1 flex justify-between">
+                      <span>INPUT A</span>
+                      <span className="text-primary font-bold">{Number(inpA & 15).toString(2).padStart(4, '0')}</span>
+                    </label>
+                    <input 
+                      id="alu-input-a"
+                      name="aluInputA"
+                      type="number" min="0" max="15" 
+                      value={inpA} 
+                      onChange={(e) => setInpA(Math.max(0, Math.min(15, Number(e.target.value))))} 
+                      disabled={isComputing} 
+                      className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-base sm:text-sm focus:border-primary outline-none transition-colors" 
+                    />
+                  </div>
 
-                <div>
-                  <label className="text-xs font-mono text-textMuted mb-1 flex justify-between">
-                    <span>INPUT B (0-15)</span>
-                    <span className="text-[#1fd655] font-bold">{Number(inpB & 15).toString(2).padStart(4, '0')}</span>
-                  </label>
-                  <input 
-                    type="number" min="0" max="15" 
-                    value={inpB} 
-                    onChange={(e) => setInpB(Math.max(0, Math.min(15, Number(e.target.value))))} 
-                    disabled={isComputing} 
-                    className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-sm focus:border-primary outline-none transition-colors" 
-                  />
+                  <div>
+                    <label htmlFor="alu-input-b" className="text-xs font-mono text-textMuted mb-1 flex justify-between">
+                      <span>INPUT B</span>
+                      <span className="text-[#1fd655] font-bold">{Number(inpB & 15).toString(2).padStart(4, '0')}</span>
+                    </label>
+                    <input 
+                      id="alu-input-b"
+                      name="aluInputB"
+                      type="number" min="0" max="15" 
+                      value={inpB} 
+                      onChange={(e) => setInpB(Math.max(0, Math.min(15, Number(e.target.value))))} 
+                      disabled={isComputing} 
+                      className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-base sm:text-sm focus:border-primary outline-none transition-colors" 
+                    />
+                  </div>
                 </div>
 
                 {/* Operation Selector & Run Button */}
-                <div className="pt-2 flex gap-2">
+                <div className="pt-1 sm:pt-2 flex flex-wrap min-[360px]:flex-nowrap gap-2">
                   <select 
+                    id="alu-op-select"
+                    name="aluOperation"
+                    aria-label="ALU Operation"
                     value={selectedOp} 
                     onChange={(e) => setSelectedOp(e.target.value)}
                     disabled={isComputing}
-                    className="flex-1 bg-background border border-borderLine rounded p-2 text-textMain font-mono text-xs focus:border-primary outline-none"
+                    className="flex-1 min-w-[155px] bg-background border border-borderLine rounded p-2 min-h-[40px] text-textMain font-mono text-base sm:text-xs focus:border-primary outline-none"
                   >
                     <optgroup label="Arithmetic">
                       <option value="ADD">ADD (A + B)</option>
@@ -713,7 +743,7 @@ export default function CpuAlu() {
                   <button 
                     onClick={() => executeOperation(selectedOp)}
                     disabled={isComputing}
-                    className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-mono font-bold text-xs rounded transition-all flex items-center gap-1 shadow-md hover:shadow-primary/30 disabled:opacity-50"
+                    className="px-4 py-2 min-h-[40px] bg-primary hover:bg-primary/90 text-white font-mono font-bold text-xs rounded transition-all flex items-center gap-1 shadow-md hover:shadow-primary/30 disabled:opacity-50 shrink-0 cursor-pointer"
                   >
                     <Zap size={14} /> RUN
                   </button>
@@ -721,7 +751,7 @@ export default function CpuAlu() {
                   <button 
                     onClick={handleClear}
                     disabled={isComputing}
-                    className="p-2 border border-borderLine bg-background/50 hover:bg-red-500/20 hover:border-red-500 text-textMuted hover:text-red-400 rounded transition-all"
+                    className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center border border-borderLine bg-background/50 hover:bg-red-500/20 hover:border-red-500 text-textMuted hover:text-red-400 rounded transition-all shrink-0 cursor-pointer"
                     title="Clear ALU"
                   >
                     <RotateCcw size={14} />

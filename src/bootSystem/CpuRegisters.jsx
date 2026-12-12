@@ -105,21 +105,55 @@ const IntroAnimation = () => {
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
+      renderer.setSize(w, h);
     };
+    renderer.domElement.style.touchAction = 'pan-y';
+    handleResize();
     window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
 
     return () => {
       cancelAnimationFrame(reqId);
       window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, [theme]);
 
   return <div ref={mountRef} className="w-full h-full" />;
+};
+
+// Resize canvas and pull camera back slightly on narrow screens so 3D models stay unclipped
+const bindCanvasResize = (container, camera, renderer, camX, camY, camZ) => {
+  renderer.domElement.style.touchAction = 'pan-y';
+
+  const syncSize = () => {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+    const aspect = width / height;
+    const zoomOut = aspect < 1.1 ? 1.1 / Math.max(aspect, 0.7) : 1;
+
+    camera.aspect = aspect;
+    camera.position.set(camX, camY * zoomOut, camZ * zoomOut);
+    camera.lookAt(camX, 0, 0);
+    camera.updateProjectionMatrix();
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 500 ? 1.5 : 2));
+    renderer.setSize(width, height);
+  };
+
+  syncSize();
+  const observer = new ResizeObserver(syncSize);
+  observer.observe(container);
+  return () => observer.disconnect();
 };
 
 // ==========================================
@@ -135,14 +169,10 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0.8, 1.8, 6.2);
-    camera.lookAt(0.8, 0, 0);
-
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+    const stopResize = bindCanvasResize(container, camera, renderer, 0.9, 1.8, 7.0);
 
     const grp = new THREE.Group();
     scene.add(grp);
@@ -190,6 +220,7 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
 
     return () => {
       cancelAnimationFrame(reqId);
+      stopResize();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -199,7 +230,7 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     if (pulseRef.current) pulseRef.current();
   }, [pcVal]);
 
-  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
+  return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
 };
 
 // --- B. ADDRESS REGISTER (AR) 3D VISUALIZER ---
@@ -212,14 +243,10 @@ const ArVisualizer = ({ arAddress }) => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 2.3, 6.8);
-    camera.lookAt(0, 0, 0);
-
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+    const stopResize = bindCanvasResize(container, camera, renderer, 0, 2.3, 6.8);
 
     const grp = new THREE.Group();
     scene.add(grp);
@@ -276,6 +303,7 @@ const ArVisualizer = ({ arAddress }) => {
 
     return () => {
       cancelAnimationFrame(reqId);
+      stopResize();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -301,7 +329,7 @@ const ArVisualizer = ({ arAddress }) => {
     });
   }, [arAddress]);
 
-  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
+  return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
 };
 
 // --- C. ACCUMULATOR (AC) 3D VISUALIZER ---
@@ -314,13 +342,10 @@ const AcVisualizer = ({ acValue }) => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 5.4);
-
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+    const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.4);
 
     const grp = new THREE.Group();
     scene.add(grp);
@@ -369,6 +394,7 @@ const AcVisualizer = ({ acValue }) => {
 
     return () => {
       cancelAnimationFrame(reqId);
+      stopResize();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -383,7 +409,7 @@ const AcVisualizer = ({ acValue }) => {
     }
   }, [acValue]);
 
-  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
+  return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
 };
 
 // --- D. DATA REGISTER (DR) 3D VISUALIZER ---
@@ -395,13 +421,10 @@ const DrVisualizer = ({ drValue }) => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 5.6);
-
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+    const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.6);
 
     const grp = new THREE.Group();
     scene.add(grp);
@@ -443,6 +466,7 @@ const DrVisualizer = ({ drValue }) => {
 
     return () => {
       cancelAnimationFrame(reqId);
+      stopResize();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -466,7 +490,7 @@ const DrVisualizer = ({ drValue }) => {
     });
   }, [drValue]);
 
-  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
+  return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
 };
 
 // --- E. INSTRUCTION REGISTER (IR) 3D VISUALIZER ---
@@ -478,13 +502,10 @@ const IrVisualizer = ({ irInstruction }) => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 6.0);
-
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+    const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 6.0);
 
     const grp = new THREE.Group();
     scene.add(grp);
@@ -529,6 +550,7 @@ const IrVisualizer = ({ irInstruction }) => {
 
     return () => {
       cancelAnimationFrame(reqId);
+      stopResize();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -548,7 +570,7 @@ const IrVisualizer = ({ irInstruction }) => {
     }, 400);
   }, [irInstruction]);
 
-  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
+  return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
 };
 
 // --- F. TEMPORARY REGISTER (TR) 3D VISUALIZER ---
@@ -560,13 +582,10 @@ const TrVisualizer = ({ isStashed }) => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 5.6);
-
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+    const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.6);
 
     const grp = new THREE.Group();
     scene.add(grp);
@@ -614,6 +633,7 @@ const TrVisualizer = ({ isStashed }) => {
 
     return () => {
       cancelAnimationFrame(reqId);
+      stopResize();
       if (container && renderer.domElement) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
@@ -629,7 +649,7 @@ const TrVisualizer = ({ isStashed }) => {
     }
   }, [isStashed]);
 
-  return <div ref={mountRef} className="w-full h-[380px] md:h-[480px]" />;
+  return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
 };
 
 // ==========================================
@@ -664,7 +684,7 @@ export default function CpuRegisters() {
 
     const stageObserver = new IntersectionObserver(
       ([entry]) => setShowSideNav(entry.isIntersecting),
-      { rootMargin: '-30% 0px -30% 0px', threshold: 0 }
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
     );
     stageObserver.observe(stageEl);
 
@@ -692,10 +712,26 @@ export default function CpuRegisters() {
     setActiveReg(REGISTER_NAV_ITEMS[nextIdx].id);
   };
 
+  // Track horizontal touch swipes on mobile/tablet without interfering with vertical scroll
+  const touchStartRef = useRef({ x: 0, y: 0 });
+
+  const handleTouchStart = (e) => {
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goNextRegister();
+      else goPrevRegister();
+    }
+  };
+
   return (
     <div className="w-full bg-background overflow-x-hidden">
       {/* Intro Space (Warp Speed Tunnel Animation) */}
-      <div className="w-full h-[85vh] min-h-[500px] flex flex-col items-center justify-center relative overflow-hidden border-b border-borderLine">
+      <div className="w-full h-[100svh] flex flex-col items-center justify-center relative overflow-hidden border-b border-borderLine">
         <div className="absolute inset-0 z-0">
           <IntroAnimation />
         </div>
@@ -703,55 +739,55 @@ export default function CpuRegisters() {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
-          className="z-10 text-center pointer-events-none"
+          className="z-10 text-center px-4 pointer-events-none"
         >
-          <span className="font-mono text-xl md:text-2xl font-bold tracking-[0.5em] text-[#00f2fe] drop-shadow-[0_0_20px_#00f2fe]">
+          <span className="font-mono text-base sm:text-xl md:text-2xl font-bold tracking-[0.28em] sm:tracking-[0.5em] text-[#00f2fe] drop-shadow-[0_0_20px_#00f2fe]">
             ENTERING CORE
           </span>
         </motion.div>
       </div>
 
       {/* INTRODUCTORY CARD: The Register Architecture & Forging Sequence */}
-      <div id="register-file" className="module-section scroll-mt-16 min-h-[85vh] flex flex-col items-center justify-center gap-6 py-16 md:py-20 pb-24 px-6 relative z-10 border-b border-borderLine">
+      <div id="register-file" className="lg:min-h-screen flex flex-col items-center justify-center gap-4 2xl:gap-6 pt-20 pb-24 px-4 sm:px-6 relative z-10 border-b border-borderLine">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6"
+          className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-5 sm:p-7 2xl:p-10 rounded-2xl sm:rounded-3xl shadow-2xl space-y-3.5 sm:space-y-4 2xl:space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLine pb-4">
-            <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-borderLine pb-3">
+            <span className="font-mono text-primary font-bold text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full bg-primary/10 border border-primary/20">
               [ PHASE 01 : INTERNAL MICROARCHITECTURE ]
             </span>
-            <span className="text-xs font-mono text-textMuted">
+            <span className="text-[11px] sm:text-xs font-mono text-textMuted">
               SYSTEM STATUS: FORGING DATAPATH
             </span>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-textMain">
+          <div className="space-y-2">
+            <h2 className="text-2xl sm:text-3xl 2xl:text-5xl font-bold tracking-tight text-textMain">
               The Register File: <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Fast Storage at the Core.</span>
             </h2>
-            <p className="text-base md:text-lg text-textMuted leading-relaxed">
+            <p className="text-sm sm:text-base 2xl:text-lg text-textMuted leading-relaxed">
               To forge a functioning processor, we must first establish its <strong>internal register file</strong>.
             </p>
           </div>
 
           {/* Educational Insight Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-              <div className="text-xs font-mono font-bold text-primary flex items-center gap-2">
-                <Layers size={14} /> THE SPEED GAP & VON NEUMANN BOTTLENECK
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-1">
+            <div className="p-3.5 sm:p-4 2xl:p-5 rounded-xl sm:rounded-2xl bg-background/60 border border-borderLine space-y-1.5">
+              <div className="text-[11px] sm:text-xs font-mono font-bold text-primary flex items-center gap-2">
+                <Layers size={14} className="shrink-0" /> THE SPEED GAP & VON NEUMANN BOTTLENECK
               </div>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
                 Accessing main memory (RAM) takes dozens of clock cycles. To operate at high frequencies, the processor relies on local flip-flop registers embedded directly beside the arithmetic unit with zero-wait-state access.
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-              <div className="text-xs font-mono font-bold text-secondary flex items-center gap-2">
-                <Zap size={14} /> THE 6-STAGE DATAPATH SEQUENCE
+            <div className="p-3.5 sm:p-4 2xl:p-5 rounded-xl sm:rounded-2xl bg-background/60 border border-borderLine space-y-1.5">
+              <div className="text-[11px] sm:text-xs font-mono font-bold text-secondary flex items-center gap-2">
+                <Zap size={14} className="shrink-0" /> THE 6-STAGE DATAPATH SEQUENCE
               </div>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
                 Data flows through a coordinated pipeline: <span className="text-[#00f2fe] font-mono">PC</span> (Fetch) &rarr; <span className="text-[#1fd655] font-mono">AR</span> (Latch) &rarr; <span className="text-[#ffcc00] font-mono">DR</span> (Buffer) &rarr; <span className="text-[#ff007f] font-mono">AC</span> (Calculate) &rarr; <span className="text-[#8b5cf6] font-mono">IR</span> (Decode) &rarr; <span className="text-[#06b6d4] font-mono">TR</span> (Hold).
@@ -818,7 +854,7 @@ export default function CpuRegisters() {
         <button
           type="button"
           onClick={scrollToRegisterSim}
-          className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
           <Play size={14} className="fill-current" />
           <span>Launch Register Simulator</span>
@@ -829,7 +865,7 @@ export default function CpuRegisters() {
       {/* Floating Left Register Switcher Sidebar (Desktop >= 1280px) */}
       <aside
         aria-label="Register navigation"
-        className={`hidden xl:flex fixed left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-1.5 bg-card/90 backdrop-blur-xl border border-borderLine p-2 rounded-2xl shadow-[0_10px_35px_rgba(0,0,0,0.35)] font-mono transition-all duration-300 ${
+        className={`hidden xl:flex fixed left-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-1.5 bg-card/90 backdrop-blur-xl border border-borderLine p-2 rounded-2xl shadow-[0_10px_35px_rgba(0,0,0,0.35)] font-mono transition-all duration-300 ${
           showSideNav ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'
         }`}
       >
@@ -856,16 +892,18 @@ export default function CpuRegisters() {
       {/* FULL-VIEWPORT SINGLE REGISTER SIMULATOR STAGE */}
       <div
         ref={registersListRef}
-        className="module-section min-h-screen flex flex-col items-center justify-center pt-20 pb-24 px-6 xl:pl-32 xl:pr-12 border-b border-borderLine"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="min-h-[100svh] flex flex-col items-center justify-center pt-[76px] pb-24 px-4 sm:px-6 xl:pl-24 xl:pr-8 border-b border-borderLine"
       >
         {/* Compact register switcher for screens < 1280px where the left rail is hidden */}
-        <div className="flex xl:hidden flex-wrap items-center justify-center gap-1.5 mb-6 bg-card/80 backdrop-blur-xl border border-borderLine p-1.5 rounded-2xl font-mono">
+        <div className="flex xl:hidden flex-wrap items-center justify-center gap-1 sm:gap-1.5 mb-2 sm:mb-4 bg-card/80 backdrop-blur-xl border border-borderLine p-1 sm:p-1.5 rounded-2xl font-mono max-w-full">
           {REGISTER_NAV_ITEMS.map((reg) => (
             <button
               key={reg.id}
               type="button"
               onClick={() => setActiveReg(reg.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+              className={`px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[34px] sm:min-h-[36px] rounded-xl text-xs font-bold border transition-all ${
                 activeReg === reg.id
                   ? reg.activeClass
                   : 'border-transparent text-textMuted hover:text-textMain'
@@ -876,34 +914,54 @@ export default function CpuRegisters() {
           ))}
         </div>
 
-        <motion.div
-          key={activeReg}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22 }}
-          className="w-full max-w-[1600px] mx-auto"
-        >
+        {/* Relative frame holding left/right middle arrows + swipeable register stage */}
+        <div className="relative w-full max-w-[1520px] mx-auto">
+          <button
+            type="button"
+            onClick={goPrevRegister}
+            aria-label="Previous register"
+            className="absolute left-0 top-[92px] sm:top-[130px] md:top-[150px] lg:top-1/2 -translate-y-1/2 z-20 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg flex items-center justify-center transition-all cursor-pointer"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <button
+            type="button"
+            onClick={goNextRegister}
+            aria-label="Next register"
+            className="absolute right-0 top-[92px] sm:top-[130px] md:top-[150px] lg:top-1/2 -translate-y-1/2 z-20 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg flex items-center justify-center transition-all cursor-pointer"
+          >
+            <ChevronRight size={18} />
+          </button>
+
+          <motion.div
+            key={activeReg}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.22 }}
+            className="w-full lg:px-14"
+          >
           {/* 1. PROGRAM COUNTER (PC) */}
           {activeReg === 'reg-pc' && (
-            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
-              <div className="w-full md:w-[52%] flex">
-                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-2 sm:gap-5 lg:gap-14">
+              <div className="w-full max-w-2xl lg:max-w-none lg:w-[52%] flex">
+                <div className="w-full bg-card/70 backdrop-blur-xl border border-borderLine p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2.5 rounded-xl bg-[#00f2fe]/20 text-[#00f2fe] shrink-0">
                           <Navigation size={24} />
                         </div>
-                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Program Counter (PC)</h3>
+                        <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Program Counter (PC)</h3>
                       </div>
                       <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">1 / 6</span>
                     </div>
-                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm md:text-base text-textMuted leading-relaxed mb-3 sm:mb-6">
                       Holds the memory address of the next instruction to be fetched. It automatically advances sequentially after each instruction fetch cycle.
                     </p>
                   </div>
                   
-                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                  <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">Current Address:</span>
                       <span className="text-[#00f2fe] font-bold text-xl">0x{pcVal.toString(16).toUpperCase().padStart(3, '0')}</span>
@@ -930,7 +988,7 @@ export default function CpuRegisters() {
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-[48%] flex items-center justify-center">
+              <div className="w-full lg:w-[48%] flex items-center justify-center">
                 <PcVisualizer pcVal={pcVal} />
               </div>
             </div>
@@ -938,25 +996,25 @@ export default function CpuRegisters() {
 
           {/* 2. ADDRESS REGISTER (AR) */}
           {activeReg === 'reg-ar' && (
-            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
-              <div className="w-full md:w-[52%] flex">
-                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-2 sm:gap-5 lg:gap-14">
+              <div className="w-full max-w-2xl lg:max-w-none lg:w-[52%] flex">
+                <div className="w-full bg-card/70 backdrop-blur-xl border border-borderLine p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2.5 rounded-xl bg-[#1fd655]/20 text-[#1fd655] shrink-0">
                           <MapPin size={24} />
                         </div>
-                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Address Register (AR)</h3>
+                        <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Address Register (AR)</h3>
                       </div>
                       <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">2 / 6</span>
                     </div>
-                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm md:text-base text-textMuted leading-relaxed mb-3 sm:mb-6">
                       Locks onto the direct 12-bit physical address in memory for read/write operations. The green pointer laser shows AR latching onto a target memory cell.
                     </p>
                   </div>
                   
-                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                  <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">Latched Address:</span>
                       <span className="text-[#1fd655] font-bold text-xl">{arAddress}</span>
@@ -980,7 +1038,7 @@ export default function CpuRegisters() {
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-[48%] flex items-center justify-center">
+              <div className="w-full lg:w-[48%] flex items-center justify-center">
                 <ArVisualizer arAddress={arAddress} />
               </div>
             </div>
@@ -988,25 +1046,25 @@ export default function CpuRegisters() {
 
           {/* 3. ACCUMULATOR (AC) */}
           {activeReg === 'reg-ac' && (
-            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
-              <div className="w-full md:w-[52%] flex">
-                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-2 sm:gap-5 lg:gap-14">
+              <div className="w-full max-w-2xl lg:max-w-none lg:w-[52%] flex">
+                <div className="w-full bg-card/70 backdrop-blur-xl border border-borderLine p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2.5 rounded-xl bg-[#ff007f]/20 text-[#ff007f] shrink-0">
                           <Activity size={24} />
                         </div>
-                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Accumulator (AC)</h3>
+                        <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Accumulator (AC)</h3>
                       </div>
                       <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">3 / 6</span>
                     </div>
-                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm md:text-base text-textMuted leading-relaxed mb-3 sm:mb-6">
                       The primary processor calculation register. The ALU constantly pulls operands from it and dumps arithmetic & logic results back into the accumulator.
                     </p>
                   </div>
                   
-                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                  <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">AC Decimal:</span>
                       <span className="text-[#ff007f] font-bold text-2xl">{acValue}</span>
@@ -1024,7 +1082,7 @@ export default function CpuRegisters() {
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-[48%] flex items-center justify-center">
+              <div className="w-full lg:w-[48%] flex items-center justify-center">
                 <AcVisualizer acValue={acValue} />
               </div>
             </div>
@@ -1032,25 +1090,25 @@ export default function CpuRegisters() {
 
           {/* 4. DATA REGISTER (DR) */}
           {activeReg === 'reg-dr' && (
-            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
-              <div className="w-full md:w-[52%] flex">
-                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-2 sm:gap-5 lg:gap-14">
+              <div className="w-full max-w-2xl lg:max-w-none lg:w-[52%] flex">
+                <div className="w-full bg-card/70 backdrop-blur-xl border border-borderLine p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2.5 rounded-xl bg-[#ffcc00]/20 text-[#ffcc00] shrink-0">
                           <Database size={24} />
                         </div>
-                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Data Register (DR)</h3>
+                        <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Data Register (DR)</h3>
                       </div>
                       <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">4 / 6</span>
                     </div>
-                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm md:text-base text-textMuted leading-relaxed mb-3 sm:mb-6">
                       Acts as a high-speed buffer for memory operands. When data is pulled out of RAM, it rests inside the DR chamber before the ALU executes computations.
                     </p>
                   </div>
                   
-                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                  <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">Buffered Byte:</span>
                       <span className="text-[#ffcc00] font-bold text-xl">0x{drValue.toString(16).toUpperCase().padStart(2, '0')} ({drValue})</span>
@@ -1070,7 +1128,7 @@ export default function CpuRegisters() {
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-[48%] flex items-center justify-center">
+              <div className="w-full lg:w-[48%] flex items-center justify-center">
                 <DrVisualizer drValue={drValue} />
               </div>
             </div>
@@ -1078,25 +1136,25 @@ export default function CpuRegisters() {
 
           {/* 5. INSTRUCTION REGISTER (IR) */}
           {activeReg === 'reg-ir' && (
-            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
-              <div className="w-full md:w-[52%] flex">
-                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-2 sm:gap-5 lg:gap-14">
+              <div className="w-full max-w-2xl lg:max-w-none lg:w-[52%] flex">
+                <div className="w-full bg-card/70 backdrop-blur-xl border border-borderLine p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2.5 rounded-xl bg-[#8b5cf6]/20 text-[#8b5cf6] shrink-0">
                           <Code size={24} />
                         </div>
-                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Instruction Register (IR)</h3>
+                        <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Instruction Register (IR)</h3>
                       </div>
                       <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">5 / 6</span>
                     </div>
-                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm md:text-base text-textMuted leading-relaxed mb-3 sm:mb-6">
                       Holds the fetched 16-bit instruction word. The 3D cylinder splits mechanically into Addressing Mode [I], Operation Code [Opcode], and Memory Address.
                     </p>
                   </div>
                   
-                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                  <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">Instruction Word:</span>
                       <span className="text-[#8b5cf6] font-bold text-xl">{irInstruction}</span>
@@ -1135,7 +1193,7 @@ export default function CpuRegisters() {
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-[48%] flex items-center justify-center">
+              <div className="w-full lg:w-[48%] flex items-center justify-center">
                 <IrVisualizer irInstruction={irInstruction} />
               </div>
             </div>
@@ -1143,25 +1201,25 @@ export default function CpuRegisters() {
 
           {/* 6. TEMPORARY REGISTER (TR) */}
           {activeReg === 'reg-tr' && (
-            <div className="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
-              <div className="w-full md:w-[52%] flex">
-                <div className="module-card w-full bg-card/70 backdrop-blur-xl border border-borderLine p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col justify-between">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-2 sm:gap-5 lg:gap-14">
+              <div className="w-full max-w-2xl lg:max-w-none lg:w-[52%] flex">
+                <div className="w-full bg-card/70 backdrop-blur-xl border border-borderLine p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2.5 rounded-xl bg-[#06b6d4]/20 text-[#06b6d4] shrink-0">
                           <Shield size={24} />
                         </div>
-                        <h3 className="font-mono font-bold text-2xl lg:text-3xl text-textMain">Temporary Register (TR)</h3>
+                        <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Temporary Register (TR)</h3>
                       </div>
                       <span className="font-mono text-xs text-textMuted whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-background/70 border border-borderLine">6 / 6</span>
                     </div>
-                    <p className="text-sm md:text-base text-textMuted leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm md:text-base text-textMuted leading-relaxed mb-3 sm:mb-6">
                       Provides a protected scratchpad chamber for in-flight intermediate values during multi-step micro-operations without corrupting primary registers.
                     </p>
                   </div>
                   
-                  <div className="bg-background/80 p-5 md:p-6 rounded-2xl border border-borderLine space-y-4 font-mono">
+                  <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">Chamber Status:</span>
                       <span className={isStashed ? "text-[#06b6d4] font-bold" : "text-textMuted"}>
@@ -1187,32 +1245,13 @@ export default function CpuRegisters() {
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-[48%] flex items-center justify-center">
+              <div className="w-full lg:w-[48%] flex items-center justify-center">
                 <TrVisualizer isStashed={isStashed} />
               </div>
             </div>
           )}
-
-          {/* Previous / Next Register Controls */}
-          <div className="mt-12 flex items-center justify-center gap-4 font-mono text-xs">
-            <button
-              type="button"
-              onClick={goPrevRegister}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card/70 border border-borderLine text-textMuted hover:text-textMain hover:border-primary/50 transition-all cursor-pointer"
-            >
-              <ChevronLeft size={14} />
-              <span>Prev Register</span>
-            </button>
-            <button
-              type="button"
-              onClick={goNextRegister}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card/70 border border-borderLine text-textMuted hover:text-textMain hover:border-primary/50 transition-all cursor-pointer"
-            >
-              <span>Next Register</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
 
     </div>
