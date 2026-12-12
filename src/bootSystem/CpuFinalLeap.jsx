@@ -6,8 +6,10 @@ import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
   createRenderer,
+  disposeRenderer,
   observeAnimationLoop,
   disposeScene,
+  useNearViewport,
 } from './threePerf';
 
 export default function CpuFinalLeap() {
@@ -16,11 +18,13 @@ export default function CpuFinalLeap() {
   const { theme } = useTheme();
   const [smashed, setSmashed] = useState(false);
   const animControllerRef = useRef(null);
+  const isNearViewport = useNearViewport(sectionRef, '450px 0px');
 
   // Trigger precisely when the user scrolls into view
   const isInView = useInView(sectionRef, { amount: 0.35, once: false });
 
   useEffect(() => {
+    if (!isNearViewport) return;
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
 
@@ -394,18 +398,18 @@ export default function CpuFinalLeap() {
       stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
+      animControllerRef.current = null;
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
-  }, [theme]);
+  }, [theme, isNearViewport]);
 
   // Trigger drop when scrolled into view
   useEffect(() => {
     if (isInView && animControllerRef.current) {
       animControllerRef.current.triggerDrop();
     }
-  }, [isInView]);
+  }, [isInView, isNearViewport]);
 
   const handleReplaySeat = () => {
     if (animControllerRef.current) {

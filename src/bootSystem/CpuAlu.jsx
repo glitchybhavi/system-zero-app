@@ -6,13 +6,16 @@ import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
   createRenderer,
+  disposeRenderer,
   createGlassMaterial,
   observeAnimationLoop,
   disposeScene,
+  useNearViewport,
 } from './threePerf';
 
 export default function CpuAlu() {
   const [canvasHost, setCanvasHost] = useState(null);
+  const isNearViewport = useNearViewport(canvasHost, '450px 0px');
   const aluController = useRef(null);
   const { theme } = useTheme();
 
@@ -27,6 +30,7 @@ export default function CpuAlu() {
 
   // === 3D SCENE SETUP ===
   useEffect(() => {
+    if (!isNearViewport) return;
     const container = canvasHost;
     if (!container) return;
     container.innerHTML = '';
@@ -364,12 +368,10 @@ export default function CpuAlu() {
       disposeScene(scene);
       pulseGeo.dispose();
       Object.values(pulseMaterials).forEach((m) => m.dispose());
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-      renderer.dispose();
+      aluController.current = null;
+      disposeRenderer(renderer, container);
     };
-  }, [theme, canvasHost]);
+  }, [theme, canvasHost, isNearViewport]);
 
   // === ALU MATHEMATICAL LOGIC ===
   const executeOperation = async (op) => {

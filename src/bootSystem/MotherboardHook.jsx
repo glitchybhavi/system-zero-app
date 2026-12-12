@@ -6,20 +6,26 @@ import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
   createRenderer,
+  disposeRenderer,
   observeAnimationLoop,
   disposeScene,
+  useNearViewport,
 } from './threePerf';
 
 export default function MotherboardHook() {
   const mountRef = useRef(null);
   const { theme } = useTheme();
   const [bootState, setBootState] = useState('idle');
+  const bootStateRef = useRef(bootState);
+  bootStateRef.current = bootState;
 
   const errorLightRef = useRef(null);
+  const isNearViewport = useNearViewport(mountRef, '450px 0px');
 
   useEffect(() => {
+    if (!isNearViewport) return;
     const container = mountRef.current;
-    if (container.childNodes.length > 0) return;
+    if (!container || container.childNodes.length > 0) return;
 
     // 1. SCENE SETUP
     const isMobile = isMobileViewport();
@@ -183,7 +189,7 @@ export default function MotherboardHook() {
     dirLight.castShadow = !isMobile;
     scene.add(dirLight);
 
-    const errorLight = new THREE.PointLight(0xff0044, 0, 15);
+    const errorLight = new THREE.PointLight(0xff0044, bootStateRef.current === 'error' ? 5 : 0, 15);
     errorLight.position.set(0, 2, 0);
     errorLightRef.current = errorLight;
     scene.add(errorLight);
@@ -217,13 +223,11 @@ export default function MotherboardHook() {
       stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
+      errorLightRef.current = null;
       disposeScene(scene);
-      if (container && renderer.domElement && container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
-  }, [theme]);
+  }, [theme, isNearViewport]);
 
   const handlePowerClick = () => {
     if (bootState !== 'idle') return;

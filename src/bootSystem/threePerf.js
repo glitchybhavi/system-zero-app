@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 
 export function isMobileViewport() {
@@ -5,11 +6,67 @@ export function isMobileViewport() {
 }
 
 export function createRenderer(isMobile) {
-  return new THREE.WebGLRenderer({
+  const renderer = new THREE.WebGLRenderer({
     antialias: !isMobile,
     alpha: true,
     powerPreference: isMobile ? 'low-power' : 'default',
   });
+
+  const canvas = renderer.domElement;
+  const onContextLost = (event) => {
+    event.preventDefault();
+    canvas.style.visibility = 'hidden';
+  };
+  const onContextRestored = () => {
+    canvas.style.visibility = 'visible';
+  };
+
+  canvas.addEventListener('webglcontextlost', onContextLost, false);
+  canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+  renderer.__cleanupContextListeners = () => {
+    canvas.removeEventListener('webglcontextlost', onContextLost);
+    canvas.removeEventListener('webglcontextrestored', onContextRestored);
+  };
+
+  return renderer;
+}
+
+export function disposeRenderer(renderer, container) {
+  if (!renderer) return;
+  if (renderer.__cleanupContextListeners) {
+    renderer.__cleanupContextListeners();
+  }
+  const canvas = renderer.domElement;
+  if (container && canvas && container.contains(canvas)) {
+    container.removeChild(canvas);
+  }
+  renderer.dispose();
+  try {
+    renderer.forceContextLoss();
+  } catch {
+    // ignore if context was already lost
+  }
+}
+
+export function useNearViewport(targetRefOrEl, rootMargin = '450px 0px') {
+  const [isNear, setIsNear] = useState(false);
+
+  useEffect(() => {
+    const el = targetRefOrEl && 'current' in targetRefOrEl ? targetRefOrEl.current : targetRefOrEl;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsNear(entry.isIntersecting);
+      },
+      { rootMargin, threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [targetRefOrEl, rootMargin]);
+
+  return isNear;
 }
 
 export function createGlassMaterial(isMobile, options = {}) {

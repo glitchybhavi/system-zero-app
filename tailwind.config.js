@@ -8,12 +8,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: 'var(--bg-base)',
-        card: 'var(--bg-card)',
-        textMain: 'var(--text-main)',
-        textMuted: 'var(--text-muted)',
-        primary: 'var(--accent-primary)',
-        secondary: 'var(--accent-secondary)',
+        background: 'rgb(var(--bg-base-rgb) / <alpha-value>)',
+        card: 'rgb(var(--bg-card-rgb) / <alpha-value>)',
+        textMain: 'rgb(var(--text-main-rgb) / <alpha-value>)',
+        textMuted: 'rgb(var(--text-muted-rgb) / <alpha-value>)',
+        primary: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
+        secondary: 'rgb(var(--accent-secondary-rgb) / <alpha-value>)',
         borderLine: 'var(--border-color)',
       },
       fontFamily: {

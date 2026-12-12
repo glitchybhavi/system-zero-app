@@ -6,9 +6,11 @@ import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
   createRenderer,
+  disposeRenderer,
   createGlassMaterial,
   observeAnimationLoop,
   disposeScene,
+  useNearViewport,
 } from './threePerf';
 
 // ==========================================
@@ -19,8 +21,10 @@ const IntroAnimation = () => {
   const { theme } = useTheme();
   const tunnelLinesRef = useRef([]);
   const flyingCylindersRef = useRef([]);
+  const isNearViewport = useNearViewport(mountRef, '450px 0px');
 
   useEffect(() => {
+    if (!isNearViewport) return;
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
 
@@ -136,10 +140,9 @@ const IntroAnimation = () => {
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
-  }, [theme]);
+  }, [theme, isNearViewport]);
 
   return <div ref={mountRef} className="w-full h-full" />;
 };
@@ -237,8 +240,7 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
       stopLoop();
       stopResize();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
   }, []);
 
@@ -321,8 +323,7 @@ const ArVisualizer = ({ arAddress }) => {
       stopLoop();
       stopResize();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
   }, []);
 
@@ -413,8 +414,7 @@ const AcVisualizer = ({ acValue }) => {
       stopLoop();
       stopResize();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
   }, []);
 
@@ -487,8 +487,7 @@ const DrVisualizer = ({ drValue }) => {
       stopLoop();
       stopResize();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
   }, []);
 
@@ -572,8 +571,7 @@ const IrVisualizer = ({ irInstruction }) => {
       stopLoop();
       stopResize();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
   }, []);
 
@@ -658,8 +656,7 @@ const TrVisualizer = ({ isStashed }) => {
       stopLoop();
       stopResize();
       disposeScene(scene);
-      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      disposeRenderer(renderer, container);
     };
   }, []);
 
@@ -698,6 +695,7 @@ export default function CpuRegisters() {
   const [isStashed, setIsStashed] = useState(false);
 
   const registersListRef = useRef(null);
+  const isRegStageNear = useNearViewport(registersListRef, '450px 0px');
   const [activeReg, setActiveReg] = useState('reg-pc');
   const [showSideNav, setShowSideNav] = useState(false);
 
@@ -1013,7 +1011,7 @@ export default function CpuRegisters() {
                 </div>
               </div>
               <div className="w-full lg:w-[48%] flex items-center justify-center">
-                <PcVisualizer pcVal={pcVal} />
+                {isRegStageNear && <PcVisualizer pcVal={pcVal} />}
               </div>
             </div>
           )}
@@ -1063,7 +1061,7 @@ export default function CpuRegisters() {
                 </div>
               </div>
               <div className="w-full lg:w-[48%] flex items-center justify-center">
-                <ArVisualizer arAddress={arAddress} />
+                {isRegStageNear && <ArVisualizer arAddress={arAddress} />}
               </div>
             </div>
           )}
@@ -1107,7 +1105,7 @@ export default function CpuRegisters() {
                 </div>
               </div>
               <div className="w-full lg:w-[48%] flex items-center justify-center">
-                <AcVisualizer acValue={acValue} />
+                {isRegStageNear && <AcVisualizer acValue={acValue} />}
               </div>
             </div>
           )}
@@ -1153,7 +1151,7 @@ export default function CpuRegisters() {
                 </div>
               </div>
               <div className="w-full lg:w-[48%] flex items-center justify-center">
-                <DrVisualizer drValue={drValue} />
+                {isRegStageNear && <DrVisualizer drValue={drValue} />}
               </div>
             </div>
           )}
@@ -1218,7 +1216,7 @@ export default function CpuRegisters() {
                 </div>
               </div>
               <div className="w-full lg:w-[48%] flex items-center justify-center">
-                <IrVisualizer irInstruction={irInstruction} />
+                {isRegStageNear && <IrVisualizer irInstruction={irInstruction} />}
               </div>
             </div>
           )}
@@ -1270,7 +1268,7 @@ export default function CpuRegisters() {
                 </div>
               </div>
               <div className="w-full lg:w-[48%] flex items-center justify-center">
-                <TrVisualizer isStashed={isStashed} />
+                {isRegStageNear && <TrVisualizer isStashed={isStashed} />}
               </div>
             </div>
           )}
