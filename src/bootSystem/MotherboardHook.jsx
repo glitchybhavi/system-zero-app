@@ -3,6 +3,12 @@ import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Power, AlertTriangle } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  isMobileViewport,
+  createRenderer,
+  observeAnimationLoop,
+  disposeScene,
+} from './threePerf';
 
 export default function MotherboardHook() {
   const mountRef = useRef(null);
@@ -16,11 +22,12 @@ export default function MotherboardHook() {
     if (container.childNodes.length > 0) return;
 
     // 1. SCENE SETUP
+    const isMobile = isMobileViewport();
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.shadowMap.enabled = true;
+    const renderer = createRenderer(isMobile);
+    renderer.shadowMap.enabled = !isMobile;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
@@ -66,28 +73,45 @@ export default function MotherboardHook() {
     socket.position.set(0, 0.05, 0);
     boardGroup.add(socket);
 
+    const pinPositions = [];
     for (let x = -1; x <= 1; x += 0.2) {
       for (let z = -1; z <= 1; z += 0.2) {
-        if (Math.abs(x) < 0.3 && Math.abs(z) < 0.3) continue; 
-        const pin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.06), goldMat);
-        pin.position.set(x, 0.20, z); 
-        boardGroup.add(pin);
+        if (Math.abs(x) < 0.3 && Math.abs(z) < 0.3) continue;
+        pinPositions.push([x, z]);
       }
     }
+    const pinMesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.06, 0.1, 0.06),
+      goldMat,
+      pinPositions.length
+    );
+    const dummy = new THREE.Object3D();
+    pinPositions.forEach(([x, z], idx) => {
+      dummy.position.set(x, 0.20, z);
+      dummy.updateMatrix();
+      pinMesh.setMatrixAt(idx, dummy.matrix);
+    });
+    pinMesh.instanceMatrix.needsUpdate = true;
+    boardGroup.add(pinMesh);
 
-    const createTrace = (w, h, d, x, z) => {
-      const trace = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), silverMat);
+    const traceLeftGeo = new THREE.BoxGeometry(2.5, 0.02, 0.04);
+    const traceMidGeo = new THREE.BoxGeometry(0.8, 0.02, 0.04);
+    const traceRightGeo = new THREE.BoxGeometry(1.5, 0.02, 0.04);
+    const traceVertGeo = new THREE.BoxGeometry(0.04, 0.02, 0.6);
+
+    const createTrace = (geo, x, z) => {
+      const trace = new THREE.Mesh(geo, silverMat);
       trace.position.set(x, 0.11, z);
       boardGroup.add(trace);
     };
 
     for (let i = 0; i < 12; i++) {
       const zOffset = -3.5 + i * 0.6;
-      createTrace(2.5, 0.02, 0.04, -4.5, zOffset);
-      if (i > 2 && i < 9) createTrace(0.8, 0.02, 0.04, -2.5, zOffset);
-      
-      createTrace(1.5, 0.02, 0.04, 4.5, zOffset);
-      createTrace(0.04, 0.02, 0.6, 3.75, zOffset + 0.3);
+      createTrace(traceLeftGeo, -4.5, zOffset);
+      if (i > 2 && i < 9) createTrace(traceMidGeo, -2.5, zOffset);
+
+      createTrace(traceRightGeo, 4.5, zOffset);
+      createTrace(traceVertGeo, 3.75, zOffset + 0.3);
     }
 
     // ========== 3. ADDITIONAL COMPONENTS ==========
@@ -99,18 +123,20 @@ export default function MotherboardHook() {
     vrmTop.position.set(0, 0.35, -1.8);
     boardGroup.add(vrmTop);
 
-    for(let i=0; i < 5; i++) {
-      const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), capMat);
+    const capGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.3, isMobile ? 10 : 16);
+    for (let i = 0; i < 5; i++) {
+      const cap1 = new THREE.Mesh(capGeo, capMat);
       cap1.position.set(-2.5, 0.25, -1.5 + (i * 0.75));
       boardGroup.add(cap1);
 
-      const cap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), capMat);
+      const cap2 = new THREE.Mesh(capGeo, capMat);
       cap2.position.set(-1.5 + (i * 0.75), 0.25, -2.5);
       boardGroup.add(cap2);
     }
 
+    const ramSlotGeo = new THREE.BoxGeometry(0.3, 0.4, 4.5);
     for (let i = 0; i < 4; i++) {
-      const ramSlot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 4.5), plasticMat);
+      const ramSlot = new THREE.Mesh(ramSlotGeo, plasticMat);
       ramSlot.position.set(2.2 + (i * 0.5), 0.2, 0);
       boardGroup.add(ramSlot);
     }
@@ -126,8 +152,9 @@ export default function MotherboardHook() {
     sbChip.position.set(3.5, 0.15, 2.5);
     boardGroup.add(sbChip);
 
+    const pcieGeo = new THREE.BoxGeometry(5, 0.3, 0.4);
     for (let i = 0; i < 3; i++) {
-      const pcie = new THREE.Mesh(new THREE.BoxGeometry(5, 0.3, 0.4), plasticMat);
+      const pcie = new THREE.Mesh(pcieGeo, plasticMat);
       pcie.position.set(-1.5, 0.25, 1.8 + (i * 0.8));
       boardGroup.add(pcie);
     }
@@ -153,7 +180,7 @@ export default function MotherboardHook() {
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
     dirLight.position.set(8, 12, 4);
-    dirLight.castShadow = true;
+    dirLight.castShadow = !isMobile;
     scene.add(dirLight);
 
     const errorLight = new THREE.PointLight(0xff0044, 0, 15);
@@ -162,11 +189,9 @@ export default function MotherboardHook() {
     scene.add(errorLight);
 
     // ========== 5. ANIMATION LOOP ==========
-    let reqId;
     const startTime = performance.now();
 
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       const time = (performance.now() - startTime) / 1000;
 
       boardGroup.position.y = Math.sin(time * 1.5) * 0.1;
@@ -178,8 +203,7 @@ export default function MotherboardHook() {
       }
 
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     const handleResize = () => {
       if (!container) return;
@@ -190,22 +214,14 @@ export default function MotherboardHook() {
     resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
-      if (container && renderer.domElement) {
+      disposeScene(scene);
+      if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
       renderer.dispose();
-      
-      // FIXED CLEANUP: Removed the undefined socketMat!
-      pcbMat.dispose(); 
-      goldMat.dispose(); 
-      silverMat.dispose(); 
-      heatSinkMat.dispose(); 
-      plasticMat.dispose();
-      capMat.dispose(); 
-      portMat.dispose();
     };
   }, [theme]);
 

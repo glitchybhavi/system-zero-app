@@ -3,6 +3,12 @@ import * as THREE from 'three';
 import { motion, useInView } from 'framer-motion';
 import { Power, CheckCircle2, RotateCcw } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  isMobileViewport,
+  createRenderer,
+  observeAnimationLoop,
+  disposeScene,
+} from './threePerf';
 
 export default function CpuFinalLeap() {
   const sectionRef = useRef(null);
@@ -19,14 +25,15 @@ export default function CpuFinalLeap() {
     if (!container || container.childNodes.length > 0) return;
 
     // 1. SCENE SETUP
+    const isMobile = isMobileViewport();
     const scene = new THREE.Scene();
     scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
     let baseCamY = 15;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.shadowMap.enabled = true;
+    const renderer = createRenderer(isMobile);
+    renderer.shadowMap.enabled = !isMobile;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
@@ -93,26 +100,38 @@ export default function CpuFinalLeap() {
 
     // ========== 2. MOTHERBOARD GEOMETRY ==========
     const pcb = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 8), pcbMat);
-    pcb.receiveShadow = true;
+    pcb.receiveShadow = !isMobile;
     boardGroup.add(pcb);
 
     const socket = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.24, 2.7), plasticMat);
     socket.position.set(0, 0.08, 0);
     boardGroup.add(socket);
 
-    // Socket Pins inside bed
+    // Socket Pins inside bed (1 instanced draw call instead of ~100 meshes)
+    const pinPositions = [];
     for (let x = -1; x <= 1; x += 0.2) {
       for (let z = -1; z <= 1; z += 0.2) {
         if (Math.abs(x) < 0.3 && Math.abs(z) < 0.3) continue;
-        const pin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.06), goldMat);
-        pin.position.set(x, 0.20, z);
-        boardGroup.add(pin);
+        pinPositions.push([x, z]);
       }
     }
+    const pinGeo = new THREE.BoxGeometry(0.06, 0.08, 0.06);
+    const pinsMesh = new THREE.InstancedMesh(pinGeo, goldMat, pinPositions.length);
+    const pinDummy = new THREE.Object3D();
+    pinPositions.forEach(([x, z], idx) => {
+      pinDummy.position.set(x, 0.20, z);
+      pinDummy.updateMatrix();
+      pinsMesh.setMatrixAt(idx, pinDummy.matrix);
+    });
+    pinsMesh.instanceMatrix.needsUpdate = true;
+    boardGroup.add(pinsMesh);
 
     // Circuit Traces Grouped into Left (Red), Center (Yellow), Right (Cyan)
+    const traceGeos = {};
     const createTrace = (w, h, d, x, z, mat) => {
-      const trace = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      const key = `${w}_${h}_${d}`;
+      if (!traceGeos[key]) traceGeos[key] = new THREE.BoxGeometry(w, h, d);
+      const trace = new THREE.Mesh(traceGeos[key], mat);
       trace.position.set(x, 0.11, z);
       boardGroup.add(trace);
     };
@@ -150,18 +169,20 @@ export default function CpuFinalLeap() {
     vrmTop.position.set(0, 0.35, -1.8);
     boardGroup.add(vrmTop);
 
+    const capGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.3, isMobile ? 10 : 16);
     for (let i = 0; i < 5; i++) {
-      const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), capMat);
+      const cap1 = new THREE.Mesh(capGeo, capMat);
       cap1.position.set(-2.5, 0.25, -1.5 + (i * 0.75));
       boardGroup.add(cap1);
 
-      const cap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), capMat);
+      const cap2 = new THREE.Mesh(capGeo, capMat);
       cap2.position.set(-1.5 + (i * 0.75), 0.25, -2.5);
       boardGroup.add(cap2);
     }
 
+    const ramSlotGeo = new THREE.BoxGeometry(0.3, 0.4, 4.5);
     for (let i = 0; i < 4; i++) {
-      const ramSlot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 4.5), plasticMat);
+      const ramSlot = new THREE.Mesh(ramSlotGeo, plasticMat);
       ramSlot.position.set(2.2 + (i * 0.5), 0.2, 0);
       boardGroup.add(ramSlot);
     }
@@ -170,8 +191,9 @@ export default function CpuFinalLeap() {
     nbSink.position.set(2.5, 0.35, -2.5);
     boardGroup.add(nbSink);
 
+    const pcieGeo = new THREE.BoxGeometry(5, 0.3, 0.4);
     for (let i = 0; i < 3; i++) {
-      const pcie = new THREE.Mesh(new THREE.BoxGeometry(5, 0.3, 0.4), plasticMat);
+      const pcie = new THREE.Mesh(pcieGeo, plasticMat);
       pcie.position.set(-1.5, 0.25, 1.8 + (i * 0.8));
       boardGroup.add(pcie);
     }
@@ -280,82 +302,85 @@ export default function CpuFinalLeap() {
     };
 
     // ========== 5. RENDER LOOP ==========
-    let reqId;
     const startTime = performance.now();
     let lastTime = startTime;
 
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
-      const now = performance.now();
-      const delta = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      const time = (now - startTime) / 1000;
+    const stopLoop = observeAnimationLoop(
+      container,
+      () => {
+        const now = performance.now();
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const time = (now - startTime) / 1000;
 
-      // Camera Shake decay on impact
-      if (shakeIntensity > 0.001) {
-        camera.position.x = (Math.random() - 0.5) * shakeIntensity;
-        camera.position.y = baseCamY + (Math.random() - 0.5) * shakeIntensity;
-        shakeIntensity *= 0.85;
-      } else {
-        camera.position.x = 0;
-        camera.position.y = baseCamY;
-      }
-
-      // Calm ambient levitation of the motherboard
-      boardGroup.position.y = -1.5 + Math.sin(time * 1.2) * 0.05;
-      boardGroup.rotation.y = Math.sin(time * 0.3) * 0.015;
-
-      // Accelerating downward drop
-      if (isFalling) {
-        fallVelocity += delta * 52; // Gravity acceleration
-        cpuGroup.position.y -= fallVelocity * delta;
-
-        // Smash into socket plane y = 0.26
-        const targetSocketY = 0.26;
-        if (cpuGroup.position.y <= targetSocketY) {
-          cpuGroup.position.y = targetSocketY;
-          isFalling = false;
-          isImpacted = true;
-          setSmashed(true);
-
-          // Trigger Impact effects
-          shakeIntensity = 0.45; // Camera jitter
-          shockwaveScale = 0.4;
-          shockwaveOpacity = 0.85;
-        }
-      }
-
-      // After Impact: Dissolve Shockwave & Solid Wire Glow
-      if (isImpacted) {
-        if (shockwaveOpacity > 0.01) {
-          shockwaveScale += delta * 14;
-          shockwaveOpacity *= 0.90;
-          shockwaveRing.scale.set(shockwaveScale, shockwaveScale, 1);
-          ringMat.opacity = shockwaveOpacity;
+        // Camera Shake decay on impact
+        if (shakeIntensity > 0.001) {
+          camera.position.x = (Math.random() - 0.5) * shakeIntensity;
+          camera.position.y = baseCamY + (Math.random() - 0.5) * shakeIntensity;
+          shakeIntensity *= 0.85;
+        } else {
+          camera.position.x = 0;
+          camera.position.y = baseCamY;
         }
 
-        // Smooth steady trace illumination (No blinking)
-        if (traceGlowProgress < 1.0) {
-          traceGlowProgress = Math.min(1.0, traceGlowProgress + delta * 2.2);
+        // Calm ambient levitation of the motherboard
+        boardGroup.position.y = -1.5 + Math.sin(time * 1.2) * 0.05;
+        boardGroup.rotation.y = Math.sin(time * 0.3) * 0.015;
+
+        // Accelerating downward drop
+        if (isFalling) {
+          fallVelocity += delta * 52; // Gravity acceleration
+          cpuGroup.position.y -= fallVelocity * delta;
+
+          // Smash into socket plane y = 0.26
+          const targetSocketY = 0.26;
+          if (cpuGroup.position.y <= targetSocketY) {
+            cpuGroup.position.y = targetSocketY;
+            isFalling = false;
+            isImpacted = true;
+            setSmashed(true);
+
+            // Trigger Impact effects
+            shakeIntensity = 0.45; // Camera jitter
+            shockwaveScale = 0.4;
+            shockwaveOpacity = 0.85;
+          }
         }
 
-        // Solid distinct emissive groups
-        redTraceMat.emissive.setHex(0xef4444);
-        redTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+        // After Impact: Dissolve Shockwave & Solid Wire Glow
+        if (isImpacted) {
+          if (shockwaveOpacity > 0.01) {
+            shockwaveScale += delta * 14;
+            shockwaveOpacity *= 0.90;
+            shockwaveRing.scale.set(shockwaveScale, shockwaveScale, 1);
+            ringMat.opacity = shockwaveOpacity;
+          }
 
-        yellowTraceMat.emissive.setHex(0xf59e0b);
-        yellowTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+          // Smooth steady trace illumination (No blinking)
+          if (traceGlowProgress < 1.0) {
+            traceGlowProgress = Math.min(1.0, traceGlowProgress + delta * 2.2);
+          }
 
-        cyanTraceMat.emissive.setHex(0x06b6d4);
-        cyanTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+          // Solid distinct emissive groups
+          redTraceMat.emissive.setHex(0xef4444);
+          redTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
 
-        // Solid steady socket light
-        socketGlow.intensity = traceGlowProgress * 3.8;
+          yellowTraceMat.emissive.setHex(0xf59e0b);
+          yellowTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+
+          cyanTraceMat.emissive.setHex(0x06b6d4);
+          cyanTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+
+          // Solid steady socket light
+          socketGlow.intensity = traceGlowProgress * 3.8;
+        }
+
+        renderer.render(scene, camera);
+      },
+      () => {
+        lastTime = performance.now();
       }
-
-      renderer.render(scene, camera);
-    };
-    animate();
+    );
 
     const handleResize = () => {
       if (!container) return;
@@ -366,10 +391,11 @@ export default function CpuFinalLeap() {
     resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, [theme]);

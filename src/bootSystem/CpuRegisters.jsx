@@ -3,6 +3,13 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { Navigation, MapPin, Activity, Database, Code, Shield, Play, RotateCcw, Layers, Zap, ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  isMobileViewport,
+  createRenderer,
+  createGlassMaterial,
+  observeAnimationLoop,
+  disposeScene,
+} from './threePerf';
 
 // ==========================================
 // 1. DATA TUNNEL INTRO (Warp Speed Entry)
@@ -17,6 +24,10 @@ const IntroAnimation = () => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
 
+    tunnelLinesRef.current = [];
+    flyingCylindersRef.current = [];
+
+    const isMobile = isMobileViewport();
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
@@ -25,10 +36,9 @@ const IntroAnimation = () => {
     camera.position.set(0, 0, 10);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = createRenderer(isMobile);
     renderer.setClearColor(0x000000, 0);
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
 
     const tunnelGroup = new THREE.Group();
@@ -36,8 +46,9 @@ const IntroAnimation = () => {
 
     const lineColor = theme === 'dark' ? 0x00f2fe : 0x4f46e5;
     const lineMat = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0.35 });
+    const lineCount = isMobile ? 40 : 70;
 
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < lineCount; i++) {
       const length = 10 + Math.random() * 20;
       const geo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0, 0),
@@ -54,21 +65,26 @@ const IntroAnimation = () => {
     }
 
     const silverMetal = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.3, metalness: 0.8 });
-    const thickGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, opacity: 1, transparent: true, roughness: 0.1, ior: 1.5 });
+    const thickGlass = createGlassMaterial(isMobile, { desktopOpacity: 1 });
     const coreColors = [0x00f2fe, 0x1fd655, 0xff007f, 0xffcc00, 0x8b5cf6, 0x06b6d4];
+
+    const cylSegs = isMobile ? 12 : 16;
+    const shellGeo = new THREE.CylinderGeometry(0.8, 0.8, 2, cylSegs);
+    const capGeo = new THREE.CylinderGeometry(0.82, 0.82, 0.2, cylSegs);
+    const coreGeo = new THREE.CylinderGeometry(0.3, 0.3, 1.8, cylSegs);
 
     for (let i = 0; i < 8; i++) {
       const grp = new THREE.Group();
       grp.scale.setScalar(0.3 + Math.random() * 0.3);
 
-      const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2, 16), thickGlass);
-      const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.2, 16), silverMetal);
+      const shell = new THREE.Mesh(shellGeo, thickGlass);
+      const capTop = new THREE.Mesh(capGeo, silverMetal);
       capTop.position.set(0, 1, 0);
       const capBot = capTop.clone();
       capBot.position.set(0, -1, 0);
 
       const coreMat = new THREE.MeshBasicMaterial({ color: coreColors[i % coreColors.length] });
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 16), coreMat);
+      const core = new THREE.Mesh(coreGeo, coreMat);
 
       grp.add(shell, capTop, capBot, core);
       grp.position.set((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 20, -20 - Math.random() * 60);
@@ -83,9 +99,18 @@ const IntroAnimation = () => {
     dirLight.position.set(5, 10, 5);
     scene.add(dirLight);
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const handleResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
+      renderer.setSize(w, h);
+    };
+    handleResize();
+
+    const stopLoop = observeAnimationLoop(container, () => {
       tunnelLinesRef.current.forEach(line => {
         line.position.z += 1.4;
         if (line.position.z > 15) line.position.z = -80 - Math.random() * 20;
@@ -100,29 +125,18 @@ const IntroAnimation = () => {
         }
       });
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
-      renderer.setSize(w, h);
-    };
-    renderer.domElement.style.touchAction = 'pan-y';
-    handleResize();
     window.addEventListener('resize', handleResize);
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, [theme]);
@@ -168,9 +182,13 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
   useEffect(() => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
+    const isMobile = isMobileViewport();
+    const segs = isMobile ? 16 : 32;
+    const coreSegs = isMobile ? 12 : 16;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0.9, 1.8, 7.0);
 
@@ -178,14 +196,14 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     scene.add(grp);
 
     // PC Cylinder Capsule
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, roughness: 0.1 });
+    const glass = createGlassMaterial(isMobile);
     const silver = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.2 });
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 2.6, 32), glass);
-    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.2, 32), silver);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 2.6, segs), glass);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.2, segs), silver);
     capTop.position.y = 1.3;
     const capBot = capTop.clone();
     capBot.position.y = -1.3;
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.4, 16), new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.4, coreSegs), new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
     grp.add(shell, capTop, capBot, core);
 
     // Pointer Ray to RAM
@@ -210,18 +228,16 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
       }, 400);
     };
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       grp.rotation.y += 0.01;
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       stopResize();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);
@@ -242,9 +258,13 @@ const ArVisualizer = ({ arAddress }) => {
   useEffect(() => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
+    const isMobile = isMobileViewport();
+    const segs = isMobile ? 16 : 32;
+    const coreSegs = isMobile ? 12 : 16;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 2.3, 6.8);
 
@@ -252,27 +272,26 @@ const ArVisualizer = ({ arAddress }) => {
     scene.add(grp);
 
     // AR Cylinder (Left)
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, roughness: 0.1 });
+    const glass = createGlassMaterial(isMobile);
     const silver = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.2 });
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.4, 32), glass);
-    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.2, 32), silver);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.4, segs), glass);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.2, segs), silver);
     capTop.position.y = 1.2;
     const capBot = capTop.clone();
     capBot.position.y = -1.2;
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.2, 16), new THREE.MeshBasicMaterial({ color: 0x1fd655 }));
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.2, coreSegs), new THREE.MeshBasicMaterial({ color: 0x1fd655 }));
     const arCyl = new THREE.Group();
     arCyl.position.set(-2.2, 0, 0);
     arCyl.add(shell, capTop, capBot, core);
     grp.add(arCyl);
 
-    // Memory Matrix Grid (Right: 4x4 array of cells)
+    // Memory Matrix Grid (Right: 4x3 array of cells)
     const cellGeo = new THREE.BoxGeometry(0.55, 0.35, 0.55);
-    const cellMatOff = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
     const cells = [];
-    
+
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 3; c++) {
-        const cell = new THREE.Mesh(cellGeo, cellMatOff.clone());
+        const cell = new THREE.Mesh(cellGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
         cell.position.set(1.0 + c * 0.75, 1.1 - r * 0.55, 0);
         grp.add(cell);
         cells.push(cell);
@@ -293,18 +312,16 @@ const ArVisualizer = ({ arAddress }) => {
     dirLight.position.set(5, 5, 5);
     scene.add(dirLight);
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       arCyl.rotation.y += 0.01;
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       stopResize();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);
@@ -341,9 +358,12 @@ const AcVisualizer = ({ acValue }) => {
   useEffect(() => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
+    const isMobile = isMobileViewport();
+    const segs = isMobile ? 16 : 32;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.4);
 
@@ -351,10 +371,10 @@ const AcVisualizer = ({ acValue }) => {
     scene.add(grp);
 
     // AC Chamber
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, roughness: 0.1 });
+    const glass = createGlassMaterial(isMobile);
     const silver = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.2 });
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.6, 32), glass);
-    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.2, 32), silver);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.6, segs), glass);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.2, segs), silver);
     capTop.position.y = 1.3;
     const capBot = capTop.clone();
     capBot.position.y = -1.3;
@@ -369,7 +389,7 @@ const AcVisualizer = ({ acValue }) => {
     coreRef.current = core;
 
     // Orbiting Data Rings
-    const ringGeo = new THREE.TorusGeometry(1.4, 0.04, 16, 64);
+    const ringGeo = new THREE.TorusGeometry(1.4, 0.04, isMobile ? 12 : 16, isMobile ? 36 : 64);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xff007f });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ringRef.current = ring;
@@ -380,22 +400,20 @@ const AcVisualizer = ({ acValue }) => {
     grp.add(light);
     scene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       grp.rotation.y += 0.015;
       core.rotation.x += 0.02;
       core.rotation.y += 0.03;
       ring.rotation.x += 0.02;
       ring.rotation.y -= 0.01;
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       stopResize();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);
@@ -420,29 +438,33 @@ const DrVisualizer = ({ drValue }) => {
   useEffect(() => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
+    const isMobile = isMobileViewport();
+    const segs = isMobile ? 16 : 32;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.6);
 
     const grp = new THREE.Group();
     scene.add(grp);
 
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, roughness: 0.1 });
+    const glass = createGlassMaterial(isMobile);
     const silver = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.2 });
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 2.8, 32), glass);
-    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.2, 32), silver);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 2.8, segs), glass);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.2, segs), silver);
     capTop.position.y = 1.4;
     const capBot = capTop.clone();
     capBot.position.y = -1.4;
     grp.add(shell, capTop, capBot);
 
-    // Stack of 8 LED Data Disks inside DR
+    // Stack of 8 LED Data Disks inside DR (shared geometry)
+    const diskGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.12, isMobile ? 12 : 16);
     const leds = [];
     for (let i = 0; i < 8; i++) {
       const disk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.5, 0.5, 0.12, 16),
+        diskGeo,
         new THREE.MeshStandardMaterial({ color: 0x332200, emissive: 0x000000 })
       );
       disk.position.y = -0.9 + i * 0.26;
@@ -456,18 +478,16 @@ const DrVisualizer = ({ drValue }) => {
     dirLight.position.set(5, 5, 5);
     scene.add(dirLight);
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       grp.rotation.y += 0.01;
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       stopResize();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);
@@ -501,9 +521,12 @@ const IrVisualizer = ({ irInstruction }) => {
   useEffect(() => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
+    const isMobile = isMobileViewport();
+    const segs = isMobile ? 16 : 32;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 6.0);
 
@@ -513,21 +536,21 @@ const IrVisualizer = ({ irInstruction }) => {
     // 3 Distinct Functional Segments (Split Instruction)
     // 1. Indirect Bit I (Top Segment - Purple)
     const segI = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.8, 0.8, 0.5, 32),
+      new THREE.CylinderGeometry(0.8, 0.8, 0.5, segs),
       new THREE.MeshStandardMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 1.2, metalness: 0.8 })
     );
     segI.position.y = 1.1;
 
     // 2. Opcode (Middle Segment - Pink)
     const segOp = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.8, 0.8, 0.7, 32),
+      new THREE.CylinderGeometry(0.8, 0.8, 0.7, segs),
       new THREE.MeshStandardMaterial({ color: 0xff007f, emissive: 0xff007f, emissiveIntensity: 1.2, metalness: 0.8 })
     );
     segOp.position.y = 0.35;
 
     // 3. Address Field (Bottom Segment - Cyan)
     const segAddr = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.8, 0.8, 1.1, 32),
+      new THREE.CylinderGeometry(0.8, 0.8, 1.1, segs),
       new THREE.MeshStandardMaterial({ color: 0x00f2fe, emissive: 0x00f2fe, emissiveIntensity: 1.2, metalness: 0.8 })
     );
     segAddr.position.y = -0.7;
@@ -540,18 +563,16 @@ const IrVisualizer = ({ irInstruction }) => {
     dirLight.position.set(5, 5, 5);
     scene.add(dirLight);
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       grp.rotation.y += 0.012;
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       stopResize();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);
@@ -581,9 +602,13 @@ const TrVisualizer = ({ isStashed }) => {
   useEffect(() => {
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
+    const isMobile = isMobileViewport();
+    const segs = isMobile ? 16 : 32;
+    const coreSegs = isMobile ? 12 : 16;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.6);
 
@@ -591,18 +616,19 @@ const TrVisualizer = ({ isStashed }) => {
     scene.add(grp);
 
     // TR Core Cylinder
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, roughness: 0.1 });
+    const glass = createGlassMaterial(isMobile);
     const silver = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.2 });
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.4, 32), glass);
-    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.2, 32), silver);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.4, segs), glass);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.2, segs), silver);
     capTop.position.y = 1.2;
     const capBot = capTop.clone();
     capBot.position.y = -1.2;
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.2, 16), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.2, coreSegs), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
     grp.add(shell, capTop, capBot, core);
 
     // Protective Energy Shield Barrier (Wireframe / transparent dome)
-    const shieldGeo = new THREE.SphereGeometry(1.6, 24, 24);
+    const shieldSegs = isMobile ? 12 : 24;
+    const shieldGeo = new THREE.SphereGeometry(1.6, shieldSegs, shieldSegs);
     const shieldMat = new THREE.MeshStandardMaterial({
       color: 0x00f2fe,
       transparent: true,
@@ -621,20 +647,18 @@ const TrVisualizer = ({ isStashed }) => {
     dirLight.position.set(5, 5, 5);
     scene.add(dirLight);
 
-    let reqId;
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
+    const stopLoop = observeAnimationLoop(container, () => {
       grp.rotation.y += 0.01;
       shield.rotation.y -= 0.02;
       shield.rotation.x += 0.01;
       renderer.render(scene, camera);
-    };
-    animate();
+    });
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       stopResize();
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
+      disposeScene(scene);
+      if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);

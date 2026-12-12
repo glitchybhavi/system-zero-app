@@ -3,6 +3,13 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { Calculator, Code, Cpu, Play, RotateCcw, Info, Zap, Layers, ArrowDown } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  isMobileViewport,
+  createRenderer,
+  createGlassMaterial,
+  observeAnimationLoop,
+  disposeScene,
+} from './threePerf';
 
 export default function CpuAlu() {
   const [canvasHost, setCanvasHost] = useState(null);
@@ -24,12 +31,13 @@ export default function CpuAlu() {
     if (!container) return;
     container.innerHTML = '';
 
+    const isMobile = isMobileViewport();
     const scene = new THREE.Scene();
     scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 150);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRenderer(isMobile);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
@@ -80,11 +88,7 @@ export default function CpuAlu() {
       roughness: 0.8, 
       metalness: 0.2 
     });
-    const pinMaterialOff = new THREE.MeshStandardMaterial({ 
-      color: isDark ? 0x334155 : 0x94a3b8, 
-      metalness: 0.8, 
-      roughness: 0.3 
-    });
+    const pinBaseColor = isDark ? 0x334155 : 0x94a3b8;
     const traceMaterial = new THREE.LineBasicMaterial({ 
       color: isDark ? 0x1e3a5f : 0x94a3b8, 
       transparent: true, 
@@ -115,14 +119,13 @@ export default function CpuAlu() {
     const extrudeSettings = { depth: 0.8, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.1, bevelThickness: 0.1 };
     const aluGeo = new THREE.ExtrudeGeometry(aluShape, extrudeSettings);
     
-    const aluMaterial = new THREE.MeshPhysicalMaterial({ 
-      color: 0x00f2fe, 
-      transparent: true, 
-      opacity: 0.45, 
-      roughness: 0.1, 
-      transmission: 0.9, 
+    const aluMaterial = createGlassMaterial(isMobile, {
+      color: 0x00f2fe,
+      opacity: 0.42,
+      desktopOpacity: 0.45,
+      roughness: 0.1,
       thickness: 1.2,
-      ior: 1.5
+      ior: 1.5,
     });
     const aluMesh = new THREE.Mesh(aluGeo, aluMaterial);
     aluMesh.rotation.x = Math.PI / 2; // Lay flat on PCB
@@ -156,8 +159,15 @@ export default function CpuAlu() {
     const inputPinsA = [], inputPinsB = [], outputPins = [];
     const pathsA = [], pathsB = [], pathsOut = [];
     
+    const pinGeo = new THREE.BoxGeometry(0.7, 0.35, 1.2);
+
     function createPin(x, z) {
-      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.35, 1.2), pinMaterialOff.clone());
+      const pinMat = new THREE.MeshStandardMaterial({
+        color: pinBaseColor,
+        metalness: 0.8,
+        roughness: 0.3,
+      });
+      const pin = new THREE.Mesh(pinGeo, pinMat);
       pin.position.set(x, 0.15, z);
       rootGroup.add(pin);
       return pin;
@@ -208,11 +218,15 @@ export default function CpuAlu() {
 
     // --- ANIMATION SYSTEM ---
     const activePulses = [];
-    const pulseGeo = new THREE.SphereGeometry(0.2, 12, 12);
-    
+    const pulseSegs = isMobile ? 8 : 12;
+    const pulseGeo = new THREE.SphereGeometry(0.2, pulseSegs, pulseSegs);
+    const pulseMaterials = {};
+
     function spawnPulse(path, colorHex) {
-      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-      const mesh = new THREE.Mesh(pulseGeo, mat);
+      if (!pulseMaterials[colorHex]) {
+        pulseMaterials[colorHex] = new THREE.MeshBasicMaterial({ color: colorHex });
+      }
+      const mesh = new THREE.Mesh(pulseGeo, pulseMaterials[colorHex]);
       rootGroup.add(mesh);
       activePulses.push({ mesh, path, progress: 0, speed: 2.0 + Math.random() * 0.4 });
     }
@@ -288,49 +302,52 @@ export default function CpuAlu() {
     };
 
     // --- RENDER LOOP ---
-    let reqId;
     const startTime = performance.now();
     let lastTime = startTime;
 
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
-      const now = performance.now();
-      const delta = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      const time = (now - startTime) / 1000;
+    const stopLoop = observeAnimationLoop(
+      container,
+      () => {
+        const now = performance.now();
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const time = (now - startTime) / 1000;
 
-      // Gentle floating of the entire board
-      rootGroup.position.y = Math.sin(time * 1.2) * 0.15;
-      rootGroup.rotation.y = Math.sin(time * 0.4) * 0.04;
+        // Gentle floating of the entire board
+        rootGroup.position.y = Math.sin(time * 1.2) * 0.15;
+        rootGroup.rotation.y = Math.sin(time * 0.4) * 0.04;
 
-      // Animate Pulses along traces
-      for(let i = activePulses.length - 1; i >= 0; i--) {
-        const p = activePulses[i];
-        p.progress += delta * p.speed;
-        if(p.progress >= 1.0) {
-          rootGroup.remove(p.mesh);
-          activePulses.splice(i, 1);
-        } else {
-          const pos = getPointOnPath(p.path, p.progress);
-          p.mesh.position.copy(pos);
-        }
-      }
-
-      // Animate Logic Gates while computing
-      if(computingAnim) {
-        logicGates.forEach(gate => {
-          if(Math.random() > 0.6) {
-            const colors = [0x00f2fe, 0xff007f, 0x1fd655, 0xffcc00, 0xffffff];
-            gate.material.emissive.setHex(colors[Math.floor(Math.random() * colors.length)]);
+        // Animate Pulses along traces
+        for(let i = activePulses.length - 1; i >= 0; i--) {
+          const p = activePulses[i];
+          p.progress += delta * p.speed;
+          if(p.progress >= 1.0) {
+            rootGroup.remove(p.mesh);
+            activePulses.splice(i, 1);
           } else {
-            gate.material.emissive.setHex(0x000000);
+            const pos = getPointOnPath(p.path, p.progress);
+            p.mesh.position.copy(pos);
           }
-        });
-      }
+        }
 
-      renderer.render(scene, camera);
-    };
-    animate();
+        // Animate Logic Gates while computing
+        if(computingAnim) {
+          logicGates.forEach(gate => {
+            if(Math.random() > 0.6) {
+              const colors = [0x00f2fe, 0xff007f, 0x1fd655, 0xffcc00, 0xffffff];
+              gate.material.emissive.setHex(colors[Math.floor(Math.random() * colors.length)]);
+            } else {
+              gate.material.emissive.setHex(0x000000);
+            }
+          });
+        }
+
+        renderer.render(scene, camera);
+      },
+      () => {
+        lastTime = performance.now();
+      }
+    );
 
     const handleResize = () => {
       if (!container) return;
@@ -341,10 +358,13 @@ export default function CpuAlu() {
     resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
-      if (container && renderer.domElement && container.contains(renderer.domElement)) {
+      disposeScene(scene);
+      pulseGeo.dispose();
+      Object.values(pulseMaterials).forEach((m) => m.dispose());
+      if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
       renderer.dispose();
