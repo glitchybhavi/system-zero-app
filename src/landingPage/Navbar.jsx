@@ -17,6 +17,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import UserMenu from "../auth/UserMenu";
+import PMAccessibilityToolbar from "../os/process-management/components/PMAccessibilityToolbar";
 import { CURRICULUM_MODULES } from "./curriculumData";
 import "./styles/Navbar.css";
 import { Link } from "react-router-dom";
@@ -274,6 +275,8 @@ export default function Navbar() {
           </div>
 
           <div className="navbar-controls">
+            <PMAccessibilityToolbar variant="navbar" />
+
             <button onClick={toggleTheme} aria-label="Toggle theme" className="theme-toggle-btn">
               {theme === "dark" ? <Sun size={NAV_ICON_SIZE} /> : <Moon size={NAV_ICON_SIZE} />}
             </button>

@@ -5,8 +5,8 @@ import { AuthProvider } from './context/AuthContext';
 import AuthModal from './auth/AuthModal';
 import AuthToast from './auth/AuthToast';
 
-// Notes for team: Used lazy() over here to prevent vite from loading all modules at once and renders 
-// seperate CSS and JS chunks per route 
+// Notes for team: Used lazy() over here to prevent vite from loading all modules at once and renders
+// separate CSS and JS chunks per route
 const LoginPage = lazy(() => import('./auth/LoginPage'));
 const LandingPage = lazy(() => import('./landingPage/LandingPage'));
 const SimulationPage = lazy(() => import('./bootSystem/SimulationPage'));
