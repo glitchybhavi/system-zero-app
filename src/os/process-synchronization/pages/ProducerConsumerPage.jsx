@@ -9,6 +9,8 @@ import CriticalSectionZone from '../base/CriticalSectionZone';
 import SimulationControls from '../base/SimulationControls';
 import CodeViewer from '../base/CodeViewer';
 import SimulationConfigModal from '../base/SimulationConfigModal';
+import CompactSimLayout from '../base/CompactSimLayout';
+import useCompactLandscape from '../base/useCompactLandscape';
 import { StateHudPanel, HudRow } from '../base/SyncPanels';
 import {
   INITIAL_BUFFER_SIZE,
@@ -105,6 +107,7 @@ export default function ProducerConsumerPage() {
   }, []);
 
   const syncUI = useContext(SyncUIContext);
+  const { isCompactLandscape } = useCompactLandscape();
   const rawProducers = useSelector((state) => {
     if (state.config && state.config.producerCount !== undefined) {
       return state.config.producerCount;
@@ -641,6 +644,90 @@ export default function ProducerConsumerPage() {
     return `${lastTransition.label} finished its cycle and ${lastTransition.newLabel} spawned on Track ${lastTransition.track}.`;
   }
 
+  const hudPanelNode = (
+    <StateHudPanel title="Shared Semaphores" className="mutex-mode-hud semaphore-mode-hud">
+      <HudRow label="mutex" labelColor={HUD_COLORS.label} value={mutexText} valueColor={mutexColor} />
+      <HudRow label="empty" labelColor={HUD_COLORS.label} value={empty} valueColor={emptyColor} />
+      <HudRow label="full" labelColor={HUD_COLORS.label} value={full} valueColor={fullColor} />
+      <HudRow label="sleep_queue" labelColor={HUD_COLORS.label} value={queueText} valueColor={queueColor} />
+    </StateHudPanel>
+  );
+
+  const arenaBody = (
+    <>
+      <ArenaTrackLayer tracks={tracks} gates={gates} mode="producer-consumer" />
+
+      {exitingCards}
+      {activeCards}
+
+      <CriticalSectionZone
+        mode="producer-consumer"
+        bays={bays}
+        buffer={buffer}
+        inIdx={inIdx}
+        outIdx={outIdx}
+        vaultPulse={isPulsing}
+        alarmActive={false}
+      />
+    </>
+  );
+
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="producer-consumer"
+    />
+  );
+
+  const codeViewerNode = (
+    <CodeViewer
+      title="producer_consumer.c"
+      code={PRODUCER_CODE}
+      secondaryCode={CONSUMER_CODE}
+      primaryLabel="producer()"
+      secondaryLabel="consumer()"
+      processes={processes}
+      maxLine={SIGNAL_OTHER_LINE}
+      mode="producer-consumer"
+    />
+  );
+
+  if (isCompactLandscape) {
+    return (
+      <CompactSimLayout
+        title="Producer–Consumer"
+        trackCount={totalThreads}
+        arenaClassName={`sim-arena tracks-${totalThreads}`}
+        arenaContent={arenaBody}
+        hudPanel={hudPanelNode}
+        guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#readers-writers', label: 'Continue Reading: Readers–Writers' }}
+        codePanel={codeViewerNode}
+        maxLine={SIGNAL_OTHER_LINE}
+        processes={processes}
+        onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
+        simMode="producer-consumer"
+        configModal={<SimulationConfigModal mode="producer-consumer" />}
+      />
+    );
+  }
+
   return (
     <section className="sim-container">
       <div className={`sim-arena tracks-${totalThreads}`}>
@@ -650,54 +737,13 @@ export default function ProducerConsumerPage() {
           </div>
         )}
 
-        <StateHudPanel title="Shared Semaphores" className="mutex-mode-hud semaphore-mode-hud">
-          <HudRow label="mutex" labelColor={HUD_COLORS.label} value={mutexText} valueColor={mutexColor} />
-          <HudRow label="empty" labelColor={HUD_COLORS.label} value={empty} valueColor={emptyColor} />
-          <HudRow label="full" labelColor={HUD_COLORS.label} value={full} valueColor={fullColor} />
-          <HudRow label="sleep_queue" labelColor={HUD_COLORS.label} value={queueText} valueColor={queueColor} />
-        </StateHudPanel>
-
-        <ArenaTrackLayer tracks={tracks} gates={gates} mode="producer-consumer" />
-
-        {exitingCards}
-        {activeCards}
-
-        <CriticalSectionZone
-          mode="producer-consumer"
-          bays={bays}
-          buffer={buffer}
-          inIdx={inIdx}
-          outIdx={outIdx}
-          vaultPulse={isPulsing}
-          alarmActive={false}
-        />
+        {hudPanelNode}
+        {arenaBody}
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="producer-consumer"
-        />
-
-        <CodeViewer
-          title="producer_consumer.c"
-          code={PRODUCER_CODE}
-          secondaryCode={CONSUMER_CODE}
-          primaryLabel="producer()"
-          secondaryLabel="consumer()"
-          processes={processes}
-          maxLine={SIGNAL_OTHER_LINE}
-          mode="producer-consumer"
-        />
+        {controlsNode}
+        {codeViewerNode}
       </footer>
 
       <Link to="/os/sync#readers-writers" className="continue-reading-btn" title="Continue to Readers–Writers section">

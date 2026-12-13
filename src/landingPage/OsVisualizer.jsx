@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
 import { Layers } from 'lucide-react';
+import { fitCameraToContainer } from './threeResize';
 
 export default function OsVisualizer() {
   const mountRef = useRef(null);
@@ -22,10 +23,10 @@ export default function OsVisualizer() {
 
     // WebGLRenderer -> tool that takes all the mathematical data and draws pixel
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(W, H);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    fitCameraToContainer(camera, renderer, container, 50);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = 'block';
+    while (container.firstChild) container.removeChild(container.firstChild);
     container.appendChild(renderer.domElement);
 
     // ========== PARTICLE CLOUD (the outer sphere of fine dust) ==========
@@ -202,7 +203,10 @@ export default function OsVisualizer() {
       targetNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       targetNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     };
-    container.addEventListener('mousemove', onMouseMove);
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    if (!isTouch) {
+      container.addEventListener('mousemove', onMouseMove);
+    }
 
     // ========== ANIMATION ==========
     let reqId;
@@ -306,9 +310,7 @@ export default function OsVisualizer() {
     // ========== RESIZE ==========
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      fitCameraToContainer(camera, renderer, container, 50);
     };
     window.addEventListener('resize', handleResize);
 
@@ -331,27 +333,27 @@ export default function OsVisualizer() {
   }, [theme]);
 
   return (
-    <section className="relative w-full h-screen bg-background overflow-hidden">
+    <section className="landing-os-section relative w-full h-[100svh] bg-background overflow-hidden">
       {/* 3D Canvas — right-aligned to match chip & computer */}
-      <div ref={mountRef} className="absolute top-0 right-0 w-full md:w-[60%] h-full z-0 pointer-events-auto cursor-crosshair" />
+      <div ref={mountRef} className="landing-os-canvas absolute top-0 right-0 w-full md:w-[60%] h-full z-0 pointer-events-auto cursor-crosshair" />
 
       {/* Text Overlay — Left Side */}
-      <div className="absolute inset-0 z-10 pointer-events-none flex items-center">
+      <div className="landing-os-overlay absolute inset-0 z-10 pointer-events-none flex items-center">
         <div className="max-w-7xl mx-auto px-10 w-full">
-          <div className="max-w-md">
-            <span className="inline-flex items-center gap-2 px-3 py-1 mb-6 border border-primary/30 bg-primary/10 text-primary font-mono text-xs font-bold rounded-full tracking-wider">
+          <div className="landing-os-text max-w-md">
+            <span className="landing-phase-badge inline-flex items-center gap-2 px-3 py-1 mb-6 border border-primary/30 bg-primary/10 text-primary font-mono text-xs font-bold rounded-full tracking-wider">
               <Layers size={14} />
               PHASE 02 : OPERATING SYSTEMS
             </span>
 
-            <h2 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+            <h2 className="landing-phase-heading text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
               The Brain Behind <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
                 Multitasking.
               </span>
             </h2>
 
-            <p className="text-base text-textMuted leading-relaxed">
+            <p className="landing-phase-desc text-base text-textMuted leading-relaxed">
               Thousands of tasks compete for attention every second. The system orchestrates their flow in real time, distributing workload evenly so everything runs in harmony.
             </p>
           </div>

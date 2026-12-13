@@ -19,8 +19,24 @@ export const ThemeProvider = ({ children }) => {
       root.classList.add('light');
       root.classList.remove('dark');
     }
-    localStorage.setItem('system-zero-theme', theme);
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    try {
+      localStorage.setItem('system-zero-theme', theme);
+    } catch {
+      // ignore storage quota errors
+    }
   }, [theme]);
+
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key === 'system-zero-theme' && (event.newValue === 'dark' || event.newValue === 'light')) {
+        setTheme(event.newValue);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const toggleTheme = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));

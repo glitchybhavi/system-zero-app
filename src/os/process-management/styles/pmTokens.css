@@ -1,0 +1,57 @@
+.process-sync-root {
+  --pm-surface: #14181A;
+  --pm-surface-alt: #14181A;
+  --pm-surface-white: #14181A;
+  --pm-surface-raised: #242C30;
+  --pm-surface-sky: #242C30;
+  --pm-surface-slate: #242C30;
+  --pm-panel-dark: #111827;
+  --pm-panel-deep: #0f172a;
+  --pm-panel-muted: #1f2937;
+  --pm-glass-subtle: rgba(255, 255, 255, 0.05);
+  --pm-glass-btn: rgba(255, 255, 255, 0.08);
+  --pm-glass-btn-hover: rgba(255, 255, 255, 0.14);
+  --pm-text-white: #FFFFFF;
+  --pm-text-ink: #D9DBD4;
+  --pm-text-light: #f8fafc;
+  --pm-text-muted: #8A9088;
+  --pm-text-muted-alt: #8A9088;
+  --pm-text-slate: #94a3b8;
+  --pm-text-slate-dark: #94a3b8;
+  --pm-text-slate-soft: #94a3b8;
+  --pm-text-body: #cbd5e1;
+  --pm-text-body-alt: #cbd5e1;
+  --pm-accent-sky: #38bdf8;
+  --pm-accent-blue: #4C7EA8;
+  --pm-accent-green: #3FA66B;
+  --pm-border-glass: rgba(255, 255, 255, 0.3);
+}
+
+html.light .process-sync-root {
+  --pm-surface: #F8FAFC;
+  --pm-surface-alt: #F1F5F9;
+  --pm-surface-white: #FFFFFF;
+  --pm-surface-raised: #EDF2F7;
+  --pm-surface-sky: #F0F9FF;
+  --pm-surface-slate: #F8FAFC;
+  --pm-panel-dark: #f8fafc;
+  --pm-panel-deep: #f8fafc;
+  --pm-panel-muted: #F8FAFC;
+  --pm-glass-subtle: #FFFFFF;
+  --pm-glass-btn: #F1F5F9;
+  --pm-glass-btn-hover: #E2E8F0;
+  --pm-text-white: #0A2540;
+  --pm-text-ink: #0A2540;
+  --pm-text-light: #0f172a;
+  --pm-text-muted: #64748B;
+  --pm-text-muted-alt: #4F566B;
+  --pm-text-slate: #4F566B;
+  --pm-text-slate-dark: #475569;
+  --pm-text-slate-soft: #64748B;
+  --pm-text-body: #334155;
+  --pm-text-body-alt: #4F566B;
+  --pm-accent-sky: #0284c7;
+  --pm-accent-blue: #0284c7;
+  --pm-accent-green: #059669;
+  --pm-border-glass: rgba(10, 37, 64, 0.25);
+}

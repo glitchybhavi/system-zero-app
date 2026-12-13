@@ -15,7 +15,15 @@ import {
   setIsSeeking,
 } from './store/diskSlice';
 import { DiskUIProvider, useDiskUI } from './context/DiskUIContext';
+import ModuleBottomNav from '../../shared/ModuleBottomNav';
+import '../../shared/ModuleResponsive.css';
 import { HardDrive, Disc, Activity, Layers, Zap, Gauge, Timer } from 'lucide-react';
+
+const DISK_TABS = [
+  { id: 'platter', label: '1. Platter 3D', shortLabel: 'Platter', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
+  { id: 'trajectory', label: '2. Trajectory', shortLabel: 'Trajectory', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
+  { id: 'benchmark', label: '3. Benchmark', shortLabel: 'Benchmark', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
+];
 
 function DiskSchedulingContent() {
   const dispatch = useDispatch();
@@ -58,10 +66,13 @@ function DiskSchedulingContent() {
 
     if (validSections.includes(subRoute)) {
       setActiveLab(subRoute);
-      const element = document.getElementById(subRoute);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      const rafId = requestAnimationFrame(() => {
+        const element = document.getElementById(subRoute);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      return () => cancelAnimationFrame(rafId);
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -90,10 +101,14 @@ function DiskSchedulingContent() {
 
   const handleNavClick = (sectionId) => {
     setActiveLab(sectionId);
-    navigate(`/os/disk/${sectionId}`);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    const targetPath = `/os/disk/${sectionId}`;
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
 
@@ -128,17 +143,17 @@ function DiskSchedulingContent() {
   }, [queue, head, direction, algorithm]);
 
   return (
-    <div className="min-h-screen bg-background text-textMain">
+    <div className="module-page min-h-screen bg-background text-textMain">
       <Navbar />
 
       <main className="relative z-10 w-full flex flex-col items-center">
         
         {/* HERO PHASE CARD: Matches Digital Logic, ISA & OS modules */}
-        <div className="w-full min-h-[85vh] flex items-center justify-center py-24 px-6 border-b border-borderLine">
-          <div className="w-full max-w-5xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6">
+        <div className="module-hero-section w-full min-h-[85vh] flex items-center justify-center py-24 px-6 border-b border-borderLine">
+          <div className="module-hero-card w-full max-w-5xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6">
             
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLine pb-4">
-              <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+              <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-xl sm:rounded-full bg-primary/10 border border-primary/20">
                 [ PHASE 04 : STORAGE SYSTEMS & DISK SCHEDULING ]
               </span>
               
@@ -261,7 +276,7 @@ function DiskSchedulingContent() {
         </div>
 
         {/* SECTION 1: 3D PLATTER & ACTUATOR ARM */}
-        <section id="platter" className="w-full min-h-screen py-24 px-6 border-b border-borderLine flex items-center justify-center">
+        <section id="platter" className="module-section w-full min-h-screen py-24 px-6 border-b border-borderLine flex items-center justify-center scroll-mt-20">
           <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
             
             <div className="w-full md:w-1/2 flex justify-center">
@@ -279,7 +294,7 @@ function DiskSchedulingContent() {
         </section>
 
         {/* SECTION 2: TRAVERSAL TRAJECTORY CHART & ALGORITHM COMPARISON */}
-        <section id="trajectory" className="w-full min-h-screen py-24 px-6 border-b border-borderLine flex flex-col items-center">
+        <section id="trajectory" className="module-section w-full min-h-screen py-24 px-6 border-b border-borderLine flex flex-col items-center scroll-mt-20">
           <div className="w-full max-w-4xl mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -307,7 +322,7 @@ function DiskSchedulingContent() {
           <DiskSeekChart scheduleResult={scheduleResult} currentStepIndex={currentStepIndex} />
 
           {/* Comparative Benchmark Matrix Section */}
-          <div id="benchmark" className="w-full max-w-4xl mt-14 pt-8 border-t border-borderLine">
+          <div id="benchmark" className="w-full max-w-4xl mt-14 pt-8 border-t border-borderLine scroll-mt-24">
             <div className="flex items-center justify-between mb-3">
               <div className="text-xs font-mono text-textMuted uppercase tracking-wider">
                 Comparative Benchmark for Current Queue:
@@ -339,61 +354,31 @@ function DiskSchedulingContent() {
         </section>
 
         {/* FLOATING QUICK CHAPTER NAVIGATOR & CONTEXT CONTROLS */}
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-card/90 backdrop-blur-xl border border-borderLine px-4 py-2 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.35)] flex items-center gap-1.5 md:gap-2.5 text-xs font-mono max-w-[95vw] overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => handleNavClick('platter')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeLab === 'platter'
-                ? 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            1. Platter 3D
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('trajectory')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeLab === 'trajectory'
-                ? 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            2. Trajectory
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('benchmark')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeLab === 'benchmark'
-                ? 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            3. Benchmark
-          </button>
-
-          <span className="w-px h-4 bg-borderLine mx-0.5" />
-
-          {/* Context controls in floating pill */}
-          <button
-            type="button"
-            onClick={toggleSeekSpeed}
-            className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-primary transition-all text-[11px] whitespace-nowrap"
-            title="Toggle Stepping Speed (Context API)"
-          >
-            {seekSpeed / 1000}s
-          </button>
-          <button
-            type="button"
-            onClick={togglePlatterRpm}
-            className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-secondary transition-all text-[11px] whitespace-nowrap"
-            title="Toggle Platter RPM (Context API)"
-          >
-            {platterRpm === '10000' ? '10K RPM' : '7.2K RPM'}
-          </button>
-        </div>
+        <ModuleBottomNav
+          tabs={DISK_TABS}
+          activeId={activeLab}
+          onSelect={handleNavClick}
+          controls={
+            <>
+              <button
+                type="button"
+                onClick={toggleSeekSpeed}
+                className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-primary transition-all text-[11px] whitespace-nowrap"
+                title="Toggle Stepping Speed (Context API)"
+              >
+                {seekSpeed / 1000}s
+              </button>
+              <button
+                type="button"
+                onClick={togglePlatterRpm}
+                className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-secondary transition-all text-[11px] whitespace-nowrap"
+                title="Toggle Platter RPM (Context API)"
+              >
+                {platterRpm === '10000' ? '10K RPM' : '7.2K RPM'}
+              </button>
+            </>
+          }
+        />
 
       </main>
 

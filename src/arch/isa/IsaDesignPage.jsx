@@ -7,7 +7,16 @@ import InstructionCycleSection from './InstructionCycleSection';
 import ControlUnitSection from './ControlUnitSection';
 import DataPathSection from './DataPathSection';
 import { IsaProvider, useIsaContext } from './context/IsaContext';
+import ModuleBottomNav from '../../shared/ModuleBottomNav';
+import '../../shared/ModuleResponsive.css';
 import { Binary, Clock, Cpu, Activity, Zap, Layers, Settings2 } from 'lucide-react';
+
+const ISA_TABS = [
+  { id: 'format', label: '1. Format', shortLabel: 'Format', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
+  { id: 'cycle', label: '2. Cycle', shortLabel: 'Cycle', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
+  { id: 'control', label: '3. Control', shortLabel: 'Control', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
+  { id: 'datapath', label: '4. Datapath', shortLabel: 'Datapath', activeClass: 'bg-[#8b5cf6]/20 text-[#8b5cf6] font-bold border border-[#8b5cf6]/40 shadow-sm' },
+];
 
 function IsaDesignContent() {
   const location = useLocation();
@@ -29,10 +38,13 @@ function IsaDesignContent() {
 
     if (validSections.includes(subRoute)) {
       setActiveSection(subRoute);
-      const element = document.getElementById(subRoute);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      const rafId = requestAnimationFrame(() => {
+        const element = document.getElementById(subRoute);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      return () => cancelAnimationFrame(rafId);
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -61,24 +73,28 @@ function IsaDesignContent() {
 
   const handleNavClick = (sectionId) => {
     setActiveSection(sectionId);
-    navigate(`/arch/isa/${sectionId}`);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    const targetPath = `/arch/isa/${sectionId}`;
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
 
   return (
-    <div className="min-h-screen bg-background text-textMain">
+    <div className="module-page min-h-screen bg-background text-textMain">
       <Navbar />
 
       <main className="relative z-10">
         {/* HERO / OVERVIEW CARD: Matches the exact Phase Card design of Digital Logic */}
-        <div className="min-h-[85vh] flex items-center justify-center py-24 px-6 border-b border-borderLine">
-          <div className="w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6">
+        <div className="module-hero-section min-h-[85vh] flex items-center justify-center py-24 px-6 border-b border-borderLine">
+          <div className="module-hero-card w-full max-w-4xl bg-card/80 backdrop-blur-2xl border border-borderLine p-8 md:p-12 rounded-3xl shadow-2xl space-y-6">
             
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLine pb-4">
-              <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+              <span className="font-mono text-primary font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-xl sm:rounded-full bg-primary/10 border border-primary/20">
                 [ PHASE 02 : INSTRUCTION SET ARCHITECTURE & CPU DESIGN ]
               </span>
               
@@ -215,92 +231,51 @@ function IsaDesignContent() {
         </div>
 
         {/* SECTION 1: 16-BIT INSTRUCTION WORD FORMAT */}
-        <section id="format">
+        <section id="format" className="scroll-mt-20">
           <InstructionFormatSection />
         </section>
 
         {/* SECTION 2: INSTRUCTION CYCLE & TIMING */}
-        <section id="cycle">
+        <section id="cycle" className="scroll-mt-20">
           <InstructionCycleSection />
         </section>
 
         {/* SECTION 3: CONTROL UNIT & 3-TO-8 DECODER */}
-        <section id="control">
+        <section id="control" className="scroll-mt-20">
           <ControlUnitSection />
         </section>
 
         {/* SECTION 4: DATAPATH & ALU EXECUTION */}
-        <section id="datapath">
+        <section id="datapath" className="scroll-mt-20">
           <DataPathSection />
         </section>
 
         {/* FLOATING QUICK CHAPTER NAVIGATOR & CONTEXT CONTROLS */}
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-card/90 backdrop-blur-xl border border-borderLine px-4 py-2 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.35)] flex items-center gap-1.5 md:gap-2.5 text-xs font-mono max-w-[95vw] overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => handleNavClick('format')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeSection === 'format'
-                ? 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            1. Format
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('cycle')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeSection === 'cycle'
-                ? 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            2. Cycle
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('control')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeSection === 'control'
-                ? 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            3. Control
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('datapath')}
-            className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
-              activeSection === 'datapath'
-                ? 'bg-[#8b5cf6]/20 text-[#8b5cf6] font-bold border border-[#8b5cf6]/40 shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            4. Datapath
-          </button>
-
-          <span className="w-px h-4 bg-borderLine mx-0.5" />
-
-          {/* Context controls in floating pill */}
-          <button
-            type="button"
-            onClick={toggleDisplayRadix}
-            className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-primary transition-all text-[11px] whitespace-nowrap"
-            title="Toggle Hexadecimal / Decimal Display (Context API)"
-          >
-            {displayRadix.toUpperCase()}
-          </button>
-          <button
-            type="button"
-            onClick={toggleClockSpeed}
-            className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-secondary transition-all text-[11px] whitespace-nowrap"
-            title="Toggle Clock Stepping Speed (Context API)"
-          >
-            {clockSpeed / 1000}s
-          </button>
-        </div>
+        <ModuleBottomNav
+          tabs={ISA_TABS}
+          activeId={activeSection}
+          onSelect={handleNavClick}
+          controls={
+            <>
+              <button
+                type="button"
+                onClick={toggleDisplayRadix}
+                className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-primary transition-all text-[11px] whitespace-nowrap"
+                title="Toggle Hexadecimal / Decimal Display (Context API)"
+              >
+                {displayRadix.toUpperCase()}
+              </button>
+              <button
+                type="button"
+                onClick={toggleClockSpeed}
+                className="px-2 py-0.5 rounded border border-borderLine bg-background/50 hover:bg-card text-textMuted hover:text-secondary transition-all text-[11px] whitespace-nowrap"
+                title="Toggle Clock Stepping Speed (Context API)"
+              >
+                {clockSpeed / 1000}s
+              </button>
+            </>
+          }
+        />
       </main>
 
       <Footer />

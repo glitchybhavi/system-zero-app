@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Balance from './Balance';
 import { INCREMENT_VALUE } from './utils';
 
 export default function CriticalSectionZone(props) {
+  const [classicFont, setClassicFont] = useState(false);
   const reduxBalance = useSelector((state) => state.raceCondition?.balance);
   const reduxExpected = useSelector((state) => state.raceCondition?.expectedBalance);
   const reduxInc = useSelector((state) => state.config?.incrementValue ?? state.raceCondition?.incrementValue);
@@ -171,7 +173,12 @@ export default function CriticalSectionZone(props) {
 
       {memoryCard}
 
-      <footer className="cs-underneath-title">Critical Section</footer>
+      <footer
+        className={`cs-underneath-title ${classicFont ? 'classic-font' : ''}`}
+        onClick={() => setClassicFont((prev) => !prev)}
+      >
+        Critical Section
+      </footer>
     </section>
   );
 }

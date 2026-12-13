@@ -9,6 +9,7 @@ import { ProgressProvider } from './context/ProgressContext';
 import '../process-synchronization/styles/theme.css';
 import '../process-synchronization/styles/Layout.css';
 import '../process-synchronization/styles/animations.css';
+import './styles/pmTokens.css';
 
 // Lazy loading / code-splitting for Process Management sub-pages
 const ProcessManagementTheoryPage = lazy(() => import('./pages/ProcessManagementTheoryPage'));

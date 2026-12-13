@@ -5,6 +5,7 @@
    ========================================================================== */
 
 /* Page Wrapper */
+
 .pm-theory-page-wrapper {
   width: 100%;
   max-width: 1060px;
@@ -19,6 +20,7 @@
 /* --------------------------------------------------------------------------
    1. CLEAN PAGE HEADER
    -------------------------------------------------------------------------- */
+
 .pm-page-header {
   display: flex;
   flex-direction: column;
@@ -109,6 +111,7 @@
 /* --------------------------------------------------------------------------
    2. SEARCH & FILTER TOOLBAR (STICKY)
    -------------------------------------------------------------------------- */
+
 .pm-toolbar-sticky-container {
   position: sticky;
   top: 4.5rem;
@@ -245,6 +248,7 @@
 /* --------------------------------------------------------------------------
    3. MAIN TOPIC CARDS
    -------------------------------------------------------------------------- */
+
 .pm-topic-card {
   background: #111827;
   border: 1px solid #1f2937;
@@ -262,6 +266,7 @@
 }
 
 /* Topic Header */
+
 .pm-topic-header {
   display: flex;
   flex-direction: column;
@@ -343,6 +348,7 @@
 /* --------------------------------------------------------------------------
    4. STRUCTURED 6-CARD INSIGHT GRID
    -------------------------------------------------------------------------- */
+
 .pm-topic-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -406,6 +412,7 @@
 /* --------------------------------------------------------------------------
    5. INTERACTIVE CHECKPOINTS & DIAGRAMS
    -------------------------------------------------------------------------- */
+
 .pm-interactive-frame {
   background: #0d1526;
   border: 1px solid #1e293b;
@@ -437,6 +444,7 @@
 /* --------------------------------------------------------------------------
    6. BOTTOM TAKEAWAY BAR
    -------------------------------------------------------------------------- */
+
 .pm-card-takeaway-bar {
   background: rgba(16, 185, 129, 0.06);
   border: 1px solid rgba(16, 185, 129, 0.18);
@@ -459,6 +467,7 @@
 /* --------------------------------------------------------------------------
    7. FLOATING NAVIGATOR PILL
    -------------------------------------------------------------------------- */
+
 .pm-floating-nav-pill {
   position: fixed;
   bottom: 18px;
@@ -466,8 +475,8 @@
   transform: translateX(-50%);
   z-index: 40;
   background: rgba(15, 23, 42, 0.94);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid #334155;
   padding: 5px 12px;
   border-radius: 9999px;
@@ -519,6 +528,7 @@
 /* --------------------------------------------------------------------------
    8. PAGINATION & EMPTY STATES
    -------------------------------------------------------------------------- */
+
 .pm-pagination-bar {
   display: flex;
   align-items: center;
@@ -612,20 +622,18 @@
 /* --------------------------------------------------------------------------
    9. LIGHT MODE THEME OVERRIDES
    -------------------------------------------------------------------------- */
+
 html.light .pm-page-title,
-.light .pm-page-title,
 .pm-theory-page-wrapper.light .pm-page-title {
   color: #0f172a;
 }
 
 html.light .pm-page-description,
-.light .pm-page-description,
 .pm-theory-page-wrapper.light .pm-page-description {
   color: #475569;
 }
 
 html.light .pm-header-link-btn,
-.light .pm-header-link-btn,
 .pm-theory-page-wrapper.light .pm-header-link-btn {
   background: #ffffff;
   border-color: #e2e8f0;
@@ -633,20 +641,17 @@ html.light .pm-header-link-btn,
 }
 
 html.light .pm-header-link-btn:hover,
-.light .pm-header-link-btn:hover,
 .pm-theory-page-wrapper.light .pm-header-link-btn:hover {
   background: #f1f5f9;
   color: #0f172a;
 }
 
 html.light .pm-toolbar-sticky-container,
-.light .pm-toolbar-sticky-container,
 .pm-theory-page-wrapper.light .pm-toolbar-sticky-container {
   background: #f8fafc;
 }
 
 html.light .pm-toolbar-card,
-.light .pm-toolbar-card,
 .pm-theory-page-wrapper.light .pm-toolbar-card {
   background: #ffffff;
   border-color: #e2e8f0;
@@ -654,7 +659,6 @@ html.light .pm-toolbar-card,
 }
 
 html.light .pm-search-input-box input,
-.light .pm-search-input-box input,
 .pm-theory-page-wrapper.light .pm-search-input-box input {
   background: #f8fafc;
   border-color: #cbd5e1;
@@ -662,7 +666,6 @@ html.light .pm-search-input-box input,
 }
 
 html.light .pm-filter-count,
-.light .pm-filter-count,
 .pm-theory-page-wrapper.light .pm-filter-count {
   background: #f8fafc;
   border-color: #e2e8f0;
@@ -670,7 +673,6 @@ html.light .pm-filter-count,
 }
 
 html.light .pm-tag-chip,
-.light .pm-tag-chip,
 .pm-theory-page-wrapper.light .pm-tag-chip {
   background: #f8fafc;
   border-color: #e2e8f0;
@@ -678,7 +680,6 @@ html.light .pm-tag-chip,
 }
 
 html.light .pm-tag-chip.active,
-.light .pm-tag-chip.active,
 .pm-theory-page-wrapper.light .pm-tag-chip.active {
   background: #0284c7;
   border-color: #0284c7;
@@ -686,7 +687,6 @@ html.light .pm-tag-chip.active,
 }
 
 html.light .pm-topic-card,
-.light .pm-topic-card,
 .pm-theory-page-wrapper.light .pm-topic-card {
   background: #ffffff;
   border-color: #e2e8f0;
@@ -694,32 +694,27 @@ html.light .pm-topic-card,
 }
 
 html.light .pm-topic-header,
-.light .pm-topic-header,
 .pm-theory-page-wrapper.light .pm-topic-header {
   border-bottom-color: #f1f5f9;
 }
 
 html.light .pm-topic-icon-wrap,
-.light .pm-topic-icon-wrap,
 .pm-theory-page-wrapper.light .pm-topic-icon-wrap {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
 
 html.light .pm-topic-title,
-.light .pm-topic-title,
 .pm-theory-page-wrapper.light .pm-topic-title {
   color: #0f172a;
 }
 
 html.light .pm-topic-subtitle,
-.light .pm-topic-subtitle,
 .pm-theory-page-wrapper.light .pm-topic-subtitle {
   color: #64748b;
 }
 
 html.light .pm-topic-tag-pill,
-.light .pm-topic-tag-pill,
 .pm-theory-page-wrapper.light .pm-topic-tag-pill {
   background: #f8fafc;
   border-color: #e2e8f0;
@@ -727,46 +722,39 @@ html.light .pm-topic-tag-pill,
 }
 
 html.light .pm-insight-card,
-.light .pm-insight-card,
 .pm-theory-page-wrapper.light .pm-insight-card {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
 
 html.light .pm-insight-card:hover,
-.light .pm-insight-card:hover,
 .pm-theory-page-wrapper.light .pm-insight-card:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
 }
 
 html.light .pm-insight-card-text,
-.light .pm-insight-card-text,
 .pm-theory-page-wrapper.light .pm-insight-card-text {
   color: #334155;
 }
 
 html.light .pm-insight-card-text strong,
-.light .pm-insight-card-text strong,
 .pm-theory-page-wrapper.light .pm-insight-card-text strong {
   color: #0f172a;
 }
 
 html.light .pm-interactive-frame,
-.light .pm-interactive-frame,
 .pm-theory-page-wrapper.light .pm-interactive-frame {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
 
 html.light .pm-interactive-frame-header,
-.light .pm-interactive-frame-header,
 .pm-theory-page-wrapper.light .pm-interactive-frame-header {
   border-bottom-color: #e2e8f0;
 }
 
 html.light .pm-card-takeaway-bar,
-.light .pm-card-takeaway-bar,
 .pm-theory-page-wrapper.light .pm-card-takeaway-bar {
   background: #f0fdf4;
   border-color: #bbf7d0;
@@ -774,7 +762,6 @@ html.light .pm-card-takeaway-bar,
 }
 
 html.light .pm-floating-nav-pill,
-.light .pm-floating-nav-pill,
 .pm-theory-page-wrapper.light .pm-floating-nav-pill {
   background: rgba(255, 255, 255, 0.95);
   border-color: #cbd5e1;
@@ -782,34 +769,29 @@ html.light .pm-floating-nav-pill,
 }
 
 html.light .pm-pill-btn,
-.light .pm-pill-btn,
 .pm-theory-page-wrapper.light .pm-pill-btn {
   color: #475569;
 }
 
 html.light .pm-pill-btn:hover,
-.light .pm-pill-btn:hover,
 .pm-theory-page-wrapper.light .pm-pill-btn:hover {
   color: #0f172a;
   background: rgba(0, 0, 0, 0.05);
 }
 
 html.light .pm-pill-btn.active,
-.light .pm-pill-btn.active,
 .pm-theory-page-wrapper.light .pm-pill-btn.active {
   color: #0284c7;
   background: rgba(2, 132, 199, 0.1);
 }
 
 html.light .pm-pagination-bar,
-.light .pm-pagination-bar,
 .pm-theory-page-wrapper.light .pm-pagination-bar {
   background: #ffffff;
   border-color: #e2e8f0;
 }
 
 html.light .pm-page-btn,
-.light .pm-page-btn,
 .pm-theory-page-wrapper.light .pm-page-btn {
   background: #f8fafc;
   border-color: #e2e8f0;
@@ -817,7 +799,6 @@ html.light .pm-page-btn,
 }
 
 html.light .pm-page-btn:hover:not(:disabled),
-.light .pm-page-btn:hover:not(:disabled),
 .pm-theory-page-wrapper.light .pm-page-btn:hover:not(:disabled) {
   background: #f1f5f9;
   color: #0f172a;

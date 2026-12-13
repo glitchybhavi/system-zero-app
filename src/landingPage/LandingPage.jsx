@@ -1,49 +1,26 @@
-// src/landingPage/LandingPage.jsx
-import { useEffect } from 'react';
-import Lenis from 'lenis';
+import { lazy, Suspense } from 'react';
 import Navbar from './Navbar';
 import Hero3D from './Hero3D';
-import Content from './Content';
-import HardwareScroll from './HardwareScroll';
-import OsVisualizer from './OsVisualizer';
-import IdeView from './IdeView';
-import CurriculumCards from './CurriculumCards';
 import Footer from './Footer';
+import './styles/LandingResponsive.css';
+
+const HardwareScroll = lazy(() => import('./HardwareScroll'));
+const OsVisualizer = lazy(() => import('./OsVisualizer'));
+const CurriculumCards = lazy(() => import('./CurriculumCards'));
+const IdeView = lazy(() => import('./IdeView'));
 
 export default function LandingPage() {
-  // useEffect(() => {
-  //   const lenis = new Lenis({
-  //     lerp: 0.1,
-  //     orientation: 'vertical',
-  //     gestureOrientation: 'vertical',
-  //     smoothWheel: true,
-  //     wheelMultiplier: 1.0,
-  //     syncTouch: false,
-  //   });
-
-  //   let rafId;
-  //   function raf(time) {
-  //     lenis.raf(time);
-  //     rafId = requestAnimationFrame(raf);
-  //   }
-  //   rafId = requestAnimationFrame(raf);
-
-  //   return () => {
-  //     cancelAnimationFrame(rafId);
-  //     lenis.destroy();
-  //   };
-  // }, []);
-
   return (
     <>
       <Navbar />
       <main>
         <Hero3D />
-        {/* <Content /> */}
-        <HardwareScroll />
-        <OsVisualizer />
-        <CurriculumCards />
-        <IdeView />
+        <Suspense fallback={null}>
+          <HardwareScroll />
+          <OsVisualizer />
+          <CurriculumCards />
+          <IdeView />
+        </Suspense>
       </main>
       <Footer />
     </>

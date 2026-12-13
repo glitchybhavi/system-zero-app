@@ -9,8 +9,7 @@
 }
 
 .pm-quiz-hero {
-  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 70%),
-    linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 25, 1) 100%);
+  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 70%), linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 25, 1) 100%);
   padding: 100px 24px 36px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -35,14 +34,14 @@
 .pm-quiz-hero-title {
   font-size: 2.2rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--pm-text-white);
   margin: 0 0 10px;
   letter-spacing: -0.02em;
 }
 
 .pm-quiz-hero-lead {
   font-size: 1.05rem;
-  color: #94a3b8;
+  color: var(--pm-text-slate);
   line-height: 1.6;
   margin: 0 0 20px;
 }
@@ -57,8 +56,8 @@
 .pm-quiz-meta-item {
   font-family: monospace;
   font-size: 0.82rem;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--pm-text-body-alt);
+  background: var(--pm-glass-subtle);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 6px 14px;
   border-radius: 6px;
@@ -97,18 +96,18 @@
 }
 
 .pm-quiz-back-btn {
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--pm-text-slate);
+  background: var(--pm-glass-subtle);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .pm-quiz-back-btn:hover {
-  color: #ffffff;
+  color: var(--pm-text-white);
   background: rgba(255, 255, 255, 0.1);
 }
 
 .pm-quiz-sim-btn {
-  color: #38bdf8;
+  color: var(--pm-accent-sky);
   background: rgba(56, 189, 248, 0.1);
   border: 1px solid rgba(56, 189, 248, 0.25);
 }
@@ -121,67 +120,44 @@
 /* ==========================================================================
    LIGHT MODE OVERRIDES FOR PM QUIZ PAGE
    ========================================================================== */
+
 html.light .pm-quiz-page-root,
-.light .pm-quiz-page-root,
 .pm-quiz-page-root.light {
   background-color: #F6F9FC;
   color: #0A2540;
 }
 
-html.light .pm-quiz-hero,
-.light .pm-quiz-hero {
+html.light .pm-quiz-hero {
   background: linear-gradient(180deg, #FFFFFF 0%, #F6F9FC 100%);
   border-bottom-color: rgba(10, 37, 64, 0.08);
 }
 
-html.light .pm-quiz-hero-title,
-.light .pm-quiz-hero-title {
-  color: #0A2540;
-}
-
-html.light .pm-quiz-hero-lead,
-.light .pm-quiz-hero-lead {
-  color: #4F566B;
-}
-
-html.light .pm-quiz-meta-item,
-.light .pm-quiz-meta-item {
-  color: #4F566B;
-  background: #FFFFFF;
+html.light .pm-quiz-meta-item {
   border-color: rgba(10, 37, 64, 0.1);
   box-shadow: 0 1px 4px rgba(10, 37, 64, 0.04);
 }
 
-html.light .pm-quiz-nav-row,
-.light .pm-quiz-nav-row {
+html.light .pm-quiz-nav-row {
   border-top-color: rgba(10, 37, 64, 0.08);
 }
 
-html.light .pm-quiz-back-btn,
-.light .pm-quiz-back-btn {
-  color: #4F566B;
-  background: #FFFFFF;
+html.light .pm-quiz-back-btn {
   border-color: rgba(10, 37, 64, 0.12);
   box-shadow: 0 2px 6px rgba(10, 37, 64, 0.04);
 }
 
-html.light .pm-quiz-back-btn:hover,
-.light .pm-quiz-back-btn:hover {
-  color: #0A2540;
+html.light .pm-quiz-back-btn:hover {
   background: #F8FAFC;
   border-color: rgba(10, 37, 64, 0.2);
 }
 
-html.light .pm-quiz-sim-btn,
-.light .pm-quiz-sim-btn {
-  color: #0284c7;
+html.light .pm-quiz-sim-btn {
   background: #F0F9FF;
   border-color: rgba(2, 132, 199, 0.3);
   box-shadow: 0 2px 6px rgba(10, 37, 64, 0.04);
 }
 
-html.light .pm-quiz-sim-btn:hover,
-.light .pm-quiz-sim-btn:hover {
+html.light .pm-quiz-sim-btn:hover {
   background: #E0F2FE;
   border-color: #0284c7;
 }

@@ -14,7 +14,12 @@ export default function RaceConditionPage() {
   }, []);
 
   return (
-    <RaceConditionSimulator>
+    <RaceConditionSimulator
+      continueLink={{
+        to: '/os/sync#petersons-solution',
+        label: "Continue Reading: Peterson's Solution",
+      }}
+    >
       <Link
         to="/os/sync#petersons-solution"
         className="continue-reading-btn"

@@ -106,7 +106,7 @@ export default function DiskControlsCard({ totalSteps }) {
   };
 
   return (
-    <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
+    <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
       
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
@@ -153,7 +153,7 @@ export default function DiskControlsCard({ totalSteps }) {
 
         {/* 2. Controlled Request Queue Form with Real-Time Validation */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
             <label htmlFor="queue-input" className="text-textMuted block">
               2. Cylinder Request Queue (0-199):
             </label>
@@ -214,7 +214,7 @@ export default function DiskControlsCard({ totalSteps }) {
 
         {/* 3. Starting Head Position Slider */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
             <span className="text-textMuted">3. Initial Head Position:</span>
             <span className="text-primary font-bold">Track #{head}</span>
           </div>

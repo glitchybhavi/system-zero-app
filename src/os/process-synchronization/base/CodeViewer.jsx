@@ -1,5 +1,35 @@
 import { getCodeLineHighlight } from './utils';
 
+export function formatProcessProgress(p, maxLine) {
+  let progress = `Line ${p.line}`;
+  if (p.status === 'waiting') {
+    progress = `Line ${p.line} (Wait)`;
+  } else if (p.status === 'spinning') {
+    progress = `Line ${p.line} (Spin)`;
+  } else if (p.status === 'sleeping') {
+    progress = `Line ${p.line} (Sleep)`;
+  } else if (p.status === 'waking') {
+    progress = `Line ${p.line} (Wake)`;
+  } else if (p.status === 'completed' || p.line > maxLine) {
+    progress = 'Done';
+  }
+  return progress;
+}
+
+export function formatLineSummary(processes, maxLine) {
+  const list = processes || [];
+  const parts = [];
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    let threadLabel = `P${p.id}`;
+    if (p.label) {
+      threadLabel = p.label;
+    }
+    parts.push(`${threadLabel}: ${formatProcessProgress(p, maxLine)}`);
+  }
+  return parts.join(' · ');
+}
+
 export default function CodeViewer(props) {
   let slotMod = 4;
   if (
@@ -14,19 +44,7 @@ export default function CodeViewer(props) {
   const pills = [];
   for (let i = 0; i < props.processes.length; i++) {
     const p = props.processes[i];
-
-    let progress = `Line ${p.line}`;
-    if (p.status === 'waiting') {
-      progress = `Line ${p.line} (Wait)`;
-    } else if (p.status === 'spinning') {
-      progress = `Line ${p.line} (Spin)`;
-    } else if (p.status === 'sleeping') {
-      progress = `Line ${p.line} (Sleep)`;
-    } else if (p.status === 'waking') {
-      progress = `Line ${p.line} (Wake)`;
-    } else if (p.status === 'completed' || p.line > props.maxLine) {
-      progress = 'Done';
-    }
+    const progress = formatProcessProgress(p, props.maxLine);
 
     let threadLabel = `P${p.id}`;
     if (p.label) {

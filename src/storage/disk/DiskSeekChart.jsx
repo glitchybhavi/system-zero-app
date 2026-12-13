@@ -27,10 +27,10 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
   const polylineString = activePoints.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
-    <div className="w-full max-w-4xl bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
+    <div className="module-card w-full max-w-4xl bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
       
       {/* Header */}
-      <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-5">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 border-b border-borderLine pb-3 mb-5">
         <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
           <Activity size={14} className="text-secondary" /> Cylinder Traversal Trajectory
         </span>

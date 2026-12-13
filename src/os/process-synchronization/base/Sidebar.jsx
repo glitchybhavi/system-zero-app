@@ -1,21 +1,21 @@
 import { Link, useLocation } from 'react-router-dom';
 
+export const SYNC_ROUTES = [
+  { path: '/os/sync', label: 'Overview Hub' },
+  { path: '/os/sync/race-condition', label: 'Race Condition' },
+  { path: '/os/sync/peterson', label: "Peterson's Solution" },
+  { path: '/os/sync/mutex', label: 'Mutex Lock' },
+  { path: '/os/sync/semaphore', label: 'Counting Semaphore' },
+  { path: '/os/sync/producer-consumer', label: 'Producer–Consumer' },
+  { path: '/os/sync/readers-writers', label: 'Readers–Writers' },
+];
+
 export default function Sidebar() {
   const { pathname } = useLocation();
 
-  const routes = [
-    { path: '/os/sync', label: 'Overview Hub' },
-    { path: '/os/sync/race-condition', label: 'Race Condition' },
-    { path: '/os/sync/peterson', label: "Peterson's Solution" },
-    { path: '/os/sync/mutex', label: 'Mutex Lock' },
-    { path: '/os/sync/semaphore', label: 'Counting Semaphore' },
-    { path: '/os/sync/producer-consumer', label: 'Producer–Consumer' },
-    { path: '/os/sync/readers-writers', label: 'Readers–Writers' },
-  ];
-
   const links = [];
-  for (let i = 0; i < routes.length; i++) {
-    const route = routes[i];
+  for (let i = 0; i < SYNC_ROUTES.length; i++) {
+    const route = SYNC_ROUTES[i];
 
     let isActive = false;
     if (route.path === '/os/sync') {

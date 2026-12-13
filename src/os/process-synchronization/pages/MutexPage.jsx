@@ -9,6 +9,8 @@ import CriticalSectionZone from '../base/CriticalSectionZone';
 import SimulationControls from '../base/SimulationControls';
 import CodeViewer from '../base/CodeViewer';
 import SimulationConfigModal from '../base/SimulationConfigModal';
+import CompactSimLayout from '../base/CompactSimLayout';
+import useCompactLandscape from '../base/useCompactLandscape';
 import { StateHudPanel, HudRow } from '../base/SyncPanels';
 import {
   INITIAL_BALANCE,
@@ -64,6 +66,7 @@ export default function MutexPage() {
   }, []);
 
   const syncUI = useContext(SyncUIContext);
+  const { isCompactLandscape } = useCompactLandscape();
   const initialBalance = useSelector((state) => state.config?.initialBalance ?? INITIAL_BALANCE);
   const incrementValue = useSelector((state) => state.config?.incrementValue ?? INCREMENT_VALUE);
   const rawThreadCount = useSelector((state) => state.config?.threadCount ?? 3);
@@ -309,6 +312,84 @@ export default function MutexPage() {
     { line: 5, text: 'available = true; /* release() */' },
   ];
 
+  const hudPanelNode = (
+    <StateHudPanel title="Shared Variables" className="mutex-mode-hud">
+      <HudRow label="available" labelColor={HUD_COLORS.label} value={String(available)} valueColor={availableColor} />
+      <HudRow label="owner" labelColor={HUD_COLORS.label} value={ownerText} valueColor={ownerColor} />
+      <HudRow label="wasted_spins" labelColor={HUD_COLORS.label} value={wastedSpins} valueColor="#f59e0b" />
+    </StateHudPanel>
+  );
+
+  const arenaBody = (
+    <>
+      <ArenaTrackLayer tracks={tracks} gates={gates} />
+
+      {exitingCards}
+
+      {processes.map((p) => (
+        <ProcessCard key={`proc-${p.id}`} process={p} top={p.laneTop} isExiting={false} mode="mutex" />
+      ))}
+
+      <CriticalSectionZone
+        mode="mutex"
+        bays={bays}
+        sharedBalance={balance}
+        expectedBalance={expectedBalance}
+        incrementValue={incrementValue}
+        drift={0}
+        vaultPulse={isPulsing}
+        alarmActive={false}
+      />
+    </>
+  );
+
+  const controlsNode = (
+    <SimulationControls
+      mode={mode}
+      setMode={handleSetMode}
+      speed={speed}
+      setSpeed={setSpeed}
+      processes={processes}
+      onStep={nextStep}
+      onReset={resetSim}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+      simMode="mutex"
+    />
+  );
+
+  const codeViewerNode = (
+    <CodeViewer title="mutex.c" code={code} processes={processes} maxLine={RELEASE_LINE} mode="mutex" />
+  );
+
+  if (isCompactLandscape) {
+    return (
+      <CompactSimLayout
+        title="Mutex Locks"
+        trackCount={threadCount}
+        arenaClassName={`sim-arena tracks-${threadCount}`}
+        arenaContent={arenaBody}
+        hudPanel={hudPanelNode}
+        guideText={getGuideText()}
+        controlsPanel={controlsNode}
+        continueLink={{ to: '/os/sync#semaphores', label: 'Continue Reading: Semaphores' }}
+        codePanel={codeViewerNode}
+        maxLine={RELEASE_LINE}
+        processes={processes}
+        onStep={nextStep}
+        execMode={mode}
+        onSetMode={handleSetMode}
+        isPaused={isPaused}
+        onTogglePause={handleTogglePause}
+        onStop={handleStop}
+        onReset={resetSim}
+        simMode="mutex"
+        configModal={<SimulationConfigModal mode="mutex" />}
+      />
+    );
+  }
+
   return (
     <section className="sim-container">
       <div className={`sim-arena tracks-${threadCount}`}>
@@ -318,48 +399,13 @@ export default function MutexPage() {
           </div>
         )}
 
-        <StateHudPanel title="Shared Variables" className="mutex-mode-hud">
-          <HudRow label="available" labelColor={HUD_COLORS.label} value={String(available)} valueColor={availableColor} />
-          <HudRow label="owner" labelColor={HUD_COLORS.label} value={ownerText} valueColor={ownerColor} />
-          <HudRow label="wasted_spins" labelColor={HUD_COLORS.label} value={wastedSpins} valueColor="#f59e0b" />
-        </StateHudPanel>
-
-        <ArenaTrackLayer tracks={tracks} gates={gates} />
-
-        {exitingCards}
-
-        {processes.map((p) => (
-          <ProcessCard key={`proc-${p.id}`} process={p} top={p.laneTop} isExiting={false} mode="mutex" />
-        ))}
-
-        <CriticalSectionZone
-          mode="mutex"
-          bays={bays}
-          sharedBalance={balance}
-          expectedBalance={expectedBalance}
-          incrementValue={incrementValue}
-          drift={0}
-          vaultPulse={isPulsing}
-          alarmActive={false}
-        />
+        {hudPanelNode}
+        {arenaBody}
       </div>
 
       <footer className="sim-bottom-panel">
-        <SimulationControls
-          mode={mode}
-          setMode={handleSetMode}
-          speed={speed}
-          setSpeed={setSpeed}
-          processes={processes}
-          onStep={nextStep}
-          onReset={resetSim}
-          isPaused={isPaused}
-          onTogglePause={handleTogglePause}
-          onStop={handleStop}
-          simMode="mutex"
-        />
-
-        <CodeViewer title="mutex.c" code={code} processes={processes} maxLine={RELEASE_LINE} mode="mutex" />
+        {controlsNode}
+        {codeViewerNode}
       </footer>
 
       <Link to="/os/sync#semaphores" className="continue-reading-btn" title="Continue to Semaphores section">

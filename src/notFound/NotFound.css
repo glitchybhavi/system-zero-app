@@ -1,19 +1,20 @@
 /* Base Page - Light Mode */
+
 .notfound-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 50%, #e4e4e7 100%);
-  color: #09090b;
+  color: var(--ui-ink-deep);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
   transition: background 0.4s ease, color 0.4s ease;
 }
 
 /* Base Page Dark Mode */
-.dark .notfound-page {
+
+html.dark .notfound-page {
   background: linear-gradient(180deg, #050507 0%, #0c0d12 50%, #050507 100%);
-  color: #fafafa;
 }
 
 .notfound-content {
@@ -32,6 +33,7 @@
 }
 
 /* 404 Text - Light Mode */
+
 .notfound-code {
   font-size: clamp(6.5rem, 18vw, 11rem);
   font-weight: 900;
@@ -46,7 +48,8 @@
 }
 
 /* 404 Text - Dark Mode */
-.dark .notfound-code {
+
+html.dark .notfound-code {
   background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 50%, #27272a 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -57,13 +60,9 @@
   font-size: clamp(1.75rem, 4.5vw, 2.35rem);
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #09090b;
+  color: var(--ui-ink-deep);
   margin: 0 0 1rem 0;
   transition: color 0.4s ease;
-}
-
-.dark .notfound-title {
-  color: #fafafa;
 }
 
 .notfound-desc {
@@ -75,7 +74,7 @@
   transition: color 0.4s ease;
 }
 
-.dark .notfound-desc {
+html.dark .notfound-desc {
   color: #a1a1aa;
 }
 
@@ -109,12 +108,12 @@
   transform: translateY(-1px);
 }
 
-.dark .btn-primary {
+html.dark .btn-primary {
   background-color: #ffffff;
   color: #09090b;
 }
 
-.dark .btn-primary:hover {
+html.dark .btn-primary:hover {
   background-color: #e4e4e7;
 }
 
@@ -126,7 +125,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   background: rgba(9, 9, 11, 0.04);
-  color: #09090b;
+  color: var(--ui-ink-deep);
   border: 1px solid rgba(9, 9, 11, 0.14);
   border-radius: 0.625rem;
   text-decoration: none;
@@ -140,13 +139,12 @@
   transform: translateY(-1px);
 }
 
-.dark .btn-secondary {
+html.dark .btn-secondary {
   background: #121318;
-  color: #fafafa;
   border-color: #27272a;
 }
 
-.dark .btn-secondary:hover {
+html.dark .btn-secondary:hover {
   background: #18181b;
   border-color: #3f3f46;
 }

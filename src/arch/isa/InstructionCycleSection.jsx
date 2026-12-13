@@ -73,12 +73,12 @@ export default function InstructionCycleSection() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
+    <div className="module-section min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
       <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-10">
         
         {/* Left: Interactive Dialogue Card */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-[#1fd655]/20 text-[#1fd655]">
@@ -98,7 +98,7 @@ export default function InstructionCycleSection() {
             <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-4 font-mono text-xs">
               
               {/* Current Timing State */}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-textMuted">Active Timing State:</span>
                 <span
                   className="px-2.5 py-1 rounded font-bold text-sm border"
@@ -165,7 +165,7 @@ export default function InstructionCycleSection() {
 
         {/* Right: Pure React 2D State Machine Visualizer */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
             
             <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-5">
               <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">

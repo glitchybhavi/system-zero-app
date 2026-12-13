@@ -3,6 +3,14 @@ import * as THREE from 'three';
 import { motion, useInView } from 'framer-motion';
 import { Power, CheckCircle2, RotateCcw } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  isMobileViewport,
+  createRenderer,
+  disposeRenderer,
+  observeAnimationLoop,
+  disposeScene,
+  useNearViewport,
+} from './threePerf';
 
 export default function CpuFinalLeap() {
   const sectionRef = useRef(null);
@@ -10,31 +18,51 @@ export default function CpuFinalLeap() {
   const { theme } = useTheme();
   const [smashed, setSmashed] = useState(false);
   const animControllerRef = useRef(null);
+  const isNearViewport = useNearViewport(sectionRef, '450px 0px');
 
   // Trigger precisely when the user scrolls into view
   const isInView = useInView(sectionRef, { amount: 0.35, once: false });
 
   useEffect(() => {
+    if (!isNearViewport) return;
     const container = mountRef.current;
     if (!container || container.childNodes.length > 0) return;
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-
     // 1. SCENE SETUP
+    const isMobile = isMobileViewport();
     const scene = new THREE.Scene();
     scene.background = null;
 
-    // Camera angled slightly higher looking down at the motherboard
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 15, 14.5);
-    camera.lookAt(0, -1.4, 0);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    let baseCamY = 15;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    const renderer = createRenderer(isMobile);
+    renderer.shadowMap.enabled = !isMobile;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
+
+    // Fit motherboard cleanly inside both full-screen desktop and dedicated mobile/tablet stages
+    const fitCameraToContainer = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      const aspect = w / h;
+      const isStacked = window.innerWidth < 1024;
+      const baseDist = Math.hypot(15, 14.5);
+      const neededDist = 7.0 / (Math.tan(THREE.MathUtils.degToRad(19)) * Math.max(aspect, 0.42));
+      const baseScale = isStacked ? 0.85 : 1;
+      const scale = Math.max(baseScale, neededDist / baseDist);
+
+      baseCamY = 15 * scale;
+      camera.aspect = aspect;
+      camera.position.set(0, baseCamY, 14.5 * scale);
+      camera.lookAt(0, isStacked ? -1.5 : -1.4, 0);
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
+      renderer.setSize(w, h);
+    };
+    fitCameraToContainer();
 
     // Board Group shifted slightly downwards so it never overlaps the top text
     const boardGroup = new THREE.Group();
@@ -76,26 +104,38 @@ export default function CpuFinalLeap() {
 
     // ========== 2. MOTHERBOARD GEOMETRY ==========
     const pcb = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 8), pcbMat);
-    pcb.receiveShadow = true;
+    pcb.receiveShadow = !isMobile;
     boardGroup.add(pcb);
 
     const socket = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.24, 2.7), plasticMat);
     socket.position.set(0, 0.08, 0);
     boardGroup.add(socket);
 
-    // Socket Pins inside bed
+    // Socket Pins inside bed (1 instanced draw call instead of ~100 meshes)
+    const pinPositions = [];
     for (let x = -1; x <= 1; x += 0.2) {
       for (let z = -1; z <= 1; z += 0.2) {
         if (Math.abs(x) < 0.3 && Math.abs(z) < 0.3) continue;
-        const pin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.06), goldMat);
-        pin.position.set(x, 0.20, z);
-        boardGroup.add(pin);
+        pinPositions.push([x, z]);
       }
     }
+    const pinGeo = new THREE.BoxGeometry(0.06, 0.08, 0.06);
+    const pinsMesh = new THREE.InstancedMesh(pinGeo, goldMat, pinPositions.length);
+    const pinDummy = new THREE.Object3D();
+    pinPositions.forEach(([x, z], idx) => {
+      pinDummy.position.set(x, 0.20, z);
+      pinDummy.updateMatrix();
+      pinsMesh.setMatrixAt(idx, pinDummy.matrix);
+    });
+    pinsMesh.instanceMatrix.needsUpdate = true;
+    boardGroup.add(pinsMesh);
 
     // Circuit Traces Grouped into Left (Red), Center (Yellow), Right (Cyan)
+    const traceGeos = {};
     const createTrace = (w, h, d, x, z, mat) => {
-      const trace = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      const key = `${w}_${h}_${d}`;
+      if (!traceGeos[key]) traceGeos[key] = new THREE.BoxGeometry(w, h, d);
+      const trace = new THREE.Mesh(traceGeos[key], mat);
       trace.position.set(x, 0.11, z);
       boardGroup.add(trace);
     };
@@ -133,18 +173,20 @@ export default function CpuFinalLeap() {
     vrmTop.position.set(0, 0.35, -1.8);
     boardGroup.add(vrmTop);
 
+    const capGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.3, isMobile ? 10 : 16);
     for (let i = 0; i < 5; i++) {
-      const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), capMat);
+      const cap1 = new THREE.Mesh(capGeo, capMat);
       cap1.position.set(-2.5, 0.25, -1.5 + (i * 0.75));
       boardGroup.add(cap1);
 
-      const cap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), capMat);
+      const cap2 = new THREE.Mesh(capGeo, capMat);
       cap2.position.set(-1.5 + (i * 0.75), 0.25, -2.5);
       boardGroup.add(cap2);
     }
 
+    const ramSlotGeo = new THREE.BoxGeometry(0.3, 0.4, 4.5);
     for (let i = 0; i < 4; i++) {
-      const ramSlot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 4.5), plasticMat);
+      const ramSlot = new THREE.Mesh(ramSlotGeo, plasticMat);
       ramSlot.position.set(2.2 + (i * 0.5), 0.2, 0);
       boardGroup.add(ramSlot);
     }
@@ -153,8 +195,9 @@ export default function CpuFinalLeap() {
     nbSink.position.set(2.5, 0.35, -2.5);
     boardGroup.add(nbSink);
 
+    const pcieGeo = new THREE.BoxGeometry(5, 0.3, 0.4);
     for (let i = 0; i < 3; i++) {
-      const pcie = new THREE.Mesh(new THREE.BoxGeometry(5, 0.3, 0.4), plasticMat);
+      const pcie = new THREE.Mesh(pcieGeo, plasticMat);
       pcie.position.set(-1.5, 0.25, 1.8 + (i * 0.8));
       boardGroup.add(pcie);
     }
@@ -263,102 +306,110 @@ export default function CpuFinalLeap() {
     };
 
     // ========== 5. RENDER LOOP ==========
-    let reqId;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
+    let lastTime = startTime;
 
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      const time = clock.getElapsedTime();
+    const stopLoop = observeAnimationLoop(
+      container,
+      () => {
+        const now = performance.now();
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const time = (now - startTime) / 1000;
 
-      // Camera Shake decay on impact
-      if (shakeIntensity > 0.001) {
-        camera.position.x = (Math.random() - 0.5) * shakeIntensity;
-        camera.position.y = 15 + (Math.random() - 0.5) * shakeIntensity;
-        shakeIntensity *= 0.85;
-      } else {
-        camera.position.x = 0;
-        camera.position.y = 15;
-      }
-
-      // Calm ambient levitation of the motherboard
-      boardGroup.position.y = -1.5 + Math.sin(time * 1.2) * 0.05;
-      boardGroup.rotation.y = Math.sin(time * 0.3) * 0.015;
-
-      // Accelerating downward drop
-      if (isFalling) {
-        fallVelocity += delta * 52; // Gravity acceleration
-        cpuGroup.position.y -= fallVelocity * delta;
-
-        // Smash into socket plane y = 0.26
-        const targetSocketY = 0.26;
-        if (cpuGroup.position.y <= targetSocketY) {
-          cpuGroup.position.y = targetSocketY;
-          isFalling = false;
-          isImpacted = true;
-          setSmashed(true);
-
-          // Trigger Impact effects
-          shakeIntensity = 0.45; // Camera jitter
-          shockwaveScale = 0.4;
-          shockwaveOpacity = 0.85;
-        }
-      }
-
-      // After Impact: Dissolve Shockwave & Solid Wire Glow
-      if (isImpacted) {
-        if (shockwaveOpacity > 0.01) {
-          shockwaveScale += delta * 14;
-          shockwaveOpacity *= 0.90;
-          shockwaveRing.scale.set(shockwaveScale, shockwaveScale, 1);
-          ringMat.opacity = shockwaveOpacity;
+        // Camera Shake decay on impact
+        if (shakeIntensity > 0.001) {
+          camera.position.x = (Math.random() - 0.5) * shakeIntensity;
+          camera.position.y = baseCamY + (Math.random() - 0.5) * shakeIntensity;
+          shakeIntensity *= 0.85;
+        } else {
+          camera.position.x = 0;
+          camera.position.y = baseCamY;
         }
 
-        // Smooth steady trace illumination (No blinking)
-        if (traceGlowProgress < 1.0) {
-          traceGlowProgress = Math.min(1.0, traceGlowProgress + delta * 2.2);
+        // Calm ambient levitation of the motherboard
+        boardGroup.position.y = -1.5 + Math.sin(time * 1.2) * 0.05;
+        boardGroup.rotation.y = Math.sin(time * 0.3) * 0.015;
+
+        // Accelerating downward drop
+        if (isFalling) {
+          fallVelocity += delta * 52; // Gravity acceleration
+          cpuGroup.position.y -= fallVelocity * delta;
+
+          // Smash into socket plane y = 0.26
+          const targetSocketY = 0.26;
+          if (cpuGroup.position.y <= targetSocketY) {
+            cpuGroup.position.y = targetSocketY;
+            isFalling = false;
+            isImpacted = true;
+            setSmashed(true);
+
+            // Trigger Impact effects
+            shakeIntensity = 0.45; // Camera jitter
+            shockwaveScale = 0.4;
+            shockwaveOpacity = 0.85;
+          }
         }
 
-        // Solid distinct emissive groups
-        redTraceMat.emissive.setHex(0xef4444);
-        redTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+        // After Impact: Dissolve Shockwave & Solid Wire Glow
+        if (isImpacted) {
+          if (shockwaveOpacity > 0.01) {
+            shockwaveScale += delta * 14;
+            shockwaveOpacity *= 0.90;
+            shockwaveRing.scale.set(shockwaveScale, shockwaveScale, 1);
+            ringMat.opacity = shockwaveOpacity;
+          }
 
-        yellowTraceMat.emissive.setHex(0xf59e0b);
-        yellowTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+          // Smooth steady trace illumination (No blinking)
+          if (traceGlowProgress < 1.0) {
+            traceGlowProgress = Math.min(1.0, traceGlowProgress + delta * 2.2);
+          }
 
-        cyanTraceMat.emissive.setHex(0x06b6d4);
-        cyanTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+          // Solid distinct emissive groups
+          redTraceMat.emissive.setHex(0xef4444);
+          redTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
 
-        // Solid steady socket light
-        socketGlow.intensity = traceGlowProgress * 3.8;
+          yellowTraceMat.emissive.setHex(0xf59e0b);
+          yellowTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+
+          cyanTraceMat.emissive.setHex(0x06b6d4);
+          cyanTraceMat.emissiveIntensity = traceGlowProgress * 2.5;
+
+          // Solid steady socket light
+          socketGlow.intensity = traceGlowProgress * 3.8;
+        }
+
+        renderer.render(scene, camera);
+      },
+      () => {
+        lastTime = performance.now();
       }
-
-      renderer.render(scene, camera);
-    };
-    animate();
+    );
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      fitCameraToContainer();
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      stopLoop();
       window.removeEventListener('resize', handleResize);
-      if (container && renderer.domElement) container.removeChild(renderer.domElement);
-      renderer.dispose();
+      resizeObserver.disconnect();
+      animControllerRef.current = null;
+      disposeScene(scene);
+      disposeRenderer(renderer, container);
     };
-  }, [theme]);
+  }, [theme, isNearViewport]);
 
   // Trigger drop when scrolled into view
   useEffect(() => {
     if (isInView && animControllerRef.current) {
       animControllerRef.current.triggerDrop();
     }
-  }, [isInView]);
+  }, [isInView, isNearViewport]);
 
   const handleReplaySeat = () => {
     if (animControllerRef.current) {
@@ -371,21 +422,20 @@ export default function CpuFinalLeap() {
   };
 
   return (
-    <section 
+    <div 
       ref={sectionRef}
-      id="cpu-forge" 
-      className="relative w-full min-h-screen bg-background flex flex-col items-center justify-between overflow-hidden pt-8 pb-14"
+      className="relative w-full lg:min-h-[100svh] bg-background flex flex-col items-center justify-between gap-4 lg:gap-0 overflow-hidden pt-20 sm:pt-24 pb-28 sm:pb-24"
     >
       
       {/* 1. TOP HEADER OVERLAY (Cleanly positioned above the motherboard with zero overlap) */}
-      <div className="relative z-20 flex flex-col items-center max-w-4xl mx-auto px-6 text-center pointer-events-none">
+      <div className="relative z-20 flex flex-col items-center max-w-4xl mx-auto px-4 sm:px-6 text-center pointer-events-none">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="bg-card/85 backdrop-blur-xl border border-borderLine px-8 py-5 rounded-2xl shadow-2xl max-w-xl pointer-events-auto"
+          className="bg-card/85 backdrop-blur-xl border border-borderLine px-5 py-3.5 sm:px-8 sm:py-5 rounded-2xl shadow-2xl max-w-xl pointer-events-auto"
         >
-          <h2 className="text-2xl md:text-3xl font-bold text-textMain tracking-tight mb-2">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-textMain tracking-tight mb-1.5 sm:mb-2">
             System Architecture <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Synthesized.</span>
           </h2>
           <p className="text-textMuted text-xs md:text-sm leading-relaxed">
@@ -394,19 +444,19 @@ export default function CpuFinalLeap() {
         </motion.div>
       </div>
 
-      {/* 2. 3D MOTHERBOARD & SMASHING CPU CANVAS (Positioned cleanly below the header) */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
+      {/* 2. 3D MOTHERBOARD & SMASHING CPU: dedicated middle stage on <1024px, full backdrop on desktop */}
+      <div className="relative w-full h-[220px] sm:h-[320px] lg:absolute lg:inset-0 lg:h-full z-0 flex items-center justify-center pointer-events-none">
         <div ref={mountRef} className="w-full h-full" />
       </div>
 
       {/* 3. BOTTOM ACTION CONTROLS */}
-      <div className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-6 mt-auto pointer-events-auto">
+      <div className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-4 sm:px-6 lg:mt-auto pointer-events-auto">
         
 
         {/* Reinitialize / Power Down Action */}
         <button
           onClick={handleUnboot}
-          className={`group relative flex items-center justify-center gap-3 px-8 py-3 text-white font-mono font-semibold text-xs rounded-xl overflow-hidden transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 ${
+          className={`group relative flex items-center justify-center gap-3 px-8 py-3 min-h-[44px] text-white font-mono font-semibold text-xs rounded-xl overflow-hidden transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 cursor-pointer ${
             theme === 'dark' 
               ? 'bg-gradient-to-r from-purple-600 to-indigo-600 shadow-purple-600/30' 
               : 'bg-gradient-to-r from-orange-500 to-amber-600 shadow-orange-500/30'
@@ -419,6 +469,6 @@ export default function CpuFinalLeap() {
 
       </div>
 
-    </section>
+    </div>
   );
 }

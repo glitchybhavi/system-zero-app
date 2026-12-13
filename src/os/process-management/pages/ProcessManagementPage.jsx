@@ -21,7 +21,7 @@ export default function ProcessManagementPage() {
   return (
     <div className={`pm-page-root ${theme || 'dark'}`}>
       {/* Breadcrumb Navigation */}
-      <nav className="pm-breadcrumb" aria-label="Breadcrumb" style={{ marginTop: '12px' }}>
+      <nav className="pm-breadcrumb" aria-label="Breadcrumb">
         <Link to="/" className="pm-breadcrumb-link">Home</Link>
         <span className="pm-breadcrumb-sep">/</span>
         <Link to="/" className="pm-breadcrumb-link">Curriculum</Link>
@@ -79,20 +79,7 @@ export default function ProcessManagementPage() {
       </nav>
 
       {toastMessage && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          background: 'rgba(15, 23, 42, 0.95)',
-          color: '#38bdf8',
-          border: '1px solid rgba(56, 189, 248, 0.4)',
-          borderRadius: '8px',
-          padding: '12px 20px',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
-          zIndex: 9999,
-          fontFamily: 'monospace',
-          fontSize: '0.85rem',
-        }}>
+        <div className="pm-toast-banner" role="status">
           {toastMessage}
         </div>
       )}

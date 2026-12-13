@@ -1,0 +1,515 @@
+{
+  "page": {
+    "documentTitle": "System Zero | Process Synchronization Hub",
+    "title": "Process Synchronization & Concurrency",
+    "subtitle": "An overview of concurrent execution, race conditions, synchronization primitives, and mutual exclusion mechanisms.",
+    "searchPlaceholder": "Search topic...",
+    "topicsPerPageLabel": "Topics per page:",
+    "launchButton": {
+      "label": "Launch Simulator",
+      "to": "/os/sync/race-condition"
+    }
+  },
+  "topics": [
+    {
+      "id": "concurrency",
+      "index": "01",
+      "pill": "MODULE 01",
+      "title": "Concurrency",
+      "heading": "1. Concurrency",
+      "lead": "Multiple instruction sequences executing within the same time window, interleaving execution on CPU cores to keep operating systems responsive while introducing shared-memory hazards.",
+      "subcards": [
+        {
+          "accent": "accent-cyan",
+          "icon": "Layers",
+          "label": "Structure vs Hardware",
+          "body": [
+            { "strong": "Concurrency is an architectural structure" },
+            "—allowing multiple tasks to make progress on a single core via rapid context switching. ",
+            { "highlight": "Parallelism is physical execution" },
+            " across multiple hardware execution cores simultaneously."
+          ]
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "Cpu",
+          "label": "Interleaved Execution",
+          "body": "The CPU scheduler alternates between threads at sub-millisecond intervals. This makes systems feel instant—downloading files, rendering pages, and responding to inputs concurrently."
+        },
+        {
+          "accent": "accent-amber",
+          "icon": "AlertTriangle",
+          "label": "Shared State Hazard",
+          "body": "When concurrent threads read and write identical memory locations without coordination, overlapping read-modify-write sequences lead to non-deterministic race conditions."
+        },
+        {
+          "accent": "accent-emerald",
+          "icon": "ShieldCheck",
+          "label": "Synchronization Mandate",
+          "body": "Process synchronization provides mathematical invariants and locking protocols that guarantee data consistency and determinism under arbitrary scheduling orders."
+        }
+      ],
+      "action": null,
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Concurrency lets an OS make progress on many things at once, but the moment those tasks share data, correctness stops being automatic — it must be engineered."
+      }
+    },
+    {
+      "id": "threads-and-thread-scheduling",
+      "index": "02",
+      "pill": "MODULE 02",
+      "title": "Threads & Thread Scheduling",
+      "heading": "2. Threads & Thread Scheduling",
+      "lead": "Lightweight execution streams that share the parent process address space, dramatically slashing creation and context-switch costs compared to heavy processes.",
+      "subcards": [
+        {
+          "accent": "accent-lime",
+          "icon": "Zap",
+          "label": "Light-Weight Processes",
+          "body": "Threads share address space, open file descriptors, and global heap. Each thread maintains only its private Program Counter (PC), CPU registers, and stack memory."
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "RefreshCw",
+          "label": "Fast Context Switching",
+          "body": "Unlike a full process switch, thread switching avoids invalidating virtual memory address translation tables (TLB). Cache lines remain warm, making switching exceptionally fast."
+        },
+        {
+          "accent": "accent-cyan",
+          "icon": "Layers",
+          "label": "Thread Control Block",
+          "body": [
+            "The OS kernel tracks each thread through a ",
+            { "strong": "Thread Control Block (TCB)" },
+            ", storing state snapshots when context-switching across time-slice quanta or I/O blocks."
+          ]
+        },
+        {
+          "accent": "accent-pink",
+          "icon": "Cpu",
+          "label": "Single vs Multi-CPU",
+          "body": "On a single CPU, multi-threading cannot increase raw computation speed since threads still time-share one core. Its true advantages are responsive UI and asynchronous I/O overlap."
+        }
+      ],
+      "action": null,
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Threads provide a cheap, fast way to perform concurrent tasks, but that speed originates from shared memory — the exact vector for critical section conflicts."
+      }
+    },
+    {
+      "id": "the-critical-section-problem-and-race-conditions",
+      "index": "03",
+      "pill": "MODULE 03",
+      "title": "The Critical Section Problem & Race Conditions",
+      "heading": "3. The Critical Section Problem & Race Conditions",
+      "lead": "Uncontrolled concurrent execution inside shared code blocks leads to timing anomalies, corrupted memory structures, and non-deterministic application crashes.",
+      "subcards": [
+        {
+          "accent": "accent-pink",
+          "icon": "Lock",
+          "label": "Critical Section (C.S.)",
+          "body": "The code segment where threads manipulate shared resources (tables, variables, files). Preemption inside this window leaves shared state partially mutated and corrupted."
+        },
+        {
+          "accent": "accent-cyan",
+          "icon": "Activity",
+          "label": "Race Condition Anomaly",
+          "body": "Occurs when two threads race to modify shared data simultaneously. The final value depends unpredictably on scheduler timing slices, creating elusive, transient software bugs."
+        },
+        {
+          "accent": "accent-amber",
+          "icon": "AlertTriangle",
+          "label": "Naive Flag Failure",
+          "body": "Simple software flags cannot prevent races. Testing a flag and setting it are two separate instructions; an interruption between them triggers the exact race condition being guarded."
+        },
+        {
+          "accent": "accent-emerald",
+          "icon": "ShieldCheck",
+          "label": "Formal Solution Invariants",
+          "body": [
+            "A correct solution must satisfy: ",
+            { "strong": "Mutual Exclusion" },
+            " (only one in C.S.), ",
+            { "strong": "Progress" },
+            " (no deadlock among contending threads), and ",
+            { "strong": "Bounded Waiting" },
+            " (no starvation)."
+          ]
+        }
+      ],
+      "action": {
+        "to": "/os/sync/race-condition",
+        "label": "Visualize Race Condition Concept"
+      },
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Any code that reads-then-writes shared data is a critical section in disguise, and any interleaving of two such sections is an impending race condition."
+      }
+    },
+    {
+      "id": "petersons-solution",
+      "index": "04",
+      "pill": "MODULE 04",
+      "title": "Peterson's Solution",
+      "heading": "4. Peterson's Solution",
+      "lead": "An algorithmic milestone proving that mutual exclusion between two processes can be achieved purely in software using standard memory variables without hardware instructions.",
+      "subcards": [
+        {
+          "accent": "accent-cyan",
+          "icon": "Workflow",
+          "label": "Dual Control Variables",
+          "body": [
+            "Combines boolean array ",
+            { "code": "flag[2]" },
+            " (indicating interest in entering the critical section) with an integer ",
+            { "code": "turn" },
+            " (indicating whose turn it is when both contend)."
+          ]
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "RefreshCw",
+          "label": "Polite Yielding Protocol",
+          "body": [
+            "Before entering, process ",
+            { "em": "i" },
+            " sets ",
+            { "code": "flag[i] = true" },
+            " and politely assigns ",
+            { "code": "turn = j" },
+            ". It waits only while process ",
+            { "em": "j" },
+            " is interested and holds the turn."
+          ]
+        },
+        {
+          "accent": "accent-emerald",
+          "icon": "ShieldCheck",
+          "label": "Invariants Satisfied",
+          "body": "Guarantees mutual exclusion (both processes cannot simultaneously enter), progress (an idle process cannot block an active one), and bounded waiting (turn strictly alternates)."
+        },
+        {
+          "accent": "accent-amber",
+          "icon": "AlertTriangle",
+          "label": "Two-Process Limitation",
+          "body": "The algorithm holds strictly for 2 processes. Scaling to N processes (e.g., Lamport's Bakery) is complex and inefficient, driving modern systems to hardware atomic primitives."
+        }
+      ],
+      "action": {
+        "to": "/os/sync/peterson",
+        "label": "Visualize Peterson's Solution Concept"
+      },
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Peterson's solution proves mutual exclusion is possible with plain variables, but its 2-process limit is why production systems standardize on mutexes and semaphores."
+      }
+    },
+    {
+      "id": "mutex-locks",
+      "index": "05",
+      "pill": "MODULE 05",
+      "title": "Mutex Locks",
+      "heading": "5. Mutex Locks",
+      "lead": "Hardware-supported binary locking primitives that enforce mutual exclusion across any number of concurrent threads via strict acquire and release semantics.",
+      "subcards": [
+        {
+          "accent": "accent-indigo",
+          "icon": "Lock",
+          "label": "Acquire & Release",
+          "body": "A thread must acquire the lock before entering the critical section and release it upon exit. Exactly one thread holds ownership at any given moment."
+        },
+        {
+          "accent": "accent-cyan",
+          "icon": "Cpu",
+          "label": "Hardware Atomicity",
+          "body": "Built on CPU instructions like Test-and-Set or Compare-and-Swap, executing uninterruptibly within a single clock cycle to eliminate software race conditions."
+        },
+        {
+          "accent": "accent-amber",
+          "icon": "Timer",
+          "label": "Spinning Contention",
+          "body": "Spinlocks leave waiting threads busy-waiting in a loop, burning CPU cycles. If a thread dies while holding a lock, waiting threads enter indefinite hangs."
+        },
+        {
+          "accent": "accent-pink",
+          "icon": "AlertTriangle",
+          "label": "Deadlocks & Starvation",
+          "body": "Acquiring multiple locks in inconsistent orders leads to circular wait deadlocks. Unfair scheduling can also starve lower-priority threads indefinitely."
+        }
+      ],
+      "action": {
+        "to": "/os/sync/mutex",
+        "label": "Visualize Mutex Locks Concept"
+      },
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "A mutex is the cleanest tool for “one-at-a-time” access, but its busy-waiting overhead motivated the creation of blocking semaphores."
+      }
+    },
+    {
+      "id": "semaphores",
+      "index": "06",
+      "pill": "MODULE 06",
+      "title": "Semaphores (Counting & Binary)",
+      "heading": "6. Semaphores (Counting & Binary)",
+      "lead": "Integer-based signaling mechanisms that control access to finite resource pools and eliminate CPU spin-waste by transitioning blocked threads into kernel sleep queues.",
+      "subcards": [
+        {
+          "accent": "accent-cyan",
+          "icon": "Lock",
+          "label": "Binary Semaphore",
+          "body": "Restricted to values 0 and 1, functioning identically to a mutual exclusion lock to guarantee single-thread access to a critical section."
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "Layers",
+          "label": "Counting Semaphore",
+          "body": "Spans an unrestricted integer domain, coordinating access across a pool of N interchangeable resource instances (e.g., database connections or memory buffers)."
+        },
+        {
+          "accent": "accent-amber",
+          "icon": "Timer",
+          "label": "Kernel Block Protocol",
+          "body": [
+            "When ",
+            { "code": "wait()" },
+            " finds count ≤ 0, the thread does not spin: it calls ",
+            { "code": "block()" },
+            ", suspending itself into a sleep queue so the CPU runs other ready work."
+          ]
+        },
+        {
+          "accent": "accent-lime",
+          "icon": "Zap",
+          "label": "Wakeup Signaling",
+          "body": [
+            "When a thread releases resources via ",
+            { "code": "signal()" },
+            ", the kernel increments the counter and triggers ",
+            { "code": "wakeup()" },
+            ", moving a sleeping thread back to the CPU Ready queue."
+          ]
+        }
+      ],
+      "action": {
+        "to": "/os/sync/semaphore",
+        "label": "Visualize Semaphores Concept"
+      },
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Semaphores generalize mutexes to N-resource pools and eliminate wasted CPU cycles through kernel-level block and wakeup coordination."
+      }
+    },
+    {
+      "id": "conditional-variables",
+      "index": "07",
+      "pill": "MODULE 07",
+      "title": "Conditional Variables",
+      "heading": "7. Conditional Variables",
+      "lead": "Synchronization constructs enabling threads to sleep safely until application state predicates become true, eliminating polling loops and lock contention.",
+      "subcards": [
+        {
+          "accent": "accent-indigo",
+          "icon": "Lock",
+          "label": "Lock Pairing",
+          "body": "Condition variables never act alone; they are always coupled with an associated mutex lock protecting the shared boolean state condition."
+        },
+        {
+          "accent": "accent-cyan",
+          "icon": "Workflow",
+          "label": "Atomic Release & Wait",
+          "body": [
+            "Calling ",
+            { "code": "wait()" },
+            " atomically releases the mutex and places the thread into sleep, preventing deadlocks that would occur if the thread held the lock while sleeping."
+          ]
+        },
+        {
+          "accent": "accent-emerald",
+          "icon": "RefreshCw",
+          "label": "Wakeup Re-Acquisition",
+          "body": [
+            "Upon notification via ",
+            { "code": "signal()" },
+            ", the sleeping thread wakes up and automatically re-acquires the mutex lock before continuing execution in its critical section."
+          ]
+        },
+        {
+          "accent": "accent-pink",
+          "icon": "ShieldCheck",
+          "label": "Zero-Contention Sleep",
+          "body": "Because sleeping threads release their lock, producer threads can acquire the mutex, update state, and emit notifications without fighting for lock ownership."
+        }
+      ],
+      "action": null,
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Condition variables complete the toolkit: mutexes grant exclusive ownership, semaphores meter resource pools, and condition variables permit efficient predicate waits."
+      }
+    },
+    {
+      "id": "producer-consumer",
+      "index": "08",
+      "pill": "MODULE 08",
+      "title": "Producer–Consumer Problem",
+      "heading": "8. Producer–Consumer Problem",
+      "lead": "Classic bounded-buffer coordination where Producers insert items and Consumers remove items using one mutual exclusion lock paired with two counting semaphores.",
+      "subcards": [
+        {
+          "accent": "accent-cyan",
+          "icon": "Layers",
+          "label": "Bounded Buffer",
+          "body": [
+            "Producers write at index ",
+            { "code": "in" },
+            " and Consumers read at index ",
+            { "code": "out" },
+            " inside a fixed-capacity circular buffer without overwriting or reading empty slots."
+          ]
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "Activity",
+          "label": "Empty & Full Semaphores",
+          "body": [
+            { "code": "empty" },
+            " tracks free slots (blocking Producers when 0) and ",
+            { "code": "full" },
+            " tracks filled slots (blocking Consumers when 0), preventing buffer overflow and underflow."
+          ]
+        },
+        {
+          "accent": "accent-emerald",
+          "icon": "Lock",
+          "label": "Mutex Exclusion",
+          "body": [
+            "A binary ",
+            { "code": "mutex" },
+            " semaphore wraps buffer reads and writes so only one Producer or Consumer modifies buffer slots and pointers at any moment."
+          ]
+        },
+        {
+          "accent": "accent-pink",
+          "icon": "AlertTriangle",
+          "label": "Lock Ordering Safety",
+          "body": [
+            "Calling ",
+            { "code": "wait(empty)" },
+            " or ",
+            { "code": "wait(full)" },
+            " before ",
+            { "code": "wait(mutex)" },
+            " avoids deadlocks where a thread sleeps on a full or empty buffer while still holding the lock."
+          ]
+        }
+      ],
+      "action": {
+        "to": "/os/sync/producer-consumer",
+        "label": "Visualize Producer–Consumer Concept"
+      },
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Producer–Consumer demonstrates how counting semaphores manage resource availability while a mutex protects shared buffer state."
+      }
+    },
+    {
+      "id": "readers-writers",
+      "index": "09",
+      "pill": "MODULE 09",
+      "title": "Readers–Writers Problem",
+      "heading": "9. Readers–Writers Problem",
+      "lead": "Asymmetric synchronization allowing multiple concurrent Readers to share read access while enforcing strict mutual exclusion whenever a Writer modifies shared data.",
+      "subcards": [
+        {
+          "accent": "accent-cyan",
+          "icon": "Layers",
+          "label": "Shared Concurrent Reads",
+          "body": "Because reading does not mutate state, any number of Reader threads may enter the Critical Section together while no Writer holds access."
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "Lock",
+          "label": "Exclusive Writer Lock",
+          "body": [
+            "Writers acquire ",
+            { "code": "rw_mutex" },
+            " directly so only one Writer runs inside the Critical Section, blocking both other Writers and incoming Readers."
+          ]
+        },
+        {
+          "accent": "accent-emerald",
+          "icon": "Activity",
+          "label": "First & Last Reader",
+          "body": [
+            "Only the first arriving Reader (",
+            { "code": "read_count == 1" },
+            ") locks ",
+            { "code": "rw_mutex" },
+            ", and only the last departing Reader (",
+            { "code": "read_count == 0" },
+            ") signals it free."
+          ]
+        },
+        {
+          "accent": "accent-pink",
+          "icon": "AlertTriangle",
+          "label": "Writer Starvation Risk",
+          "body": [
+            "Under continuous Reader streams in reader-preference locks, waiting Writers can be delayed until all active Readers finish and drain ",
+            { "code": "read_count" },
+            " to 0."
+          ]
+        }
+      ],
+      "action": {
+        "to": "/os/sync/readers-writers",
+        "label": "Visualize Readers–Writers Concept"
+      },
+      "conclusion": {
+        "label": "Conclusion:",
+        "text": "Separating shared read access from exclusive write access maximizes concurrency without sacrificing data integrity."
+      }
+    },
+    {
+      "id": "conclusion",
+      "index": "10",
+      "pill": "MODULE 10",
+      "title": "Putting It All Together",
+      "heading": "10. Putting It All Together",
+      "lead": "An architectural taxonomy for selecting synchronization primitives based on resource pool size, contention profile, and notification semantics.",
+      "subcards": [
+        {
+          "accent": "accent-cyan",
+          "icon": "Workflow",
+          "label": "Peterson's Solution",
+          "body": "Pure software mutual exclusion benchmark for exactly 2 processes. Demonstrates turn-taking and intent-signaling theory without hardware instructions."
+        },
+        {
+          "accent": "accent-indigo",
+          "icon": "Lock",
+          "label": "Mutex Locks",
+          "body": "Fast, hardware-backed exclusive single-thread access. Optimal for protecting brief, non-blocking critical sections where contention is low."
+        },
+        {
+          "accent": "accent-amber",
+          "icon": "Layers",
+          "label": "Semaphores",
+          "body": "Multi-instance resource pool coordinator with kernel block/wakeup queues. Optimal for database connection pools and bounded-buffer producer-consumers."
+        },
+        {
+          "accent": "accent-lime",
+          "icon": "Timer",
+          "label": "Condition Variables",
+          "body": "Event-driven notification construct paired with a lock. Optimal when threads must wait for arbitrary boolean predicates rather than simple counters."
+        }
+      ],
+      "action": null,
+      "conclusion": {
+        "label": "Key takeaway:",
+        "text": "Every synchronization primitive exists to answer the same question — how do we let threads share resources without letting scheduling unpredictability corrupt data?"
+      }
+    }
+  ]
+}

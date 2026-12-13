@@ -20,40 +20,16 @@ export default function ProcessSandboxHeader() {
       {/* Title & Brand Row */}
       <div className="header-brand-row">
         <div className="brand-badge-group">
-          <div style={{ marginBottom: '8px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="sandbox-quick-links">
             <Link
               to="/learn/process-management"
-              style={{
-                fontSize: '0.85rem',
-                color: '#38bdf8',
-                textDecoration: 'none',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                border: '1px solid rgba(56, 189, 248, 0.25)',
-              }}
+              className="sandbox-quick-link sandbox-quick-link-theory"
             >
               ← Back to Theory Module
             </Link>
             <Link
               to="/learn/process-management/quiz"
-              style={{
-                fontSize: '0.85rem',
-                color: '#10b981',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 12px',
-                borderRadius: '6px',
-                backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                border: '1px solid rgba(16, 185, 129, 0.3)',
-                textDecoration: 'none',
-              }}
+              className="sandbox-quick-link sandbox-quick-link-exam"
             >
               📝 Process Final Exam (12 Questions) ➔
             </Link>
@@ -98,6 +74,16 @@ export default function ProcessSandboxHeader() {
               onClick={clock.step}
             >
               ⏭ Step 1 Tick
+            </button>
+
+            <button
+              type="button"
+              className="clock-btn clock-reset-mobile"
+              onClick={resetSimulation}
+              title="Reset sandbox to initial kernel state"
+              aria-label="Reset Simulator"
+            >
+              ↺
             </button>
 
             <div className="speed-pills" role="group" aria-label="Clock Speed">

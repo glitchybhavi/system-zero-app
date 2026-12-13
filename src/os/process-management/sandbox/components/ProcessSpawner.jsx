@@ -242,7 +242,7 @@ export default function ProcessSpawner() {
       {/* Panel Header */}
       <div className="panel-header">
         <div>
-          <h3 id="spawner-title" className="panel-title flex items-center gap-2">
+          <h3 id="spawner-title" className="panel-title flex flex-wrap items-center gap-2">
             <span>Spawn a Process</span>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/20">
               Rubric 4: Controlled Form

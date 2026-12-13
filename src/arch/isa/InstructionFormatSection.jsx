@@ -107,12 +107,12 @@ export default function InstructionFormatSection() {
   const displayAddress = displayRadix === 'dec' ? `${currentAddressInt}` : reduxInstruction.address;
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
+    <div className="module-section min-h-screen flex items-center justify-center py-20 px-6 border-b border-borderLine">
       <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
         
         {/* Left: Interactive Dialogue Card with React Form Handling */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe]">
@@ -193,7 +193,7 @@ export default function InstructionFormatSection() {
 
               {/* 3. Controlled Address Input with Form Validation */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
                   <label htmlFor="address-input" className="text-textMuted block">
                     3. Target Address (Bits 11–0):
                   </label>
@@ -274,7 +274,7 @@ export default function InstructionFormatSection() {
 
         {/* Right: Pure React 2D Visualizer */}
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
+          <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
             
             <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-5">
               <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
@@ -289,7 +289,7 @@ export default function InstructionFormatSection() {
             <div className="w-full grid grid-cols-12 gap-1.5 font-mono text-center mb-6">
               
               {/* Field 1: Mode [I] */}
-              <div className="col-span-2 p-3 rounded-xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 text-[#8b5cf6] flex flex-col justify-center items-center">
+              <div className="col-span-3 sm:col-span-2 p-2 sm:p-3 rounded-xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 text-[#8b5cf6] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">I (15)</span>
                 <span className="text-lg font-bold">{reduxInstruction.mode}</span>
                 <span className="text-[9px] uppercase tracking-wider mt-0.5 font-sans">
@@ -298,14 +298,14 @@ export default function InstructionFormatSection() {
               </div>
 
               {/* Field 2: Opcode */}
-              <div className="col-span-4 p-3 rounded-xl border border-[#ff007f]/40 bg-[#ff007f]/10 text-[#ff007f] flex flex-col justify-center items-center">
+              <div className="col-span-4 p-2 sm:p-3 rounded-xl border border-[#ff007f]/40 bg-[#ff007f]/10 text-[#ff007f] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">OPCODE (14-12)</span>
                 <span className="text-lg font-bold">{selectedOp.bin}</span>
                 <span className="text-[10px] font-bold mt-0.5">{selectedOp.name}</span>
               </div>
 
               {/* Field 3: Address */}
-              <div className="col-span-6 p-3 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-[#00f2fe] flex flex-col justify-center items-center">
+              <div className="col-span-5 sm:col-span-6 p-2 sm:p-3 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-[#00f2fe] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">ADDRESS (11-0)</span>
                 <span className="text-lg font-bold">{displayAddress}</span>
                 <span className="text-[9px] opacity-80 mt-0.5 truncate max-w-full">

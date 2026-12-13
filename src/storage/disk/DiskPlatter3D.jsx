@@ -23,7 +23,7 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false, la
   }, [clampedTrack]);
 
   return (
-    <div className="w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
+    <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
       
       {/* Header bar */}
       <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-4">
@@ -36,15 +36,11 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false, la
       </div>
 
       {/* 3D Perspective Stage */}
-      <div className="relative w-full h-72 flex items-center justify-center overflow-hidden [perspective:900px] select-none py-2">
+      <div className="disk-platter-stage relative w-full h-72 flex items-center justify-center overflow-hidden [perspective:900px] select-none py-2">
         
         {/* Angled 3D Hard Drive Chassis */}
         <div
-          className="relative w-72 h-72 transition-transform duration-700 ease-out flex items-center justify-center"
-          style={{
-            transform: 'rotateX(52deg) rotateZ(-22deg)',
-            transformStyle: 'preserve-3d',
-          }}
+          className="disk-platter-chassis relative w-72 h-72 transition-transform duration-700 ease-out flex items-center justify-center"
         >
           {/* Base Drive Chassis Tray */}
           <div className="absolute inset-0 rounded-3xl bg-background/90 border border-borderLine shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] flex items-center justify-center">
