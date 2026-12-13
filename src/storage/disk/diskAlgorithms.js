@@ -7,11 +7,11 @@ export function solveDiskScheduling(algorithm, requestQueue, startHead, directio
   const queue = [...requestQueue].filter((t) => typeof t === 'number' && !isNaN(t) && t >= 0 && t <= MAX_TRACK);
   const head = Math.max(0, Math.min(MAX_TRACK, startHead));
 
-  let sequence = [];
+  let sequence;
 
   switch (algorithm) {
     case 'FCFS':
-      sequence = solveFCFS(queue, head);
+      sequence = solveFCFS(queue);
       break;
     case 'SSTF':
       sequence = solveSSTF(queue, head);
@@ -62,7 +62,7 @@ export function solveDiskScheduling(algorithm, requestQueue, startHead, directio
 }
 
 // 1. First-Come, First-Served
-function solveFCFS(queue, head) {
+function solveFCFS(queue) {
   return [...queue];
 }
 
@@ -128,8 +128,12 @@ function solveCSCAN(queue, head, direction) {
   if (direction === 'inward') {
     const res = [...right];
     if (left.length > 0) {
-      res.push(MAX_TRACK);
-      res.push(0);
+      if (right.length === 0 || right[right.length - 1] !== MAX_TRACK) {
+        res.push(MAX_TRACK);
+      }
+      if (left[0] !== 0) {
+        res.push(0);
+      }
       res.push(...left);
     }
     return res;
@@ -138,8 +142,12 @@ function solveCSCAN(queue, head, direction) {
     const rightDesc = queue.filter((t) => t > head).sort((a, b) => b - a);
     const res = [...leftDesc];
     if (rightDesc.length > 0) {
-      res.push(0);
-      res.push(MAX_TRACK);
+      if (leftDesc.length === 0 || leftDesc[leftDesc.length - 1] !== 0) {
+        res.push(0);
+      }
+      if (rightDesc[0] !== MAX_TRACK) {
+        res.push(MAX_TRACK);
+      }
       res.push(...rightDesc);
     }
     return res;

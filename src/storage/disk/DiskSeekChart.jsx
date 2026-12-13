@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { MAX_TRACK } from './diskAlgorithms';
-import { Activity, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Activity, Eye, EyeOff } from 'lucide-react';
 import { useDiskUI } from './context/DiskUIContext';
 
 export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) {
-  const { showGhostTrajectory } = useDiskUI();
-  const steps = scheduleResult.steps || [];
+  const { showGhostTrajectory, toggleGhostTrajectory } = useDiskUI();
+  const steps = useMemo(() => scheduleResult.steps || [], [scheduleResult.steps]);
   const currentStep = steps[currentStepIndex] || steps[0] || { track: 0, distance: 0, totalDistance: 0 };
 
   // Calculate SVG coordinate points for the seek line
@@ -34,9 +34,21 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
         <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
           <Activity size={14} className="text-secondary" /> Cylinder Traversal Trajectory
         </span>
-        <span className="font-mono text-[11px] text-textMuted">
-          ALGORITHM: {scheduleResult.algorithm}
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleGhostTrajectory}
+            aria-pressed={showGhostTrajectory}
+            className="px-2 py-0.5 rounded border border-borderLine bg-background/60 hover:bg-card text-textMuted hover:text-textMain font-mono text-[10px] flex items-center gap-1 transition-all cursor-pointer"
+            title="Toggle Planned Ghost Path"
+          >
+            {showGhostTrajectory ? <Eye size={11} /> : <EyeOff size={11} />}
+            <span>Ghost Path</span>
+          </button>
+          <span className="font-mono text-[11px] text-textMuted">
+            ALGORITHM: {scheduleResult.algorithm}
+          </span>
+        </div>
       </div>
 
       {/* Traversal SVG Canvas */}
@@ -118,7 +130,7 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
                   textAnchor={p.x > chartWidth - 70 ? 'end' : 'start'}
                   className={`text-[9px] ${
                     isCurrent
-                      ? 'fill-[#1fd655] font-bold'
+                      ? 'fill-emerald-600 dark:fill-[#1fd655] font-bold'
                       : isVisited
                       ? 'fill-textMain font-medium'
                       : 'fill-textMuted opacity-40'
@@ -143,21 +155,21 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
 
         <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-0.5">
           <span className="text-[10px] text-textMuted uppercase">Last Hop Distance:</span>
-          <div className="text-base font-bold text-[#00f2fe]">
+          <div className="text-base font-bold text-sky-600 dark:text-[#00f2fe]">
             {currentStep.distance} Cylinders
           </div>
         </div>
 
         <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-0.5">
           <span className="text-[10px] text-textMuted uppercase">Cumulative Traversal:</span>
-          <div className="text-base font-bold text-[#1fd655]">
+          <div className="text-base font-bold text-emerald-600 dark:text-[#1fd655]">
             {currentStep.totalDistance} Cylinders
           </div>
         </div>
 
         <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-0.5">
           <span className="text-[10px] text-textMuted uppercase">Full Journey Cost:</span>
-          <div className="text-base font-bold text-[#ff007f]">
+          <div className="text-base font-bold text-pink-600 dark:text-[#ff007f]">
             {scheduleResult.totalDistance} Total THM
           </div>
         </div>

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { MAX_TRACK } from './diskAlgorithms';
-import { Disc, HardDrive, Radio } from 'lucide-react';
+import { HardDrive } from 'lucide-react';
 import { useDiskUI } from './context/DiskUIContext';
 
-export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false, lastServicedTrack = null }) {
+export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) {
   const { platterRpm } = useDiskUI();
   // Normalize track between 0 and 199
   const clampedTrack = Math.max(0, Math.min(MAX_TRACK, currentTrack));
@@ -28,7 +28,7 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false, la
       {/* Header bar */}
       <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-4">
         <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
-          <HardDrive size={14} className="text-[#00f2fe]" /> 3D Actuator & Platter Assembly
+          <HardDrive size={14} className="text-sky-600 dark:text-[#00f2fe]" /> 3D Actuator & Platter Assembly
         </span>
         <span className="font-mono text-[11px] text-textMuted">
           {platterRpm === '10000' ? '10,000 RPM' : '7,200 RPM'}

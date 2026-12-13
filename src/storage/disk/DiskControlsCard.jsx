@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { HardDrive, Play, Pause, RotateCcw, ArrowRight, Disc, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Play, Pause, RotateCcw, ArrowRight, Disc, CheckCircle2, AlertCircle } from 'lucide-react';
 import { MAX_TRACK } from './diskAlgorithms';
 import {
   setAlgorithm,
@@ -38,15 +38,18 @@ export default function DiskControlsCard({ totalSteps }) {
     isAutoPlaying,
   } = useSelector((state) => state.disk);
 
-  // Controlled form state for custom queue input
-  const [inputQueueText, setInputQueueText] = useState(queue.join(', '));
+  const [draftQueueText, setDraftQueueText] = useState(null);
   const [queueError, setQueueError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const submitTimerRef = useRef(null);
 
-  // Sync with redux queue changes
   useEffect(() => {
-    setInputQueueText(queue.join(', '));
-  }, [queue]);
+    return () => {
+      if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    };
+  }, []);
+
+  const inputQueueText = draftQueueText ?? queue.join(', ');
 
   const activeAlgoObj = ALGORITHMS.find((a) => a.id === algorithm) || ALGORITHMS[0];
 
@@ -74,7 +77,7 @@ export default function DiskControlsCard({ totalSteps }) {
 
   const handleQueueInputChange = (e) => {
     const val = e.target.value;
-    setInputQueueText(val);
+    setDraftQueueText(val);
     if (queueError) {
       const res = validateQueue(val);
       if (typeof res === 'string') {
@@ -94,13 +97,15 @@ export default function DiskControlsCard({ totalSteps }) {
     }
 
     setQueueError('');
+    setDraftQueueText(null);
     dispatch(setCustomQueue({ queue: res.validNumbers, head }));
     setSubmitSuccess(true);
-    setTimeout(() => setSubmitSuccess(false), 2000);
+    if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = setTimeout(() => setSubmitSuccess(false), 2000);
   };
 
   const handlePreset = (preset) => {
-    setInputQueueText(preset.queue.join(', '));
+    setDraftQueueText(null);
     setQueueError('');
     dispatch(setCustomQueue({ queue: preset.queue, head: preset.head }));
   };
@@ -111,12 +116,12 @@ export default function DiskControlsCard({ totalSteps }) {
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe]">
+          <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe]">
             <Disc size={20} />
           </div>
           <h3 className="font-mono font-bold text-xl text-textMain">Disk Head Scheduling</h3>
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/20">
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00f2fe]/10 text-sky-600 dark:text-[#00f2fe] border border-[#00f2fe]/20">
           Redux & Form Driven
         </span>
       </div>
@@ -138,7 +143,7 @@ export default function DiskControlsCard({ totalSteps }) {
                 onClick={() => dispatch(setAlgorithm(algo.id))}
                 className={`py-1.5 px-2 rounded border text-xs transition-all ${
                   algorithm === algo.id
-                    ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-[#00f2fe] font-bold shadow-sm'
+                    ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-sm'
                     : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                 }`}
               >
@@ -180,14 +185,14 @@ export default function DiskControlsCard({ totalSteps }) {
               />
               <button
                 type="submit"
-                className="py-1.5 px-3 rounded bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-[#00f2fe] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
+                className="py-1.5 px-3 rounded bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
               >
                 Load
               </button>
             </div>
 
             {submitSuccess && (
-              <div className="text-[11px] text-[#1fd655] bg-[#1fd655]/10 border border-[#1fd655]/30 p-1.5 rounded flex items-center gap-1.5">
+              <div className="text-[11px] text-emerald-600 dark:text-[#1fd655] bg-[#1fd655]/10 border border-[#1fd655]/30 p-1.5 rounded flex items-center gap-1.5">
                 <CheckCircle2 size={12} />
                 <span>Queue loaded and seek sequence calculated!</span>
               </div>
@@ -215,10 +220,11 @@ export default function DiskControlsCard({ totalSteps }) {
         {/* 3. Starting Head Position Slider */}
         <div>
           <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-            <span className="text-textMuted">3. Initial Head Position:</span>
+            <label htmlFor="disk-head-slider" className="text-textMuted">3. Initial Head Position:</label>
             <span className="text-primary font-bold">Track #{head}</span>
           </div>
           <input
+            id="disk-head-slider"
             type="range"
             min="0"
             max={MAX_TRACK}
@@ -238,7 +244,7 @@ export default function DiskControlsCard({ totalSteps }) {
                 onClick={() => dispatch(setDirection('inward'))}
                 className={`py-1 rounded border text-xs transition-all ${
                   direction === 'inward'
-                    ? 'bg-[#1fd655]/20 border-[#1fd655] text-[#1fd655] font-bold'
+                    ? 'bg-[#1fd655]/20 border-[#1fd655] text-emerald-600 dark:text-[#1fd655] font-bold'
                     : 'bg-background border-borderLine text-textMuted'
                 }`}
               >
@@ -249,7 +255,7 @@ export default function DiskControlsCard({ totalSteps }) {
                 onClick={() => dispatch(setDirection('outward'))}
                 className={`py-1 rounded border text-xs transition-all ${
                   direction === 'outward'
-                    ? 'bg-[#1fd655]/20 border-[#1fd655] text-[#1fd655] font-bold'
+                    ? 'bg-[#1fd655]/20 border-[#1fd655] text-emerald-600 dark:text-[#1fd655] font-bold'
                     : 'bg-background border-borderLine text-textMuted'
                 }`}
               >
@@ -268,7 +274,7 @@ export default function DiskControlsCard({ totalSteps }) {
             className={`flex-1 py-2 px-3 border rounded-lg flex items-center justify-center gap-1.5 font-bold transition-all text-xs ${
               currentStepIndex >= totalSteps
                 ? 'opacity-40 border-borderLine text-textMuted cursor-not-allowed'
-                : 'bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border-[#00f2fe]/40 text-[#00f2fe]'
+                : 'bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe]'
             }`}
           >
             <ArrowRight size={14} /> STEP SEEK ({currentStepIndex}/{totalSteps})

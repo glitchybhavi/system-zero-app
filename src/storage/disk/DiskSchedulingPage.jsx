@@ -10,19 +10,18 @@ import { solveDiskScheduling } from './diskAlgorithms';
 import {
   setAlgorithm,
   stepSeek,
-  resetSeek,
   setAutoPlaying,
   setIsSeeking,
 } from './store/diskSlice';
 import { DiskUIProvider, useDiskUI } from './context/DiskUIContext';
 import ModuleBottomNav from '../../shared/ModuleBottomNav';
 import '../../shared/ModuleResponsive.css';
-import { HardDrive, Disc, Activity, Layers, Zap, Gauge, Timer } from 'lucide-react';
+import { HardDrive, Disc, Activity, Layers, Gauge, Timer } from 'lucide-react';
 
 const DISK_TABS = [
-  { id: 'platter', label: '1. Platter 3D', shortLabel: 'Platter', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
-  { id: 'trajectory', label: '2. Trajectory', shortLabel: 'Trajectory', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
-  { id: 'benchmark', label: '3. Benchmark', shortLabel: 'Benchmark', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
+  { id: 'platter', label: '1. Platter 3D', shortLabel: 'Platter', activeClass: 'bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
+  { id: 'trajectory', label: '2. Trajectory', shortLabel: 'Trajectory', activeClass: 'bg-[#1fd655]/20 text-emerald-600 dark:text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
+  { id: 'benchmark', label: '3. Benchmark', shortLabel: 'Benchmark', activeClass: 'bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
 ];
 
 function DiskSchedulingContent() {
@@ -60,7 +59,7 @@ function DiskSchedulingContent() {
 
   // Sub-route handling (e.g. /os/disk/platter, /os/disk/trajectory, /os/disk/benchmark)
   useEffect(() => {
-    const pathParts = location.pathname.split('/');
+    const pathParts = location.pathname.replace(/\/+$/, '').split('/');
     const subRoute = pathParts[pathParts.length - 1];
     const validSections = ['platter', 'trajectory', 'benchmark'];
 
@@ -114,20 +113,27 @@ function DiskSchedulingContent() {
 
   // Auto-play timer using pacing from Context
   useEffect(() => {
-    let timer;
-    if (isAutoPlaying) {
-      if (currentStepIndex < totalSteps) {
-        timer = setInterval(() => {
-          dispatch(setIsSeeking(true));
-          dispatch(stepSeek(totalSteps));
-          setTimeout(() => dispatch(setIsSeeking(false)), 500);
-        }, seekSpeed);
-      } else {
-        dispatch(setAutoPlaying(false));
-      }
+    if (!isAutoPlaying) return undefined;
+    if (currentStepIndex >= totalSteps) {
+      dispatch(setAutoPlaying(false));
+      return undefined;
     }
-    return () => clearInterval(timer);
+
+    const timer = setTimeout(() => {
+      dispatch(stepSeek(totalSteps));
+    }, seekSpeed);
+
+    return () => clearTimeout(timer);
   }, [isAutoPlaying, currentStepIndex, totalSteps, seekSpeed, dispatch]);
+
+  // Clear seeking status indicator after both manual and auto-play steps
+  useEffect(() => {
+    if (!isSeeking) return undefined;
+    const settleTimer = setTimeout(() => {
+      dispatch(setIsSeeking(false));
+    }, 500);
+    return () => clearTimeout(settleTimer);
+  }, [isSeeking, currentStepIndex, dispatch]);
 
   // Compute all algorithms for comparative benchmark summary
   const comparisonResults = useMemo(() => {
@@ -196,7 +202,7 @@ function DiskSchedulingContent() {
             {/* Educational Insight Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-                <div className="text-xs font-mono font-bold text-[#00f2fe] flex items-center gap-2">
+                <div className="text-xs font-mono font-bold text-sky-600 dark:text-[#00f2fe] flex items-center gap-2">
                   <HardDrive size={15} /> 1. THE SEEK TIME BOTTLENECK
                 </div>
                 <p className="text-xs md:text-sm text-textMuted leading-relaxed">
@@ -205,7 +211,7 @@ function DiskSchedulingContent() {
               </div>
 
               <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-                <div className="text-xs font-mono font-bold text-[#1fd655] flex items-center gap-2">
+                <div className="text-xs font-mono font-bold text-emerald-600 dark:text-[#1fd655] flex items-center gap-2">
                   <Activity size={15} /> 2. ELEVATOR & FAIRNESS TRADEOFFS
                 </div>
                 <p className="text-xs md:text-sm text-textMuted leading-relaxed">
@@ -224,8 +230,8 @@ function DiskSchedulingContent() {
                   onClick={() => handleNavClick('platter')}
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                     activeLab === 'platter'
-                      ? 'bg-[#00f2fe]/25 border-[#00f2fe] text-[#00f2fe] font-bold shadow-[0_0_15px_rgba(0,242,254,0.3)] scale-[1.02]'
-                      : 'bg-[#00f2fe]/10 border-[#00f2fe]/30 text-[#00f2fe] hover:scale-[1.01]'
+                      ? 'bg-[#00f2fe]/25 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-[0_0_15px_rgba(0,242,254,0.3)] scale-[1.02]'
+                      : 'bg-[#00f2fe]/10 border-[#00f2fe]/30 text-sky-600 dark:text-[#00f2fe] hover:scale-[1.01]'
                   }`}
                 >
                   <div className="font-bold flex items-center justify-center gap-1.5">
@@ -239,8 +245,8 @@ function DiskSchedulingContent() {
                   onClick={() => handleNavClick('trajectory')}
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                     activeLab === 'trajectory'
-                      ? 'bg-[#1fd655]/25 border-[#1fd655] text-[#1fd655] font-bold shadow-[0_0_15px_rgba(31,214,85,0.3)] scale-[1.02]'
-                      : 'bg-[#1fd655]/10 border-[#1fd655]/30 text-[#1fd655] hover:scale-[1.01]'
+                      ? 'bg-[#1fd655]/25 border-[#1fd655] text-emerald-600 dark:text-[#1fd655] font-bold shadow-[0_0_15px_rgba(31,214,85,0.3)] scale-[1.02]'
+                      : 'bg-[#1fd655]/10 border-[#1fd655]/30 text-emerald-600 dark:text-[#1fd655] hover:scale-[1.01]'
                   }`}
                 >
                   <div className="font-bold flex items-center justify-center gap-1.5">
@@ -254,8 +260,8 @@ function DiskSchedulingContent() {
                   onClick={() => handleNavClick('benchmark')}
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                     activeLab === 'benchmark'
-                      ? 'bg-[#ffcc00]/25 border-[#ffcc00] text-[#ffcc00] font-bold shadow-[0_0_15px_rgba(255,204,0,0.3)] scale-[1.02]'
-                      : 'bg-[#ffcc00]/10 border-[#ffcc00]/30 text-[#ffcc00] hover:scale-[1.01]'
+                      ? 'bg-[#ffcc00]/25 border-[#ffcc00] text-amber-600 dark:text-[#ffcc00] font-bold shadow-[0_0_15px_rgba(255,204,0,0.3)] scale-[1.02]'
+                      : 'bg-[#ffcc00]/10 border-[#ffcc00]/30 text-amber-600 dark:text-[#ffcc00] hover:scale-[1.01]'
                   }`}
                 >
                   <div className="font-bold flex items-center justify-center gap-1.5">
@@ -293,15 +299,15 @@ function DiskSchedulingContent() {
           </div>
         </section>
 
-        {/* SECTION 2: TRAVERSAL TRAJECTORY CHART & ALGORITHM COMPARISON */}
+        {/* SECTION 2: TRAVERSAL TRAJECTORY CHART */}
         <section id="trajectory" className="module-section w-full min-h-screen py-24 px-6 border-b border-borderLine flex flex-col items-center scroll-mt-20">
           <div className="w-full max-w-4xl mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="p-1.5 rounded-lg bg-[#1fd655]/20 text-[#1fd655]">
+                <span className="p-1.5 rounded-lg bg-[#1fd655]/20 text-emerald-600 dark:text-[#1fd655]">
                   <Activity size={18} />
                 </span>
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1fd655]">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-[#1fd655]">
                   Trajectory Analysis
                 </span>
               </div>
@@ -320,9 +326,11 @@ function DiskSchedulingContent() {
           </div>
 
           <DiskSeekChart scheduleResult={scheduleResult} currentStepIndex={currentStepIndex} />
+        </section>
 
-          {/* Comparative Benchmark Matrix Section */}
-          <div id="benchmark" className="w-full max-w-4xl mt-14 pt-8 border-t border-borderLine scroll-mt-24">
+        {/* SECTION 3: COMPARATIVE BENCHMARK MATRIX */}
+        <section id="benchmark" className="module-section w-full py-20 px-6 border-b border-borderLine flex flex-col items-center scroll-mt-20">
+          <div className="w-full max-w-4xl">
             <div className="flex items-center justify-between mb-3">
               <div className="text-xs font-mono text-textMuted uppercase tracking-wider">
                 Comparative Benchmark for Current Queue:
@@ -340,7 +348,7 @@ function DiskSchedulingContent() {
                   onClick={() => dispatch(setAlgorithm(item.algo))}
                   className={`p-3 rounded-xl border cursor-pointer transition-all ${
                     item.isCurrent
-                      ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-[#00f2fe] font-bold shadow-md scale-105'
+                      ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-md scale-105'
                       : 'bg-card/40 border-borderLine text-textMuted hover:text-textMain hover:border-textMuted/40'
                   }`}
                 >

@@ -55,9 +55,6 @@ export const diskSlice = createSlice({
         state.isSeeking = true;
       }
     },
-    setStepIndex: (state, action) => {
-      state.currentStepIndex = action.payload;
-    },
     setAutoPlaying: (state, action) => {
       state.isAutoPlaying = action.payload;
     },
@@ -78,7 +75,6 @@ export const {
   setHead,
   setDirection,
   stepSeek,
-  setStepIndex,
   setAutoPlaying,
   setIsSeeking,
   resetSeek,
