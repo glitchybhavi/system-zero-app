@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { motion, useInView } from 'framer-motion';
-import { Power, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Power, RotateCcw } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
@@ -16,7 +16,6 @@ export default function CpuFinalLeap() {
   const sectionRef = useRef(null);
   const mountRef = useRef(null);
   const { theme } = useTheme();
-  const [smashed, setSmashed] = useState(false);
   const animControllerRef = useRef(null);
   const isNearViewport = useNearViewport(sectionRef, '450px 0px');
 
@@ -37,6 +36,7 @@ export default function CpuFinalLeap() {
     let baseCamY = 15;
 
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     renderer.shadowMap.enabled = !isMobile;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
@@ -212,7 +212,7 @@ export default function CpuFinalLeap() {
 
     // ========== 3. THE 3D CPU DIE (Extracted cleanly from cpu_clean.png) ==========
     const textureLoader = new THREE.TextureLoader();
-    const cpuTexture = textureLoader.load('cpu_clean.png');
+    const cpuTexture = textureLoader.load('/cpu_clean.png');
     cpuTexture.generateMipmaps = true;
     cpuTexture.minFilter = THREE.LinearMipmapLinearFilter;
 
@@ -292,7 +292,6 @@ export default function CpuFinalLeap() {
       isFalling = true;
       isImpacted = false;
       traceGlowProgress = 0;
-      setSmashed(false);
 
       // Darken traces until impact
       redTraceMat.emissiveIntensity = 0;
@@ -342,7 +341,6 @@ export default function CpuFinalLeap() {
             cpuGroup.position.y = targetSocketY;
             isFalling = false;
             isImpacted = true;
-            setSmashed(true);
 
             // Trigger Impact effects
             shakeIntensity = 0.45; // Camera jitter
@@ -453,8 +451,18 @@ export default function CpuFinalLeap() {
       <div className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-4 sm:px-6 lg:mt-auto pointer-events-auto">
         
 
+        <button
+          type="button"
+          onClick={handleReplaySeat}
+          className="flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] border border-borderLine bg-card/80 hover:bg-card text-textMain font-mono font-semibold text-xs rounded-xl transition-all shadow-lg cursor-pointer"
+        >
+          <RotateCcw size={15} />
+          <span className="tracking-wider">REPLAY DROP</span>
+        </button>
+
         {/* Reinitialize / Power Down Action */}
         <button
+          type="button"
           onClick={handleUnboot}
           className={`group relative flex items-center justify-center gap-3 px-8 py-3 min-h-[44px] text-white font-mono font-semibold text-xs rounded-xl overflow-hidden transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 cursor-pointer ${
             theme === 'dark' 

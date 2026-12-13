@@ -6,11 +6,16 @@ export function isMobileViewport() {
 }
 
 export function createRenderer(isMobile) {
-  const renderer = new THREE.WebGLRenderer({
-    antialias: !isMobile,
-    alpha: true,
-    powerPreference: isMobile ? 'low-power' : 'default',
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isMobile,
+      alpha: true,
+      powerPreference: isMobile ? 'low-power' : 'default',
+    });
+  } catch {
+    return null;
+  }
 
   const canvas = renderer.domElement;
   const onContextLost = (event) => {
@@ -113,8 +118,6 @@ export function observeAnimationLoop(element, onFrame, onResume) {
     reqId = requestAnimationFrame(tick);
     onFrame();
   };
-
-  onFrame();
 
   const observer = new IntersectionObserver(
     ([entry]) => {

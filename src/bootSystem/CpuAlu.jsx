@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { motion } from 'framer-motion';
-import { Calculator, Code, Cpu, Play, RotateCcw, Info, Zap, Layers, ArrowDown } from 'lucide-react';
+import { Calculator, Code, Cpu, Play, RotateCcw, Zap, Layers, ArrowDown } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
@@ -14,9 +14,11 @@ import {
 } from './threePerf';
 
 export default function CpuAlu() {
-  const [canvasHost, setCanvasHost] = useState(null);
-  const isNearViewport = useNearViewport(canvasHost, '450px 0px');
+  const canvasHostRef = useRef(null);
+  const isNearViewport = useNearViewport(canvasHostRef, '450px 0px');
   const aluController = useRef(null);
+  const simTimersRef = useRef([]);
+  const simRunIdRef = useRef(0);
   const { theme } = useTheme();
 
   // === LAB STATE ===
@@ -24,16 +26,28 @@ export default function CpuAlu() {
   const [inpB, setInpB] = useState(3);
   const [selectedOp, setSelectedOp] = useState("ADD");
   const [status, setStatus] = useState("IDLE");
-  const [statusColor, setStatusColor] = useState("#00ffff");
+  const [statusColor, setStatusColor] = useState("#06b6d4");
   const [result, setResult] = useState({ dec: "--", bin: "----", carry: "-" });
   const [isComputing, setIsComputing] = useState(false);
+
+  const clearSimTimers = () => {
+    simTimersRef.current.forEach((id) => clearTimeout(id));
+    simTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      simRunIdRef.current += 1;
+      clearSimTimers();
+    };
+  }, []);
 
   // === 3D SCENE SETUP ===
   useEffect(() => {
     if (!isNearViewport) return;
-    const container = canvasHost;
+    const container = canvasHostRef.current;
     if (!container) return;
-    container.innerHTML = '';
+    while (container.firstChild) container.removeChild(container.firstChild);
 
     const isMobile = isMobileViewport();
     const scene = new THREE.Scene();
@@ -42,6 +56,7 @@ export default function CpuAlu() {
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 150);
 
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
@@ -371,7 +386,7 @@ export default function CpuAlu() {
       aluController.current = null;
       disposeRenderer(renderer, container);
     };
-  }, [theme, canvasHost, isNearViewport]);
+  }, [theme, isNearViewport]);
 
   // === ALU MATHEMATICAL LOGIC ===
   const executeOperation = async (op) => {
@@ -379,11 +394,13 @@ export default function CpuAlu() {
     if (window.innerWidth < 1024) {
       document.getElementById('alu-simulator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    
+
+    const runId = ++simRunIdRef.current;
+    clearSimTimers();
     setIsComputing(true);
     setSelectedOp(op);
     setStatus(`FETCHING INPUTS...`);
-    setStatusColor("#ffcc00");
+    setStatusColor("#d97706");
     setResult({ dec: "--", bin: "----", carry: "-" });
 
     const valA = Number(inpA) & 15;
@@ -428,32 +445,48 @@ export default function CpuAlu() {
     const finalVal = res < 0 ? (16 + res) & 15 : res & 15; 
     const bin = finalVal.toString(2).padStart(4, '0');
 
-    setTimeout(() => {
-      setStatus(`COMPUTING: ${op}`);
-      setStatusColor("#ff007f");
-    }, 750);
-
-    setTimeout(() => {
-      setStatus(`OUTPUTTING...`);
-      setStatusColor("#00f2fe");
-    }, 1750);
+    simTimersRef.current.push(
+      setTimeout(() => {
+        if (simRunIdRef.current !== runId) return;
+        setStatus(`COMPUTING: ${op}`);
+        setStatusColor("#db2777");
+      }, 750),
+      setTimeout(() => {
+        if (simRunIdRef.current !== runId) return;
+        setStatus(`OUTPUTTING...`);
+        setStatusColor("#0284c7");
+      }, 1750)
+    );
 
     await aluController.current.runSimulation(valA, valB, op, { finalVal, carry });
+    if (simRunIdRef.current !== runId) return;
 
     setResult({ dec: finalVal.toString(), bin: bin, carry: carry.toString() });
     setStatus("IDLE");
-    setStatusColor("#1fd655");
+    setStatusColor("#16a34a");
     setIsComputing(false);
   };
 
   const handleClear = () => {
     if (isComputing) return;
+    clearSimTimers();
     setInpA(0);
     setInpB(0);
     setResult({ dec: "--", bin: "----", carry: "-" });
     setStatus("IDLE");
-    setStatusColor("#00ffff");
+    setStatusColor("#06b6d4");
     if (aluController.current) aluController.current.clearPins();
+  };
+
+  const handleNibbleChange = (setter) => (e) => {
+    const raw = e.target.value;
+    if (raw === '') {
+      setter(0);
+      return;
+    }
+    const parsed = Number(raw);
+    if (Number.isNaN(parsed)) return;
+    setter(Math.max(0, Math.min(15, Math.trunc(parsed))));
   };
 
   const glassPanelClass = "bg-white/40 dark:bg-black/60 backdrop-blur-xl border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-6 pointer-events-auto";
@@ -559,7 +592,7 @@ export default function CpuAlu() {
       <div id="alu-simulator" className="relative w-full lg:min-h-screen flex flex-col lg:flex-row lg:items-center bg-background border-b border-borderLine overflow-hidden">
         {/* Mobile/Tablet: dedicated visible 3D stage at top; Desktop: full-screen centered background */}
         <div className="relative w-full h-[230px] sm:h-[320px] mt-16 lg:mt-0 lg:absolute lg:inset-0 lg:h-full z-0 pointer-events-none">
-          <div ref={setCanvasHost} className="w-full h-full" />
+          <div ref={canvasHostRef} className="w-full h-full" />
         </div>
 
         {/* Mobile/Tablet stacks I/O panel right below 3D board; Desktop keeps left & right symmetrical */}
@@ -714,7 +747,7 @@ export default function CpuAlu() {
                       name="aluInputA"
                       type="number" min="0" max="15" 
                       value={inpA} 
-                      onChange={(e) => setInpA(Math.max(0, Math.min(15, Number(e.target.value))))} 
+                      onChange={handleNibbleChange(setInpA)} 
                       disabled={isComputing} 
                       className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-base sm:text-sm focus:border-primary outline-none transition-colors" 
                     />
@@ -723,14 +756,14 @@ export default function CpuAlu() {
                   <div>
                     <label htmlFor="alu-input-b" className="text-xs font-mono text-textMuted mb-1 flex justify-between">
                       <span>INPUT B</span>
-                      <span className="text-[#1fd655] font-bold">{Number(inpB & 15).toString(2).padStart(4, '0')}</span>
+                      <span className="text-emerald-600 dark:text-[#1fd655] font-bold">{Number(inpB & 15).toString(2).padStart(4, '0')}</span>
                     </label>
                     <input 
                       id="alu-input-b"
                       name="aluInputB"
                       type="number" min="0" max="15" 
                       value={inpB} 
-                      onChange={(e) => setInpB(Math.max(0, Math.min(15, Number(e.target.value))))} 
+                      onChange={handleNibbleChange(setInpB)} 
                       disabled={isComputing} 
                       className="w-full bg-background border border-borderLine rounded p-2 text-textMain font-mono text-base sm:text-sm focus:border-primary outline-none transition-colors" 
                     />
@@ -781,18 +814,18 @@ export default function CpuAlu() {
                 </div>
                 
                 {/* Output Monitor Display */}
-                <div className="bg-background/80 p-3.5 rounded-xl border border-borderLine mt-3 space-y-1.5 font-mono">
+                <div className="bg-background/80 p-3.5 rounded-xl border border-borderLine mt-3 space-y-1.5 font-mono" aria-live="polite">
                   <div className="flex justify-between text-xs pb-1.5 border-b border-borderLine">
                     <span className="text-textMuted">Status:</span>
                     <span className="font-bold tracking-wider" style={{ color: statusColor }}>{status}</span>
                   </div>
                   <div className="flex justify-between text-sm pt-1">
                     <span className="text-textMuted text-xs">Decimal Out:</span>
-                    <span className="text-[#ff007f] font-bold">{result.dec}</span>
+                    <span className="text-pink-600 dark:text-[#ff007f] font-bold">{result.dec}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-textMuted text-xs">4-Bit Binary:</span>
-                    <span className="text-[#00f2fe] font-bold tracking-widest">{result.bin}</span>
+                    <span className="text-sky-600 dark:text-[#00f2fe] font-bold tracking-widest">{result.bin}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-textMuted text-xs">Carry / Borrow:</span>

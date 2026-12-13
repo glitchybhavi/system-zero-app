@@ -41,6 +41,7 @@ const IntroAnimation = () => {
     camera.lookAt(0, 0, 0);
 
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
@@ -178,7 +179,7 @@ const bindCanvasResize = (container, camera, renderer, camX, camY, camZ) => {
 // ==========================================
 
 // --- A. PROGRAM COUNTER (PC) 3D VISUALIZER ---
-const PcVisualizer = ({ pcVal, inView, onStep }) => {
+const PcVisualizer = ({ pcVal }) => {
   const mountRef = useRef(null);
   const pulseRef = useRef(null);
 
@@ -192,6 +193,7 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0.9, 1.8, 7.0);
 
@@ -222,10 +224,12 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     grp.add(light);
     scene.add(new THREE.AmbientLight(0xffffff, 0.8));
 
+    let pulseTimer = null;
     pulseRef.current = () => {
       light.intensity = 8;
       core.scale.set(1.4, 1.0, 1.4);
-      setTimeout(() => {
+      if (pulseTimer) clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => {
         light.intensity = 3;
         core.scale.set(1.0, 1.0, 1.0);
       }, 400);
@@ -237,6 +241,8 @@ const PcVisualizer = ({ pcVal, inView, onStep }) => {
     });
 
     return () => {
+      if (pulseTimer) clearTimeout(pulseTimer);
+      pulseRef.current = null;
       stopLoop();
       stopResize();
       disposeScene(scene);
@@ -267,6 +273,7 @@ const ArVisualizer = ({ arAddress }) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 2.3, 6.8);
 
@@ -365,6 +372,7 @@ const AcVisualizer = ({ acValue }) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.4);
 
@@ -419,12 +427,12 @@ const AcVisualizer = ({ acValue }) => {
   }, []);
 
   useEffect(() => {
-    if (coreRef.current) {
-      coreRef.current.scale.set(1.5, 1.5, 1.5);
-      setTimeout(() => {
-        if (coreRef.current) coreRef.current.scale.set(1.0, 1.0, 1.0);
-      }, 300);
-    }
+    if (!coreRef.current) return undefined;
+    coreRef.current.scale.set(1.5, 1.5, 1.5);
+    const timer = setTimeout(() => {
+      if (coreRef.current) coreRef.current.scale.set(1.0, 1.0, 1.0);
+    }, 300);
+    return () => clearTimeout(timer);
   }, [acValue]);
 
   return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
@@ -444,6 +452,7 @@ const DrVisualizer = ({ drValue }) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.6);
 
@@ -526,6 +535,7 @@ const IrVisualizer = ({ irInstruction }) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 6.0);
 
@@ -578,15 +588,16 @@ const IrVisualizer = ({ irInstruction }) => {
   useEffect(() => {
     // Mechanical split animation on instruction change
     const segs = segmentsRef.current;
-    if (!segs.segI) return;
+    if (!segs.segI) return undefined;
     segs.segI.position.y = 1.5;
     segs.segAddr.position.y = -1.1;
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       if (segs.segI) {
         segs.segI.position.y = 1.1;
         segs.segAddr.position.y = -0.7;
       }
     }, 400);
+    return () => clearTimeout(timer);
   }, [irInstruction]);
 
   return <div ref={mountRef} className="w-full h-[185px] sm:h-[260px] md:h-[300px] lg:h-[460px]" />;
@@ -607,6 +618,7 @@ const TrVisualizer = ({ isStashed }) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     container.appendChild(renderer.domElement);
     const stopResize = bindCanvasResize(container, camera, renderer, 0, 0, 5.6);
 

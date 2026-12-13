@@ -17,7 +17,17 @@ export default function MotherboardHook() {
   const { theme } = useTheme();
   const [bootState, setBootState] = useState('idle');
   const bootStateRef = useRef(bootState);
-  bootStateRef.current = bootState;
+  const bootTimerRef = useRef(null);
+
+  useEffect(() => {
+    bootStateRef.current = bootState;
+  }, [bootState]);
+
+  useEffect(() => {
+    return () => {
+      if (bootTimerRef.current) clearTimeout(bootTimerRef.current);
+    };
+  }, []);
 
   const errorLightRef = useRef(null);
   const isNearViewport = useNearViewport(mountRef, '450px 0px');
@@ -33,6 +43,7 @@ export default function MotherboardHook() {
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
 
     const renderer = createRenderer(isMobile);
+    if (!renderer) return;
     renderer.shadowMap.enabled = !isMobile;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
@@ -232,11 +243,12 @@ export default function MotherboardHook() {
   const handlePowerClick = () => {
     if (bootState !== 'idle') return;
     setBootState('booting');
-    
-    setTimeout(() => {
+
+    if (bootTimerRef.current) clearTimeout(bootTimerRef.current);
+    bootTimerRef.current = setTimeout(() => {
       setBootState('error');
       if (errorLightRef.current) {
-        errorLightRef.current.intensity = 5; 
+        errorLightRef.current.intensity = 5;
       }
     }, 1200);
   };
