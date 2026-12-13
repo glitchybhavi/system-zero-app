@@ -2,19 +2,19 @@
   position: fixed;
   top: -120px;
   left: 16px;
-  z-index: 300;
-  background: #38bdf8;
-  color: #0d1117;
+  z-index: 10000;
+  background: var(--accent-primary, #5D5FEF);
+  color: #ffffff;
   font-weight: 700;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   text-decoration: none;
   transition: top 0.15s ease;
 }
 
 .pm-skip-link:focus {
   top: 12px;
-  outline: 3px solid #facc15;
+  outline: 3px solid var(--accent-secondary, #00E5FF);
 }
 
 .pm-sr-only {
@@ -29,80 +29,110 @@
   border: 0;
 }
 
+/* Global Floating Accessibility Widget */
 .pm-a11y-wrapper {
-  position: relative;
-  margin-left: auto;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
   display: inline-flex;
   align-items: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .pm-a11y-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 13px;
+  gap: 8px;
+  padding: 10px 16px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #e0f2fe;
-  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(10, 37, 64, 0.14);
+  color: var(--text-main, #0A2540);
+  font-size: 0.84rem;
   font-weight: 600;
+  box-shadow: 0 10px 30px rgba(10, 37, 64, 0.14);
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dark .pm-a11y-trigger {
+  background: rgba(19, 27, 43, 0.85);
+  border-color: rgba(93, 95, 239, 0.45);
+  color: var(--text-main, #E2E8F0);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 16px rgba(93, 95, 239, 0.22);
 }
 
 .pm-a11y-trigger:hover,
 .pm-a11y-trigger:focus-visible {
-  background: rgba(56, 189, 248, 0.28);
-  outline: 2px solid #38bdf8;
+  transform: translateY(-2px);
+  border-color: var(--accent-primary, #5D5FEF);
+  outline: 2px solid var(--accent-secondary, #00E5FF);
   outline-offset: 2px;
 }
 
 .pm-a11y-panel {
   position: absolute;
-  top: calc(100% + 10px);
+  bottom: calc(100% + 12px);
   right: 0;
-  width: 315px;
-  max-width: 92vw;
-  background: rgba(13, 17, 23, 0.98);
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72);
-  z-index: 250;
+  width: 325px;
+  max-width: calc(100vw - 32px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(10, 37, 64, 0.12);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 22px 50px rgba(10, 37, 64, 0.18);
+  z-index: 10000;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: #f8fafc;
+  color: var(--text-main, #0A2540);
+}
+
+.dark .pm-a11y-panel {
+  background: rgba(19, 27, 43, 0.94);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), 0 0 24px rgba(93, 95, 239, 0.14);
+  color: var(--text-main, #E2E8F0);
 }
 
 .pm-a11y-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  padding-bottom: 10px;
 }
 
 .pm-a11y-header h2 {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 700;
   margin: 0 0 2px;
 }
 
 .pm-a11y-header p {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--text-muted, #8B949E);
   margin: 0;
 }
 
 .pm-a11y-close {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  background: rgba(10, 37, 64, 0.08);
+  color: var(--text-main, #0A2540);
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: none;
   cursor: pointer;
+}
+
+.dark .pm-a11y-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #E2E8F0;
 }
 
 .pm-a11y-section {
@@ -115,7 +145,7 @@
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #94a3b8;
+  color: var(--text-muted, #8B949E);
   font-weight: 700;
 }
 
@@ -134,12 +164,23 @@
   flex: 1;
   padding: 7px 9px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e2e8f0;
+  background: rgba(10, 37, 64, 0.04);
+  border: 1px solid rgba(10, 37, 64, 0.12);
+  color: var(--text-main, #0A2540);
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dark .pm-a11y-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #E2E8F0;
+}
+
+.pm-a11y-chip:hover:not(:disabled) {
+  border-color: var(--accent-primary, #5D5FEF);
 }
 
 .pm-a11y-chip:disabled {
@@ -148,21 +189,31 @@
 }
 
 .pm-a11y-chip.active {
-  background: rgba(56, 189, 248, 0.24);
-  border-color: #38bdf8;
-  color: #38bdf8;
+  background: rgba(93, 95, 239, 0.16);
+  border-color: var(--accent-primary, #5D5FEF);
+  color: var(--accent-primary, #5D5FEF);
+}
+
+.dark .pm-a11y-chip.active {
+  background: rgba(0, 229, 255, 0.16);
+  border-color: var(--accent-secondary, #00E5FF);
+  color: var(--accent-secondary, #00E5FF);
 }
 
 .pm-a11y-reset {
   width: 100%;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(244, 63, 94, 0.16);
-  border: 1px solid rgba(244, 63, 94, 0.4);
-  color: #fda4af;
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #e11d48;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.dark .pm-a11y-reset {
+  color: #fda4af;
 }
 
 /* Global mygov.in Accessibility Classes */
@@ -175,11 +226,11 @@ html.pm-a11y-inverted {
 }
 
 html.pm-a11y-high-contrast body,
-html.pm-a11y-high-contrast .process-sync-root,
-html.pm-a11y-high-contrast .sidebar,
-html.pm-a11y-high-contrast .header,
-html.pm-a11y-high-contrast .sandbox-panel,
-html.pm-a11y-high-contrast .pm-insight-card {
+html.pm-a11y-high-contrast main,
+html.pm-a11y-high-contrast header,
+html.pm-a11y-high-contrast aside,
+html.pm-a11y-high-contrast section,
+html.pm-a11y-high-contrast .pm-a11y-panel {
   background: #000000 !important;
   color: #ffffff !important;
   border-color: #facc15 !important;
@@ -221,4 +272,11 @@ html.pm-a11y-reduce-motion *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+@media (max-width: 640px) {
+  .pm-a11y-wrapper {
+    bottom: 14px;
+    right: 14px;
+  }
 }

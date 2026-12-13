@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import AuthModal from './auth/AuthModal';
 import AuthToast from './auth/AuthToast';
+<<<<<<< HEAD
 
 // Notes for team: Used lazy() over here to prevent vite from loading all modules at once and renders 
 // seperate CSS and JS chunks per route 
@@ -25,6 +26,17 @@ function PageLoader() {
 }
 
 const SECTION_SUBROUTES = /^\/(arch\/isa\/(format|cycle|control|datapath)|os\/disk\/(platter|trajectory|benchmark))\/?$/;
+=======
+import LoginPage from './auth/LoginPage';
+import LandingPage from './landingPage/LandingPage';
+import SimulationPage from './bootSystem/SimulationPage';
+import IsaDesignPage from './arch/isa/IsaDesignPage';
+import DiskSchedulingPage from './storage/disk/DiskSchedulingPage';
+import NotFound from './notFound/NotFound';
+import ProcessSync from './os/process-synchronization/ProcessSync';
+import ProcessManagement from './os/process-management/ProcessManagement';
+import PMAccessibilityToolbar from './os/process-management/components/PMAccessibilityToolbar';
+>>>>>>> 4928a82 (Accessibility Button Modify)
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -49,6 +61,7 @@ function App() {
             <ScrollToTop />
             <AuthModal />
             <AuthToast />
+<<<<<<< HEAD
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />
@@ -64,6 +77,22 @@ function App() {
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+=======
+            <PMAccessibilityToolbar />
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/simulation" element={<SimulationPage />} />
+              <Route path="/arch/isa/*" element={<IsaDesignPage />} />
+              <Route path="/os/disk/*" element={<DiskSchedulingPage />} />
+              <Route path="/os/sync/*" element={<ProcessSync />} />
+              
+              {/* Process Management Module & Simulator Sandbox Routes */}
+              <Route path="/learn/process-management/*" element={<ProcessManagement />} />
+              <Route path="/os/process-management/*" element={<ProcessManagement />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+>>>>>>> 4928a82 (Accessibility Button Modify)
           </AuthProvider>
         </Router>
       </div>
