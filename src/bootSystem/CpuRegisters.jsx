@@ -720,6 +720,10 @@ export default function CpuRegisters() {
     registersListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const scrollToRegisterSection = () => {
+    document.getElementById('register-file')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const scrollToRegisterSim = () => {
     registersListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -753,7 +757,10 @@ export default function CpuRegisters() {
   return (
     <div className="w-full bg-background overflow-x-hidden">
       {/* Intro Space (Warp Speed Tunnel Animation) */}
-      <div className="w-full h-[100svh] flex flex-col items-center justify-center relative overflow-hidden border-b border-borderLine">
+      <div
+        onClick={scrollToRegisterSection}
+        className="w-full h-[100svh] flex flex-col items-center justify-center relative overflow-hidden border-b border-borderLine cursor-pointer"
+      >
         <div className="absolute inset-0 z-0">
           <IntroAnimation />
         </div>
@@ -761,11 +768,19 @@ export default function CpuRegisters() {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
-          className="z-10 text-center px-4 pointer-events-none"
+          className="z-10 text-center px-4"
         >
-          <span className="font-mono text-base sm:text-xl md:text-2xl font-bold tracking-[0.28em] sm:tracking-[0.5em] text-[#00f2fe] drop-shadow-[0_0_20px_#00f2fe]">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollToRegisterSection();
+            }}
+            aria-label="Scroll to Register File section"
+            className="font-mono text-base sm:text-xl md:text-2xl font-bold tracking-[0.28em] sm:tracking-[0.5em] text-[#00f2fe] drop-shadow-[0_0_20px_#00f2fe] hover:scale-105 active:scale-95 transition-transform cursor-pointer px-5 py-3"
+          >
             ENTERING CORE
-          </span>
+          </button>
         </motion.div>
       </div>
 
@@ -936,13 +951,13 @@ export default function CpuRegisters() {
           ))}
         </div>
 
-        {/* Relative frame holding left/right middle arrows + swipeable register stage */}
+        {/* Mobile/tablet (<1024px) keeps left/right middle arrows; desktop (>=1024px) uses Prev/Next below */}
         <div className="relative w-full max-w-[1520px] mx-auto">
           <button
             type="button"
             onClick={goPrevRegister}
             aria-label="Previous register"
-            className="absolute left-0 top-[92px] sm:top-[130px] md:top-[150px] lg:top-1/2 -translate-y-1/2 z-20 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg flex items-center justify-center transition-all cursor-pointer"
+            className="flex lg:hidden absolute left-0 top-[92px] sm:top-[130px] md:top-[150px] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg items-center justify-center transition-all cursor-pointer"
           >
             <ChevronLeft size={18} />
           </button>
@@ -951,7 +966,7 @@ export default function CpuRegisters() {
             type="button"
             onClick={goNextRegister}
             aria-label="Next register"
-            className="absolute right-0 top-[92px] sm:top-[130px] md:top-[150px] lg:top-1/2 -translate-y-1/2 z-20 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg flex items-center justify-center transition-all cursor-pointer"
+            className="flex lg:hidden absolute right-0 top-[92px] sm:top-[130px] md:top-[150px] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg items-center justify-center transition-all cursor-pointer"
           >
             <ChevronRight size={18} />
           </button>
@@ -961,7 +976,7 @@ export default function CpuRegisters() {
             initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.22 }}
-            className="w-full lg:px-14"
+            className="w-full"
           >
           {/* 1. PROGRAM COUNTER (PC) */}
           {activeReg === 'reg-pc' && (
@@ -1273,6 +1288,28 @@ export default function CpuRegisters() {
             </div>
           )}
           </motion.div>
+
+          <div className="hidden lg:flex mt-8 items-center justify-center gap-3 font-mono">
+            <button
+              type="button"
+              onClick={goPrevRegister}
+              aria-label="Previous register"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-5 py-2 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+              <span>Prev</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={goNextRegister}
+              aria-label="Next register"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-5 py-2 rounded-full bg-card/85 backdrop-blur-xl border border-borderLine text-textMuted hover:text-textMain hover:border-primary/60 shadow-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
 
