@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { applyConfig } from '../store/configSlice';
 import { SyncUIContext } from '../context/SyncUIContext';
 
@@ -422,7 +422,17 @@ export default function SimulationConfigModal({ mode }) {
   return (
     <div className="modal-backdrop" onClick={handleClose}>
       <div className="modal-card modal-config-card" onClick={(e) => e.stopPropagation()}>
-        <h2 className="modal-title">Simulation Configurations</h2>
+        <div className="modal-config-header">
+          <h2 className="modal-title">Simulation Configurations</h2>
+          <button
+            type="button"
+            className="modal-config-close"
+            onClick={handleClose}
+            aria-label="Close simulation configurations"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
         <form onSubmit={handleSubmit}>
           {errorDisplay}
@@ -451,13 +461,6 @@ export default function SimulationConfigModal({ mode }) {
               onClick={handleReset}
             >
               Reset
-            </button>
-            <button
-              type="button"
-              className="modal-btn-secondary"
-              onClick={handleClose}
-            >
-              Cancel
             </button>
             <button
               type="submit"

@@ -1848,13 +1848,42 @@ html.light .boot-system-btn:hover {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
+.modal-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
 .modal-config-card .modal-title {
-  margin: 0 0 18px;
+  margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: #FFFFFF;
   font-family: var(--font-ui);
+}
+
+.modal-config-close {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #A1A1AC;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-config-close:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.15);
+  transform: rotate(90deg);
 }
 
 .modal-field-group {
@@ -2043,6 +2072,16 @@ html.light .modal-config-card {
 }
 
 html.light .modal-config-card .modal-title {
+  color: #0F172A !important;
+}
+
+html.light .modal-config-card .modal-config-close {
+  background: rgba(10, 37, 64, 0.05) !important;
+  color: #64748B !important;
+}
+
+html.light .modal-config-card .modal-config-close:hover {
+  background: rgba(10, 37, 64, 0.1) !important;
   color: #0F172A !important;
 }
 
@@ -3590,9 +3629,18 @@ html.light .compact-haptics-btn.is-on {
   overflow-y: auto;
 }
 
+.process-sync-root.is-compact-landscape .modal-config-card .modal-config-header {
+  margin-bottom: 10px;
+}
+
 .process-sync-root.is-compact-landscape .modal-config-card .modal-title {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 1rem;
+}
+
+.process-sync-root.is-compact-landscape .modal-config-card .modal-config-close {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .process-sync-root.is-compact-landscape .modal-config-card form {
