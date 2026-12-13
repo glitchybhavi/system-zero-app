@@ -22,10 +22,6 @@ export default function Hero3D() {
   // USE TO STORE <DIV> 
   const mountRef = useRef(null);
   const { theme } = useTheme();
-  const themeRef = useRef(theme);
-  themeRef.current = theme;
-  
-
   // CREATES AN EMPTY OBJECT TO STORE MATERIALS ( MONITOR , KEYBOARD)
   const materialsRef = useRef({});
   // USE TO HOLD OBJECTS OF THREE.scene()
@@ -65,7 +61,7 @@ export default function Hero3D() {
       speaker: new THREE.MeshPhysicalMaterial({ roughness: 0.50, metalness: 0.05 }),      // Speaker body (same as body, tinted by theme)
       speakerGrille: new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 }), // Speaker grille dots
     };
-    applyThemeColors(materialsRef.current, themeRef.current);
+    applyThemeColors(materialsRef.current, theme);
 
     const deskGroup = new THREE.Group();
     deskGroup.rotation.set(0.18, -0.45, -0.02);
@@ -249,8 +245,8 @@ export default function Hero3D() {
       return spkGroup;
     }
 
-    const leftSpeaker = createSpeaker(-2.1);
-    const rightSpeaker = createSpeaker(2.1);
+    createSpeaker(-2.1);
+    createSpeaker(2.1);
 
     // ========== CABLES: Monitor → Speakers ==========
     // Left cable
@@ -388,7 +384,7 @@ export default function Hero3D() {
       cancelled = true;
       if (cleanup) cleanup();
     };
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // THEME UPDATE 

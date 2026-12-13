@@ -211,7 +211,7 @@ export default function HardwareScroll() {
       // Calculated how far down user moved 
       const rect = containerRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      let rawProgress = 0;
+      let rawProgress;
 
       if (isMobile()) {
         // Animate based on section travel through viewport since sticky pinning is off on mobile

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import './styles/Footer.css';
 
 export default function Footer() {
@@ -13,14 +14,17 @@ export default function Footer() {
 
         <div className="footer-nav-grid">
           <div className="footer-nav-col">
-            <h5>Platform</h5>
-            <a href="#">Hardware Sandbox</a>
-            <a href="#">OS Visualizer</a>
-            <a href="#">Documentation</a>
+            <h5>Modules</h5>
+            <Link to="/simulation">Digital Logic &amp; CPU</Link>
+            <Link to="/arch/isa">ISA &amp; CPU Design</Link>
+            <Link to="/learn/process-management">Process Management</Link>
+            <Link to="/os/sync">Process Synchronization</Link>
+            <Link to="/os/disk">Disk Scheduling</Link>
           </div>
           <div className="footer-nav-col">
-            <h5>Company</h5>
-            <a href="#">About Us</a>
+            <h5>Project</h5>
+            <Link to="/learn/process-management/sandbox">Interactive Sandbox</Link>
+            <a href="https://github.com/glitchybhavi/system-zero-app#readme" target="_blank" rel="noopener noreferrer">Documentation</a>
             <a href="https://github.com/glitchybhavi/system-zero-app.git" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </div>
@@ -37,10 +41,10 @@ export default function Footer() {
           © 2026 System Zero
         </div>
         <div className="footer-bottom-links">
-          <a href="#">About System Zero</a>
-          <a href="#">Products</a>
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
+          <Link to="/simulation">Boot Simulator</Link>
+          <Link to="/arch/isa">ISA Lab</Link>
+          <Link to="/os/disk">Disk Lab</Link>
+          <a href="https://github.com/glitchybhavi/system-zero-app.git" target="_blank" rel="noopener noreferrer">Source Code</a>
         </div>
       </div>
     </footer>

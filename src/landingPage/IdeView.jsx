@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useTheme } from '../context/ThemeContext';
 import { Terminal, Code, Cpu } from 'lucide-react';
 import { fitCameraToContainer } from './threeResize';
 
 export default function IdeView() {
   const mountRef = useRef(null);
-  const { theme } = useTheme();
 
   const [hoveredLine, setHoveredLine] = useState(null);
   const hoverStateRef = useRef(null);

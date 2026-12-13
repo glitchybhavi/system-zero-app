@@ -19,7 +19,7 @@ import { useAuth } from "../context/AuthContext";
 import UserMenu from "../auth/UserMenu";
 import { CURRICULUM_MODULES } from "./curriculumData";
 import "./styles/Navbar.css";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const NAV_ICON_SIZE = 18;
 
@@ -37,7 +37,6 @@ function getModuleIcon(iconType) {
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { isAuthenticated, openAuthModal } = useAuth();
-  const location = useLocation();
   const [hoveredNav, setHoveredNav] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerView, setDrawerView] = useState("root");
@@ -45,9 +44,13 @@ export default function Navbar() {
   const isOpen = Boolean(hoveredNav);
 
   useEffect(() => {
-    setIsDrawerOpen(false);
-    setHoveredNav(null);
-  }, [location.pathname]);
+    function handlePopState() {
+      setIsDrawerOpen(false);
+      setHoveredNav(null);
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -247,15 +250,24 @@ export default function Navbar() {
                 onFocus={() => handleDesktopFocus(link.name)}
               >
                 {link.href ? (
-                  <Link to={link.href} className={`navbar-link-btn ${hoveredNav === link.name ? "active" : ""}`}>
+                  <Link
+                    to={link.href}
+                    className={`navbar-link-btn ${hoveredNav === link.name ? "active" : ""}`}
+                    onClick={() => setHoveredNav(null)}
+                  >
                     {link.name}
                     <ChevronDown size={15} className={`navbar-chevron ${hoveredNav === link.name ? "rotate-180" : ""}`} />
                   </Link>
                 ) : (
-                  <a href="#" className={`navbar-link-btn ${hoveredNav === link.name ? "active" : ""}`}>
+                  <button
+                    type="button"
+                    aria-expanded={hoveredNav === link.name}
+                    onClick={() => setHoveredNav((prev) => (prev === link.name ? null : link.name))}
+                    className={`navbar-link-btn bg-transparent border-0 cursor-pointer ${hoveredNav === link.name ? "active" : ""}`}
+                  >
                     {link.name}
                     <ChevronDown size={15} className={`navbar-chevron ${hoveredNav === link.name ? "rotate-180" : ""}`} />
-                  </a>
+                  </button>
                 )}
               </div>
             ))}

@@ -35,6 +35,10 @@ export default function CurriculumCards() {
             return (
               <div
                 key={card.id}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isHovered}
+                aria-label={card.link ? `${card.title} — open module` : `${card.title} — coming soon`}
                 onMouseEnter={() => {
                   if (window.matchMedia('(hover: hover)').matches) setHoveredIndex(idx);
                 }}
@@ -45,6 +49,16 @@ export default function CurriculumCards() {
                     return;
                   }
                   if (card.link) navigate(card.link);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (hoveredIndex !== idx) {
+                      setHoveredIndex(idx);
+                    } else if (card.link) {
+                      navigate(card.link);
+                    }
+                  }
                 }}
                 className={`accordion-card ${gradientClass} ${isHovered ? 'expanded' : ''}`}
               >
