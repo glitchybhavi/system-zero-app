@@ -35,7 +35,7 @@ const DEFAULT_A11Y = {
   announcement: '',
 };
 
-export default function PMAccessibilityToolbar() {
+export default function PMAccessibilityToolbar({ variant = 'floating' }) {
   const [isOpen, setIsOpen] = useState(false);
   const dispatch = useDispatch();
   const a11y = useSelector((state) => state.processManagement?.accessibility) || DEFAULT_A11Y;
@@ -98,7 +98,7 @@ export default function PMAccessibilityToolbar() {
   };
 
   return (
-    <div className="pm-a11y-wrapper">
+    <div className={`pm-a11y-wrapper ${variant === 'navbar' ? 'pm-a11y-navbar' : ''}`}>
       <button
         type="button"
         className="pm-a11y-trigger"
@@ -108,7 +108,7 @@ export default function PMAccessibilityToolbar() {
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <span aria-hidden="true">♿</span>
-        <span>Accessibility</span>
+        <span className="pm-a11y-trigger-text">Accessibility</span>
       </button>
 
       {isOpen && (

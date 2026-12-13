@@ -4,10 +4,9 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import AuthModal from './auth/AuthModal';
 import AuthToast from './auth/AuthToast';
-import PMAccessibilityToolbar from './os/process-management/components/PMAccessibilityToolbar';
 
-// Notes for team: Used lazy() over here to prevent vite from loading all modules at once and renders 
-// seperate CSS and JS chunks per route 
+// Notes for team: Used lazy() over here to prevent vite from loading all modules at once and renders
+// separate CSS and JS chunks per route
 const LoginPage = lazy(() => import('./auth/LoginPage'));
 const LandingPage = lazy(() => import('./landingPage/LandingPage'));
 const SimulationPage = lazy(() => import('./bootSystem/SimulationPage'));
@@ -50,7 +49,6 @@ function App() {
             <ScrollToTop />
             <AuthModal />
             <AuthToast />
-            <PMAccessibilityToolbar />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />
