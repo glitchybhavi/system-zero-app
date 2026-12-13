@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -35,22 +36,38 @@ const INITIAL_USERS = [
   },
 ];
 
+function getInitialSessionUser() {
+  try {
+    const activeSessionRaw =
+      localStorage.getItem(STORAGE_SESSION_KEY) ||
+      sessionStorage.getItem(STORAGE_SESSION_KEY);
+    if (activeSessionRaw) {
+      const sessionData = JSON.parse(activeSessionRaw);
+      if (sessionData && sessionData.email) {
+        return sessionData;
+      }
+    }
+  } catch (err) {
+    console.error('Error reading auth state from storage:', err);
+  }
+  return null;
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(getInitialSessionUser);
+  const loading = false;
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login'); // 'login' | 'register'
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
 
-  // Initialize users and active session from localStorage on mount
+  // Seed demo users in localStorage on mount
   useEffect(() => {
     try {
-      // 1. Ensure seed users exist in localStorage
       const storedUsersRaw = localStorage.getItem(STORAGE_USERS_KEY);
       if (!storedUsersRaw) {
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(INITIAL_USERS));
       } else {
-        // Ensure initial demo users exist even if storage has other entries
         try {
           const currentList = JSON.parse(storedUsersRaw);
           let modified = false;
@@ -67,26 +84,20 @@ export function AuthProvider({ children }) {
           localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(INITIAL_USERS));
         }
       }
-
-      // 2. Check for active session in localStorage
-      const activeSessionRaw = localStorage.getItem(STORAGE_SESSION_KEY);
-      if (activeSessionRaw) {
-        const sessionData = JSON.parse(activeSessionRaw);
-        if (sessionData && sessionData.email) {
-          setUser(sessionData);
-        }
-      }
     } catch (err) {
-      console.error('Error reading auth state from localStorage:', err);
-    } finally {
-      setLoading(false);
+      console.error('Error seeding demo users in localStorage:', err);
     }
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type, id: Date.now() });
-    setTimeout(() => {
-      setToast((prev) => (prev?.id ? null : prev));
+    const id = Date.now();
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, type, id });
+    toastTimerRef.current = setTimeout(() => {
+      setToast((prev) => (prev?.id === id ? null : prev));
     }, 3800);
   }, []);
 

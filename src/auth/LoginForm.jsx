@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState, useId, useRef, useEffect } from 'react';
 import {
   Mail,
   Lock,
@@ -12,7 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import './styles/Auth.css';
 
-export default function LoginForm({ initialMode = 'login', onSuccess }) {
+export default function LoginForm({ initialMode = 'login', onSuccess, titleId }) {
   const { login, register, authModalMode, setAuthModalMode } = useAuth();
 
   const mode = authModalMode || initialMode;
@@ -31,11 +31,26 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
   const [authError, setAuthError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [shake, setShake] = useState(false);
+  const shakeTimerRef = useRef(null);
 
+  const generatedTitleId = useId();
+  const headingId = titleId || generatedTitleId;
   const emailId = useId();
   const passwordId = useId();
   const nameId = useId();
   const confirmPasswordId = useId();
+
+  useEffect(() => {
+    return () => {
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    };
+  }, []);
+
+  const triggerShake = () => {
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    setShake(true);
+    shakeTimerRef.current = setTimeout(() => setShake(false), 400);
+  };
 
   // Email format validation
   const validateEmail = (email) => {
@@ -116,8 +131,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
     setTouched(touchedAll);
 
     if (!isFormValid()) {
-      setShake(true);
-      setTimeout(() => setShake(false), 400);
+      triggerShake();
       return;
     }
 
@@ -135,8 +149,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
 
         if (!result.success) {
           setAuthError(result.error);
-          setShake(true);
-          setTimeout(() => setShake(false), 400);
+          triggerShake();
         } else if (onSuccess) {
           onSuccess(result.user);
         }
@@ -150,8 +163,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
 
         if (!result.success) {
           setAuthError(result.error);
-          setShake(true);
-          setTimeout(() => setShake(false), 400);
+          triggerShake();
         } else if (onSuccess) {
           onSuccess(result.user);
         }
@@ -170,7 +182,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
     <div className="auth-card-inner">
       {/* Header */}
       <div className="auth-header">
-        <h2 id="auth-modal-title" className="auth-title">
+        <h2 id={headingId} className="auth-title">
           {mode === 'login' ? 'Welcome back' : 'Create an account'}
         </h2>
         <p className="auth-subtitle">
@@ -242,6 +254,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
                   nameError ? 'is-invalid' : touched.name && formData.name ? 'is-valid' : ''
                 }`}
                 aria-invalid={Boolean(nameError)}
+                aria-describedby={nameError ? `${nameId}-error` : undefined}
               />
               {touched.name && !nameError && formData.name && (
                 <div className="auth-input-trailing text-emerald-500">
@@ -250,7 +263,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
               )}
             </div>
             {nameError && (
-              <div className="auth-error-msg">
+              <div id={`${nameId}-error`} className="auth-error-msg">
                 <AlertCircle size={12} />
                 <span>{nameError}</span>
               </div>
@@ -277,6 +290,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
                 emailError ? 'is-invalid' : touched.email && formData.email ? 'is-valid' : ''
               }`}
               aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? `${emailId}-error` : undefined}
             />
             {touched.email && !emailError && formData.email && (
               <div className="auth-input-trailing text-emerald-500">
@@ -285,7 +299,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
             )}
           </div>
           {emailError && (
-            <div className="auth-error-msg">
+            <div id={`${emailId}-error`} className="auth-error-msg">
               <AlertCircle size={12} />
               <span>{emailError}</span>
             </div>
@@ -311,6 +325,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
                 passwordError ? 'is-invalid' : touched.password && formData.password && !passwordError ? 'is-valid' : ''
               }`}
               aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? `${passwordId}-error` : undefined}
             />
             <div className="auth-input-trailing">
               <button
@@ -324,7 +339,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
             </div>
           </div>
           {passwordError && (
-            <div className="auth-error-msg">
+            <div id={`${passwordId}-error`} className="auth-error-msg">
               <AlertCircle size={12} />
               <span>{passwordError}</span>
             </div>
@@ -355,10 +370,11 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
                     : ''
                 }`}
                 aria-invalid={Boolean(confirmPasswordError)}
+                aria-describedby={confirmPasswordError ? `${confirmPasswordId}-error` : undefined}
               />
             </div>
             {confirmPasswordError && (
-              <div className="auth-error-msg">
+              <div id={`${confirmPasswordId}-error`} className="auth-error-msg">
                 <AlertCircle size={12} />
                 <span>{confirmPasswordError}</span>
               </div>
