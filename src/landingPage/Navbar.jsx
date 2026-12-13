@@ -12,12 +12,12 @@ import {
   ArrowRight,
   LogIn,
   Menu,
-  X
+  X,
+  Accessibility
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import UserMenu from "../auth/UserMenu";
-import PMAccessibilityToolbar from "../os/process-management/components/PMAccessibilityToolbar";
 import { CURRICULUM_MODULES } from "./curriculumData";
 import "./styles/Navbar.css";
 import { Link } from "react-router-dom";
@@ -89,6 +89,10 @@ export default function Navbar() {
 
   function closeDrawer() {
     setIsDrawerOpen(false);
+  }
+
+  function openAccessibilityModal() {
+    window.dispatchEvent(new Event("toggle-a11y-modal"));
   }
 
   function handleDesktopEnter(name) {
@@ -180,6 +184,18 @@ export default function Navbar() {
                 >
                   {theme === "dark" ? <Sun size={NAV_ICON_SIZE} /> : <Moon size={NAV_ICON_SIZE} />}
                   <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="drawer-utility-btn"
+                  onClick={() => {
+                    closeDrawer();
+                    openAccessibilityModal();
+                  }}
+                  tabIndex={drawerView === "root" ? 0 : -1}
+                >
+                  <Accessibility size={NAV_ICON_SIZE} />
+                  <span>Accessibility</span>
                 </button>
               </div>
             </div>
@@ -275,7 +291,15 @@ export default function Navbar() {
           </div>
 
           <div className="navbar-controls">
-            <PMAccessibilityToolbar variant="navbar" />
+            <button
+              type="button"
+              onClick={openAccessibilityModal}
+              aria-label="Accessibility options"
+              title="Accessibility (Alt+A)"
+              className="theme-toggle-btn"
+            >
+              <Accessibility size={NAV_ICON_SIZE} />
+            </button>
 
             <button onClick={toggleTheme} aria-label="Toggle theme" className="theme-toggle-btn">
               {theme === "dark" ? <Sun size={NAV_ICON_SIZE} /> : <Moon size={NAV_ICON_SIZE} />}
