@@ -34,6 +34,16 @@ export default function ProcessManagementPage() {
       {/* Main Sandbox Content */}
       <ProcessSandbox />
 
+      {/* Mobile/Tablet Quick Navigation (matches Final Exam bottom buttons) */}
+      <nav className="pm-sandbox-nav-row" aria-label="Process Management navigation">
+        <Link to="/learn/process-management" className="pm-sandbox-nav-btn pm-sandbox-back-btn">
+          ← Return to Theory Notes
+        </Link>
+        <Link to="/learn/process-management/quiz" className="pm-sandbox-nav-btn pm-sandbox-exam-btn">
+          📝 Open Final Exam (12 Questions) →
+        </Link>
+      </nav>
+
       {/* Prev / Next Module Navigation */}
       <nav className="pm-prev-next" aria-label="Module navigation">
         <div className="pm-nav-side">

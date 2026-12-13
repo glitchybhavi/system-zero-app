@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import {
   Cpu,
@@ -17,6 +17,7 @@ import {
   Terminal,
   HelpCircle,
   HardDrive,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import CustomDropDown from '../../process-synchronization/base/CustomDropDown';
@@ -771,6 +772,8 @@ export default function ProcessManagementTheoryPage() {
   const [perPage, setPerPage] = useState('all');
   const [page, setPage] = useState(1);
   const [activeTopicId, setActiveTopicId] = useState(TOPICS[0].id);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const navPillRef = useRef(null);
 
   const PER_PAGE_OPTIONS = [
     { value: 'all', label: 'Show All Topics' },
@@ -844,7 +847,7 @@ export default function ProcessManagementTheoryPage() {
   const startIndex = (page - 1) * pageSize;
   const visibleTopics = filteredTopics.slice(startIndex, startIndex + pageSize);
 
-  // Scroll spy to highlight current topic in floating navigator
+  // Scroll spy using a center-band rootMargin so tall mobile topic cards still trigger reliably
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -854,16 +857,27 @@ export default function ProcessManagementTheoryPage() {
           }
         });
       },
-      { threshold: 0.25 }
+      { rootMargin: '-30% 0px -55% 0px', threshold: 0 }
     );
 
-    TOPICS.forEach((t) => {
+    visibleTopics.forEach((t) => {
       const el = document.getElementById(t.id);
       if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [visibleTopics]);
+
+  // Keep the active chapter pill horizontally centered inside the floating bottom nav
+  useEffect(() => {
+    const pillBar = navPillRef.current;
+    if (!pillBar) return;
+    const activeBtn = pillBar.querySelector('.pm-pill-btn.active');
+    if (!activeBtn) return;
+    const targetLeft =
+      activeBtn.offsetLeft - pillBar.clientWidth / 2 + activeBtn.clientWidth / 2;
+    pillBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeTopicId]);
 
   // Hash jump support
   useEffect(() => {
@@ -953,6 +967,16 @@ export default function ProcessManagementTheoryPage() {
             </div>
 
             <div className="pm-filter-controls">
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters((v) => !v)}
+                className={`pm-mobile-filter-toggle ${showMobileFilters || activeTag !== 'All' ? 'is-active' : ''}`}
+                aria-expanded={showMobileFilters}
+                aria-controls="pm-quick-filters"
+              >
+                <SlidersHorizontal size={14} />
+                <span>{activeTag === 'All' ? 'Filters' : `#${activeTag}`}</span>
+              </button>
               <span className="pm-filter-count">
                 {filteredTopics.length} of {TOPICS.length} Topics
               </span>
@@ -965,7 +989,7 @@ export default function ProcessManagementTheoryPage() {
           </div>
 
           {/* Quick Tag Filter Chips */}
-          <div className="pm-tag-chips-row">
+          <div id="pm-quick-filters" className={`pm-tag-chips-row ${showMobileFilters ? 'is-open' : ''}`}>
             <span className="text-[11px] font-mono text-textMuted mr-1">Quick Filter:</span>
             {QUICK_TAG_FILTERS.map((tag) => (
               <button
@@ -1099,7 +1123,7 @@ export default function ProcessManagementTheoryPage() {
       {/* ==================================================================
           5. FLOATING QUICK CHAPTER NAVIGATOR PILL
           ================================================================== */}
-      <div className="pm-floating-nav-pill">
+      <div ref={navPillRef} className="pm-floating-nav-pill">
         {TOPICS.map((t) => (
           <button
             key={t.id}

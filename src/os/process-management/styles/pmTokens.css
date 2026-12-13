@@ -55,3 +55,11 @@ html.light .process-sync-root {
   --pm-accent-green: #059669;
   --pm-border-glass: rgba(10, 37, 64, 0.25);
 }
+
+/* Hide redundant mobile top sidebar strip & sub-header across all Process Management routes */
+@media (max-width: 900px) {
+  .pm-module-root .sidebar,
+  .pm-module-root .header {
+    display: none;
+  }
+}

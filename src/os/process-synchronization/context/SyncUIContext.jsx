@@ -4,7 +4,6 @@ export const SyncUIContext = createContext();
 
 export function SyncUIProvider({ children }) {
   const [isConfigOpen, setIsConfigOpen] = useState(false);
-  const [showAuditLog, setShowAuditLog] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(null);
   const [showGuide, setShowGuide] = useState(() => {
     const saved = localStorage.getItem('system-zero-guide');
@@ -34,8 +33,6 @@ export function SyncUIProvider({ children }) {
       value={{
         isConfigOpen,
         setIsConfigOpen,
-        showAuditLog,
-        setShowAuditLog,
         showGuide, 
         setShowGuide,
         openDrawer,

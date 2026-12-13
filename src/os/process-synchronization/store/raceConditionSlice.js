@@ -16,7 +16,6 @@ const initialState = {
     { id: 0, track: 0, line: 1, local: null, loadedBalance: null, status: 'ready', color: THREAD_COLORS[0] },
     { id: 1, track: 1, line: 1, local: null, loadedBalance: null, status: 'ready', color: THREAD_COLORS[1] },
   ],
-  auditLog: ['Simulation ready.'],
 };
 
 export const raceConditionSlice = createSlice({
@@ -39,20 +38,14 @@ export const raceConditionSlice = createSlice({
         p.local = state.balance;
         p.loadedBalance = state.balance;
         p.status = 'in-bay';
-        state.auditLog.unshift(`P${p.id} loaded balance: ₹${state.balance}`);
       } else if (nextLine === 3) {
         p.line = 3;
         p.local = p.local + state.incrementValue;
-        state.auditLog.unshift(`P${p.id} computed local = ₹${p.local}`);
       } else if (nextLine === 4) {
-        if (p.loadedBalance !== null && p.loadedBalance !== state.balance) {
-          state.auditLog.unshift(`Race condition detected: P${p.id} overwrote balance`);
-        }
         state.balance = p.local;
         state.count = state.count + 1;
         state.expectedBalance = state.initialBalance + state.count * state.incrementValue;
         p.line = 4;
-        state.auditLog.unshift(`P${p.id} saved balance: ₹${p.local}`);
       } else if (nextLine === 5) {
         p.id = p.id + 2;
         p.line = 1;
@@ -60,7 +53,6 @@ export const raceConditionSlice = createSlice({
         p.loadedBalance = null;
         p.status = 'spawning';
         p.color = THREAD_COLORS[p.id % THREAD_COLORS.length];
-        state.auditLog.unshift(`P${p.id} completed cycle`);
       }
     },
     readyProcess: (state, action) => {
@@ -85,7 +77,6 @@ export const raceConditionSlice = createSlice({
         { id: 0, track: 0, line: 1, local: null, loadedBalance: null, status: 'ready', color: THREAD_COLORS[0] },
         { id: 1, track: 1, line: 1, local: null, loadedBalance: null, status: 'ready', color: THREAD_COLORS[1] },
       ];
-      state.auditLog.unshift('Simulation reset.');
     },
   },
   extraReducers: (builder) => {
@@ -101,7 +92,6 @@ export const raceConditionSlice = createSlice({
         { id: 0, track: 0, line: 1, local: null, loadedBalance: null, status: 'ready', color: THREAD_COLORS[0] },
         { id: 1, track: 1, line: 1, local: null, loadedBalance: null, status: 'ready', color: THREAD_COLORS[1] },
       ];
-      state.auditLog.unshift(`Config updated: Balance ₹${action.payload.initialBalance}, Increment ₹${action.payload.incrementValue}`);
     });
   },
 });

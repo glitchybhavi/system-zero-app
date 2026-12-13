@@ -1,3 +1,5 @@
+//This is now depriciated and not imported anywhere in the codebase. 
+//can be still used for unavailble modal if needed anywhere
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft } from 'lucide-react';

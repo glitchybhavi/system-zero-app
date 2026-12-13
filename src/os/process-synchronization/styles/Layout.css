@@ -1118,8 +1118,8 @@
 
 .mutex-hud-panel {
   position: absolute;
-  top: 6px;
-  left: 128px;
+  top: 8px;
+  left: 24px;
   background: var(--ps-raised-bg);
   border: 1px solid var(--ps-raised-border);
   border-radius: 20px;

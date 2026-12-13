@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, Routes, Route } from 'react-router-dom';
+import { useLocation, Routes, Route, Link } from 'react-router-dom';
 import Navbar from '../../landingPage/Navbar';
 import Sidebar from './base/Sidebar';
 import Header from './base/Header';
@@ -61,6 +61,10 @@ export default function ProcessSync() {
           >
             Continue anyway
           </button>
+          <Link to="/" className="portrait-rotate-link">
+            Go Home
+          </Link>
+          
         </div>
       </div>
     );
