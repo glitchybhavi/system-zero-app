@@ -15,7 +15,7 @@ export function triggerHaptic(enabled) {
     return;
   }
   if (typeof navigator !== 'undefined') {
-    navigator.vibrate?.(12);
+    navigator.vibrate?.(12); //12ms haptic vibration, ?. prevents crashes on IOS/desktop browsers or devices that don't support vibrations
   }
 }
 
