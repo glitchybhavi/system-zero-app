@@ -12,10 +12,10 @@ import '../../shared/ModuleResponsive.css';
 import { Binary, Clock, Cpu, Activity, Zap, Layers, Settings2 } from 'lucide-react';
 
 const ISA_TABS = [
-  { id: 'format', label: '1. Format', shortLabel: 'Format', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
-  { id: 'cycle', label: '2. Cycle', shortLabel: 'Cycle', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
-  { id: 'control', label: '3. Control', shortLabel: 'Control', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
-  { id: 'datapath', label: '4. Datapath', shortLabel: 'Datapath', activeClass: 'bg-[#8b5cf6]/20 text-[#8b5cf6] font-bold border border-[#8b5cf6]/40 shadow-sm' },
+  { id: 'format', label: '1. Format', shortLabel: 'Format', activeClass: 'bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
+  { id: 'cycle', label: '2. Cycle', shortLabel: 'Cycle', activeClass: 'bg-[#1fd655]/20 text-emerald-600 dark:text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
+  { id: 'control', label: '3. Control', shortLabel: 'Control', activeClass: 'bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
+  { id: 'datapath', label: '4. Datapath', shortLabel: 'Datapath', activeClass: 'bg-[#8b5cf6]/20 text-violet-600 dark:text-[#8b5cf6] font-bold border border-[#8b5cf6]/40 shadow-sm' },
 ];
 
 function IsaDesignContent() {
@@ -32,7 +32,7 @@ function IsaDesignContent() {
 
   // Handle URL subroute matching (e.g. /arch/isa/cycle, /arch/isa/format)
   useEffect(() => {
-    const pathParts = location.pathname.split('/');
+    const pathParts = location.pathname.replace(/\/+$/, '').split('/');
     const subRoute = pathParts[pathParts.length - 1];
     const validSections = ['format', 'cycle', 'control', 'datapath'];
 

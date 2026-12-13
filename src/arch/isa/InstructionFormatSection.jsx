@@ -1,16 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Binary, Layers, CheckCircle2, AlertCircle } from 'lucide-react';
-import { setInstruction } from './store/isaSlice';
+import { setInstruction, OPCODES } from './store/isaSlice';
 import { useIsaContext } from './context/IsaContext';
-
-const OPCODES = [
-  { name: 'AND', bin: '000', desc: 'Bitwise AND memory with AC' },
-  { name: 'ADD', bin: '001', desc: 'Add memory word to AC' },
-  { name: 'LDA', bin: '010', desc: 'Load AC from memory' },
-  { name: 'STA', bin: '011', desc: 'Store AC to memory' },
-  { name: 'BUN', bin: '100', desc: 'Branch unconditionally' },
-];
 
 const PRESET_ADDRESSES = ['0x020', '0x08A', '0x150', '0x3A0'];
 
@@ -19,19 +11,20 @@ export default function InstructionFormatSection() {
   const reduxInstruction = useSelector((state) => state.isa.instruction);
   const { displayRadix } = useIsaContext();
 
-  // Controlled form state
-  const [formMode, setFormMode] = useState(reduxInstruction.mode);
-  const [formOpcode, setFormOpcode] = useState(reduxInstruction.opcode);
-  const [formAddress, setFormAddress] = useState(reduxInstruction.address);
+  const [draftAddress, setDraftAddress] = useState(null);
   const [addressError, setAddressError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const submitTimerRef = useRef(null);
 
-  // Sync with redux changes (e.g. if control unit toggles opcode)
   useEffect(() => {
-    setFormMode(reduxInstruction.mode);
-    setFormOpcode(reduxInstruction.opcode);
-    setFormAddress(reduxInstruction.address);
-  }, [reduxInstruction.mode, reduxInstruction.opcode, reduxInstruction.address]);
+    return () => {
+      if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    };
+  }, []);
+
+  const formMode = reduxInstruction.mode;
+  const formOpcode = reduxInstruction.opcode;
+  const formAddress = draftAddress ?? reduxInstruction.address;
 
   const selectedOp = OPCODES.find((op) => op.name === formOpcode) || OPCODES[1];
 
@@ -59,14 +52,14 @@ export default function InstructionFormatSection() {
 
   const handleAddressChange = (e) => {
     const val = e.target.value;
-    setFormAddress(val);
+    setDraftAddress(val);
     if (addressError) {
       setAddressError(validateAddress(val));
     }
   };
 
   const handlePresetClick = (addr) => {
-    setFormAddress(addr);
+    setDraftAddress(null);
     setAddressError('');
     dispatch(
       setInstruction({
@@ -90,6 +83,7 @@ export default function InstructionFormatSection() {
       ? `0x${formAddress.trim().slice(2).toUpperCase().padStart(3, '0')}`
       : `0x${formAddress.trim().toUpperCase().padStart(3, '0')}`;
 
+    setDraftAddress(null);
     dispatch(
       setInstruction({
         mode: formMode,
@@ -99,7 +93,8 @@ export default function InstructionFormatSection() {
     );
 
     setSubmitSuccess(true);
-    setTimeout(() => setSubmitSuccess(false), 2000);
+    if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = setTimeout(() => setSubmitSuccess(false), 2000);
   };
 
   const full16Bit = reduxInstruction.full16Bit;
@@ -115,7 +110,7 @@ export default function InstructionFormatSection() {
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe]">
+                <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe]">
                   <Binary size={20} />
                 </div>
                 <h3 className="font-mono font-bold text-xl text-textMain">Instruction Word Format</h3>
@@ -139,12 +134,11 @@ export default function InstructionFormatSection() {
                   <button
                     type="button"
                     onClick={() => {
-                      setFormMode('0');
-                      dispatch(setInstruction({ mode: '0', opcode: formOpcode, address: formAddress }));
+                      dispatch(setInstruction({ mode: '0', opcode: formOpcode, address: reduxInstruction.address }));
                     }}
                     className={`py-1.5 px-3 rounded border text-xs transition-all ${
                       formMode === '0'
-                        ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-[#8b5cf6] font-bold'
+                        ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-violet-600 dark:text-[#8b5cf6] font-bold'
                         : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                     }`}
                   >
@@ -153,12 +147,11 @@ export default function InstructionFormatSection() {
                   <button
                     type="button"
                     onClick={() => {
-                      setFormMode('1');
-                      dispatch(setInstruction({ mode: '1', opcode: formOpcode, address: formAddress }));
+                      dispatch(setInstruction({ mode: '1', opcode: formOpcode, address: reduxInstruction.address }));
                     }}
                     className={`py-1.5 px-3 rounded border text-xs transition-all ${
                       formMode === '1'
-                        ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-[#8b5cf6] font-bold'
+                        ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-violet-600 dark:text-[#8b5cf6] font-bold'
                         : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                     }`}
                   >
@@ -170,18 +163,17 @@ export default function InstructionFormatSection() {
               {/* 2. Opcode Selector */}
               <div>
                 <span className="text-textMuted block mb-1.5">2. Operation Code (Bits 14–12):</span>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-4 gap-1.5">
                   {OPCODES.map((op) => (
                     <button
                       key={op.name}
                       type="button"
                       onClick={() => {
-                        setFormOpcode(op.name);
-                        dispatch(setInstruction({ mode: formMode, opcode: op.name, address: formAddress }));
+                        dispatch(setInstruction({ mode: formMode, opcode: op.name, address: reduxInstruction.address }));
                       }}
                       className={`py-1.5 text-xs rounded border transition-all ${
                         formOpcode === op.name
-                          ? 'bg-[#ff007f]/20 border-[#ff007f] text-[#ff007f] font-bold'
+                          ? 'bg-[#ff007f]/20 border-[#ff007f] text-pink-600 dark:text-[#ff007f] font-bold'
                           : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                       }`}
                     >
@@ -220,7 +212,7 @@ export default function InstructionFormatSection() {
                   />
                   <button
                     type="submit"
-                    className="py-1.5 px-3 rounded bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-[#00f2fe] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
+                    className="py-1.5 px-3 rounded bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
                   >
                     Latch
                   </button>
@@ -237,7 +229,7 @@ export default function InstructionFormatSection() {
                         onClick={() => handlePresetClick(addr)}
                         className={`py-0.5 px-1.5 text-[10px] rounded border transition-all ${
                           reduxInstruction.address === addr
-                            ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-[#00f2fe] font-bold'
+                            ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold'
                             : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                         }`}
                       >
@@ -250,7 +242,7 @@ export default function InstructionFormatSection() {
 
               {/* Submit Feedback Banner */}
               {submitSuccess && (
-                <div className="text-[11px] text-[#1fd655] bg-[#1fd655]/10 border border-[#1fd655]/30 p-2 rounded flex items-center gap-1.5">
+                <div className="text-[11px] text-emerald-600 dark:text-[#1fd655] bg-[#1fd655]/10 border border-[#1fd655]/30 p-2 rounded flex items-center gap-1.5">
                   <CheckCircle2 size={13} />
                   <span>Instruction successfully latched into CPU register!</span>
                 </div>
@@ -260,9 +252,9 @@ export default function InstructionFormatSection() {
               <div className="pt-2 border-t border-borderLine flex justify-between items-center text-xs">
                 <span className="text-textMuted">Binary Stream:</span>
                 <span className="font-bold tracking-wider">
-                  <span className="text-[#8b5cf6]">{reduxInstruction.mode}</span>{' '}
-                  <span className="text-[#ff007f]">{selectedOp.bin}</span>{' '}
-                  <span className="text-[#00f2fe]">
+                  <span className="text-violet-600 dark:text-[#8b5cf6]">{reduxInstruction.mode}</span>{' '}
+                  <span className="text-pink-600 dark:text-[#ff007f]">{selectedOp.bin}</span>{' '}
+                  <span className="text-sky-600 dark:text-[#00f2fe]">
                     {(currentAddressInt & 0xfff).toString(2).padStart(12, '0')}
                   </span>
                 </span>
@@ -289,7 +281,7 @@ export default function InstructionFormatSection() {
             <div className="w-full grid grid-cols-12 gap-1.5 font-mono text-center mb-6">
               
               {/* Field 1: Mode [I] */}
-              <div className="col-span-3 sm:col-span-2 p-2 sm:p-3 rounded-xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 text-[#8b5cf6] flex flex-col justify-center items-center">
+              <div className="col-span-3 sm:col-span-2 p-2 sm:p-3 rounded-xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 text-violet-600 dark:text-[#8b5cf6] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">I (15)</span>
                 <span className="text-lg font-bold">{reduxInstruction.mode}</span>
                 <span className="text-[9px] uppercase tracking-wider mt-0.5 font-sans">
@@ -298,14 +290,14 @@ export default function InstructionFormatSection() {
               </div>
 
               {/* Field 2: Opcode */}
-              <div className="col-span-4 p-2 sm:p-3 rounded-xl border border-[#ff007f]/40 bg-[#ff007f]/10 text-[#ff007f] flex flex-col justify-center items-center">
+              <div className="col-span-4 p-2 sm:p-3 rounded-xl border border-[#ff007f]/40 bg-[#ff007f]/10 text-pink-600 dark:text-[#ff007f] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">OPCODE (14-12)</span>
                 <span className="text-lg font-bold">{selectedOp.bin}</span>
                 <span className="text-[10px] font-bold mt-0.5">{selectedOp.name}</span>
               </div>
 
               {/* Field 3: Address */}
-              <div className="col-span-5 sm:col-span-6 p-2 sm:p-3 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-[#00f2fe] flex flex-col justify-center items-center">
+              <div className="col-span-5 sm:col-span-6 p-2 sm:p-3 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-sky-600 dark:text-[#00f2fe] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">ADDRESS (11-0)</span>
                 <span className="text-lg font-bold">{displayAddress}</span>
                 <span className="text-[9px] opacity-80 mt-0.5 truncate max-w-full">
@@ -322,11 +314,11 @@ export default function InstructionFormatSection() {
               </span>
               <div className="grid grid-cols-8 sm:grid-cols-16 gap-1 w-full text-center font-mono text-[10px]">
                 {full16Bit.split('').map((bit, index) => {
-                  let cellColor = 'text-[#00f2fe] border-[#00f2fe]/30 bg-[#00f2fe]/5';
+                  let cellColor = 'text-sky-600 dark:text-[#00f2fe] border-[#00f2fe]/30 bg-[#00f2fe]/5';
                   if (index === 0) {
-                    cellColor = 'text-[#8b5cf6] border-[#8b5cf6]/40 bg-[#8b5cf6]/10';
+                    cellColor = 'text-violet-600 dark:text-[#8b5cf6] border-[#8b5cf6]/40 bg-[#8b5cf6]/10';
                   } else if (index >= 1 && index <= 3) {
-                    cellColor = 'text-[#ff007f] border-[#ff007f]/40 bg-[#ff007f]/10';
+                    cellColor = 'text-pink-600 dark:text-[#ff007f] border-[#ff007f]/40 bg-[#ff007f]/10';
                   }
                   return (
                     <div

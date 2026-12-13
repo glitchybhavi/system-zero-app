@@ -4,16 +4,29 @@ import { Clock, Play, Pause, RotateCcw, ArrowRight, Zap, CheckCircle2 } from 'lu
 import { stepCycle, setCycleStep, resetCycle, setAutoPlaying } from './store/isaSlice';
 import { useIsaContext } from './context/IsaContext';
 
+const T3_RTL_BY_OPCODE = {
+  AND: { action: 'AC ← AC ∧ M[AR]', bus: (addr) => `ALU: AC ∧ Memory[${addr}] ➔ AC` },
+  ADD: { action: 'AC ← AC + M[AR]', bus: (addr) => `ALU: AC + Memory[${addr}] ➔ AC` },
+  LDA: { action: 'AC ← M[AR]', bus: (addr) => `MEMORY READ: Memory[${addr}] ➔ AC` },
+  STA: { action: 'M[AR] ← AC', bus: (addr) => `MEMORY WRITE: AC ➔ Memory[${addr}]` },
+  BUN: { action: 'PC ← AR', bus: (addr) => `BRANCH: AR (${addr}) ➔ PC` },
+  BSA: { action: 'M[AR] ← PC, PC ← AR + 1', bus: (addr) => `SUBROUTINE CALL: PC ➔ M[${addr}], PC ← ${addr} + 1` },
+  ISZ: { action: 'M[AR] ← M[AR] + 1; if 0 skip', bus: (addr) => `INCREMENT & CHECK: Memory[${addr}] + 1` },
+  SYS: { action: 'Execute Register / I-O Micro-op', bus: () => 'CONTROL UNIT: Register / I-O Micro-op Executed' },
+};
+
 export default function InstructionCycleSection() {
   const dispatch = useDispatch();
   const currentStep = useSelector((state) => state.isa.cycle.currentStep);
   const isAutoPlaying = useSelector((state) => state.isa.cycle.isAutoPlaying);
   const instruction = useSelector((state) => state.isa.instruction);
-  const { clockSpeed, formatRadix, displayRadix } = useIsaContext();
+  const { clockSpeed, formatRadix } = useIsaContext();
 
   const currentOpcode = instruction.opcode || 'ADD';
   const currentAddress = instruction.address || '0x08A';
+  const formattedAddress = formatRadix(currentAddress);
   const isDirect = instruction.mode === '0';
+  const t3Info = T3_RTL_BY_OPCODE[currentOpcode] || T3_RTL_BY_OPCODE.ADD;
 
   const CYCLE_STATES = [
     {
@@ -22,31 +35,35 @@ export default function InstructionCycleSection() {
       action: 'AR ← PC',
       desc: 'The Program Counter places its address onto the bus, and the Address Register latches it.',
       color: '#00f2fe',
-      busMsg: 'BUS ACTIVE: PC (0x021) ➔ AR',
+      textClass: 'text-sky-600 dark:text-[#00f2fe]',
+      busMsg: `BUS ACTIVE: PC (${formatRadix(0x021)}) ➔ AR`,
     },
     {
       step: 'T1',
       name: 'Fetch & Advance',
       action: 'IR ← M[AR], PC ← PC + 1',
-      desc: `Instruction word (${currentOpcode} ${currentAddress}) is fetched from memory at address AR into IR. PC increments to the next word.`,
+      desc: `Instruction word (${currentOpcode} ${formattedAddress}) is fetched from memory at address AR into IR. PC increments to the next word.`,
       color: '#1fd655',
-      busMsg: `BUS ACTIVE: Memory[0x021] ➔ IR (${currentOpcode} ${currentAddress}) | PC → 0x022`,
+      textClass: 'text-emerald-600 dark:text-[#1fd655]',
+      busMsg: `BUS ACTIVE: Memory[${formatRadix(0x021)}] ➔ IR (${currentOpcode} ${formattedAddress}) | PC → ${formatRadix(0x022)}`,
     },
     {
       step: 'T2',
       name: 'Decode Opcode',
       action: 'Decode IR[14-12], AR ← IR[11-0], I ← IR[15]',
-      desc: `Control Unit decodes ${currentOpcode} (Bits: ${instruction.opBin}). Operand address ${currentAddress} latched into AR. Addressing mode I = ${instruction.mode} evaluated.`,
+      desc: `Control Unit decodes ${currentOpcode} (Bits: ${instruction.opBin}). Operand address ${formattedAddress} latched into AR. Addressing mode I = ${instruction.mode} evaluated.`,
       color: '#ffcc00',
+      textClass: 'text-amber-600 dark:text-[#ffcc00]',
       busMsg: `CONTROL UNIT: Opcode ${instruction.opBin} (${currentOpcode}) Decoded | Mode I = ${instruction.mode} (${isDirect ? 'Direct' : 'Indirect'})`,
     },
     {
       step: 'T3',
-      name: 'Execute ALU',
-      action: `AC ← AC ${currentOpcode === 'ADD' ? '+' : currentOpcode === 'AND' ? '∧' : currentOpcode} M[AR]`,
-      desc: `ALU retrieves operand from Memory[${currentAddress}] and executes ${currentOpcode}. Sequence counter resets to T0.`,
+      name: 'Execute Operation',
+      action: t3Info.action,
+      desc: `Control Unit executes ${currentOpcode} targeting ${formattedAddress}. Sequence counter resets to T0.`,
       color: '#ff007f',
-      busMsg: `ALU COMPUTATION: AC (0x0014) & Memory[${currentAddress}] ➔ AC Updated`,
+      textClass: 'text-pink-600 dark:text-[#ff007f]',
+      busMsg: t3Info.bus(formattedAddress),
     },
   ];
 
@@ -81,12 +98,12 @@ export default function InstructionCycleSection() {
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#1fd655]/20 text-[#1fd655]">
+                <div className="p-2 rounded-lg bg-[#1fd655]/20 text-emerald-600 dark:text-[#1fd655]">
                   <Clock size={20} />
                 </div>
                 <h3 className="font-mono font-bold text-xl text-textMain">Instruction Cycle & Timing</h3>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1fd655]/10 text-[#1fd655] border border-[#1fd655]/20">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1fd655]/10 text-emerald-600 dark:text-[#1fd655] border border-[#1fd655]/20">
                 Clock: {clockSpeed / 1000}s
               </span>
             </div>
@@ -181,8 +198,10 @@ export default function InstructionCycleSection() {
               {CYCLE_STATES.map((state, idx) => {
                 const isActive = currentStep === idx;
                 return (
-                  <div
+                  <button
                     key={state.step}
+                    type="button"
+                    aria-pressed={isActive}
                     onClick={() => {
                       dispatch(setAutoPlaying(false));
                       dispatch(setCycleStep(idx));
@@ -203,15 +222,14 @@ export default function InstructionCycleSection() {
                     }
                   >
                     <div
-                      className="text-xs font-bold"
-                      style={{ color: isActive ? state.color : 'inherit' }}
+                      className={`text-xs font-bold ${isActive ? state.textClass : ''}`}
                     >
                       {state.step}
                     </div>
                     <div className="text-[9px] truncate text-textMuted mt-0.5">
                       {state.name.split(' ')[0]}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -220,7 +238,7 @@ export default function InstructionCycleSection() {
             <div className="w-full grid grid-cols-2 gap-3 font-mono text-xs mb-5">
               <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-1">
                 <span className="text-[10px] text-textMuted block">PROGRAM COUNTER (PC)</span>
-                <div className="text-base font-bold text-[#00f2fe]">
+                <div className="text-base font-bold text-sky-600 dark:text-[#00f2fe]">
                   {formatRadix(currentStep >= 1 ? 0x022 : 0x021)}
                 </div>
                 <div className="text-[9px] text-textMuted">
@@ -230,8 +248,8 @@ export default function InstructionCycleSection() {
 
               <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-1">
                 <span className="text-[10px] text-textMuted block">ADDRESS REG (AR)</span>
-                <div className="text-base font-bold text-[#1fd655]">
-                  {formatRadix(currentStep >= 2 ? currentAddress : currentStep >= 0 ? 0x021 : 0x000)}
+                <div className="text-base font-bold text-emerald-600 dark:text-[#1fd655]">
+                  {formatRadix(currentStep >= 2 ? currentAddress : 0x021)}
                 </div>
                 <div className="text-[9px] text-textMuted">
                   {currentStep >= 2 ? 'Latched operand addr' : 'Latched PC addr'}
@@ -240,8 +258,8 @@ export default function InstructionCycleSection() {
 
               <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-1">
                 <span className="text-[10px] text-textMuted block">INSTRUCTION REG (IR)</span>
-                <div className="text-base font-bold text-[#ffcc00]">
-                  {currentStep >= 1 ? `${currentOpcode} ${formatRadix(currentAddress)}` : '0x0000'}
+                <div className="text-base font-bold text-amber-600 dark:text-[#ffcc00]">
+                  {currentStep >= 1 ? `${currentOpcode} ${formatRadix(currentAddress)}` : formatRadix(0)}
                 </div>
                 <div className="text-[9px] text-textMuted">
                   {currentStep >= 1 ? 'Opcode + Address' : 'Idle / Flushed'}
@@ -250,7 +268,7 @@ export default function InstructionCycleSection() {
 
               <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-1">
                 <span className="text-[10px] text-textMuted block">ACCUMULATOR (AC)</span>
-                <div className="text-base font-bold text-[#ff007f]">
+                <div className="text-base font-bold text-pink-600 dark:text-[#ff007f]">
                   {formatRadix(currentStep === 3 ? 0x001A : 0x0014)}
                 </div>
                 <div className="text-[9px] text-textMuted">

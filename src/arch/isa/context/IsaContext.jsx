@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from 'react';
 
 const IsaContext = createContext();
@@ -6,7 +7,6 @@ export function IsaProvider({ children }) {
   const [activeSection, setActiveSection] = useState('format');
   const [clockSpeed, setClockSpeed] = useState(2000); // 2000ms default
   const [displayRadix, setDisplayRadix] = useState('hex'); // 'hex' | 'dec'
-  const [showInfoTips, setShowInfoTips] = useState(true);
 
   const toggleDisplayRadix = () => {
     setDisplayRadix((prev) => (prev === 'hex' ? 'dec' : 'hex'));
@@ -19,7 +19,7 @@ export function IsaProvider({ children }) {
   // Helper function to format any address or register number into current Radix
   const formatRadix = (val) => {
     if (val === undefined || val === null) return '';
-    let num = 0;
+    let num;
     if (typeof val === 'string') {
       if (val.startsWith('0x') || val.startsWith('0X')) {
         num = parseInt(val, 16);
@@ -45,8 +45,6 @@ export function IsaProvider({ children }) {
     displayRadix,
     setDisplayRadix,
     toggleDisplayRadix,
-    showInfoTips,
-    setShowInfoTips,
     toggleClockSpeed,
     formatRadix,
   };

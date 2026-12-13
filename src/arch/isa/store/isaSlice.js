@@ -1,22 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const OPCODES = [
+export const OPCODES = [
   { name: 'AND', bin: '000', desc: 'Bitwise AND memory with AC' },
   { name: 'ADD', bin: '001', desc: 'Add memory word to AC' },
   { name: 'LDA', bin: '010', desc: 'Load AC from memory' },
   { name: 'STA', bin: '011', desc: 'Store AC to memory' },
   { name: 'BUN', bin: '100', desc: 'Branch unconditionally' },
-];
-
-const DECODER_MAPPINGS = [
-  { bits: '000', out: 'D0', name: 'AND', target: 'ALU Bitwise AND Gate', desc: 'Performs AC ← AC ∧ M[AR]' },
-  { bits: '001', out: 'D1', name: 'ADD', target: 'ALU Binary Full Adder', desc: 'Performs AC ← AC + M[AR]' },
-  { bits: '010', out: 'D2', name: 'LDA', target: 'AC Load Enable Line', desc: 'Performs AC ← M[AR]' },
-  { bits: '011', out: 'D3', name: 'STA', target: 'RAM Memory Write Line', desc: 'Performs M[AR] ← AC' },
-  { bits: '100', out: 'D4', name: 'BUN', target: 'PC Branch Load Gate', desc: 'Performs PC ← AR (Unconditional jump)' },
-  { bits: '101', out: 'D5', name: 'BSA', target: 'Subroutine Return Latch', desc: 'Performs M[AR] ← PC, PC ← AR + 1' },
-  { bits: '110', out: 'D6', name: 'ISZ', target: 'Increment & Skip Comparator', desc: 'Increments M[AR], skips next cycle if zero' },
-  { bits: '111', out: 'D7', name: 'SYS', target: 'Register / I-O Control Block', desc: 'Directs register operations (CLA, CMA, HLT) or I/O' },
+  { name: 'BSA', bin: '101', desc: 'Branch and save return address' },
+  { name: 'ISZ', bin: '110', desc: 'Increment memory and skip if zero' },
+  { name: 'SYS', bin: '111', desc: 'Register / I-O system operation' },
 ];
 
 const compute16Bit = (mode, opBin, address) => {

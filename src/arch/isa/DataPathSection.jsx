@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Activity, Play, RotateCcw, CheckCircle2, ArrowDown, ArrowUp, AlertCircle } from 'lucide-react';
 import {
@@ -17,22 +17,23 @@ export default function DataPathSection() {
   );
   const { displayRadix } = useIsaContext();
 
-  // Controlled form state for direct numerical inputs
-  const [inputAc, setInputAc] = useState(acVal.toString());
-  const [inputDr, setInputDr] = useState(drVal.toString());
+  const [draftAc, setDraftAc] = useState(null);
+  const [draftDr, setDraftDr] = useState(null);
   const [formError, setFormError] = useState('');
+  const execTimerRef = useRef(null);
 
   useEffect(() => {
-    setInputAc(acVal.toString());
-  }, [acVal]);
+    return () => {
+      if (execTimerRef.current) clearTimeout(execTimerRef.current);
+    };
+  }, []);
 
-  useEffect(() => {
-    setInputDr(drVal.toString());
-  }, [drVal]);
+  const inputAc = draftAc ?? acVal.toString();
+  const inputDr = draftDr ?? drVal.toString();
 
   // Compute ALU output helper
   const computeAlu = (op, a, b) => {
-    let res = 0;
+    let res;
     let carry = false;
     switch (op) {
       case 'ADD':
@@ -79,17 +80,24 @@ export default function DataPathSection() {
     }
 
     setFormError('');
+    setDraftAc(null);
+    setDraftDr(null);
     dispatch(setDatapathOperands({ acVal: parsedAc, drVal: parsedDr }));
   };
 
   const handleExecute = () => {
+    if (execTimerRef.current) clearTimeout(execTimerRef.current);
     dispatch(setDatapathExecuting(true));
-    setTimeout(() => {
+    execTimerRef.current = setTimeout(() => {
+      setDraftAc(null);
       dispatch(commitDatapathResult(currentResult));
     }, 600);
   };
 
   const handleReset = () => {
+    if (execTimerRef.current) clearTimeout(execTimerRef.current);
+    setDraftAc(null);
+    setDraftDr(null);
     dispatch(resetDatapath());
     setFormError('');
   };
@@ -145,6 +153,7 @@ export default function DataPathSection() {
                         type="button"
                         onClick={() => {
                           const next = Math.max(0, acVal - 1);
+                          setDraftAc(null);
                           dispatch(setDatapathOperands({ acVal: next }));
                         }}
                         className="px-2 py-1 rounded border border-borderLine bg-background hover:text-textMain text-textMuted"
@@ -157,13 +166,14 @@ export default function DataPathSection() {
                         min="0"
                         max="65535"
                         value={inputAc}
-                        onChange={(e) => setInputAc(e.target.value)}
-                        className="w-full text-center py-1 rounded border border-borderLine bg-card font-bold text-[#ff007f] outline-none focus:border-primary text-xs"
+                        onChange={(e) => setDraftAc(e.target.value)}
+                        className="w-full text-center py-1 rounded border border-borderLine bg-card font-bold text-pink-600 dark:text-[#ff007f] outline-none focus:border-primary text-xs"
                       />
                       <button
                         type="button"
                         onClick={() => {
                           const next = (acVal + 1) & 0xffff;
+                          setDraftAc(null);
                           dispatch(setDatapathOperands({ acVal: next }));
                         }}
                         className="px-2 py-1 rounded border border-borderLine bg-background hover:text-textMain text-textMuted"
@@ -182,6 +192,7 @@ export default function DataPathSection() {
                         type="button"
                         onClick={() => {
                           const next = Math.max(0, drVal - 1);
+                          setDraftDr(null);
                           dispatch(setDatapathOperands({ drVal: next }));
                         }}
                         className="px-2 py-1 rounded border border-borderLine bg-background hover:text-textMain text-textMuted"
@@ -194,13 +205,14 @@ export default function DataPathSection() {
                         min="0"
                         max="65535"
                         value={inputDr}
-                        onChange={(e) => setInputDr(e.target.value)}
-                        className="w-full text-center py-1 rounded border border-borderLine bg-card font-bold text-[#00f2fe] outline-none focus:border-primary text-xs"
+                        onChange={(e) => setDraftDr(e.target.value)}
+                        className="w-full text-center py-1 rounded border border-borderLine bg-card font-bold text-sky-600 dark:text-[#00f2fe] outline-none focus:border-primary text-xs"
                       />
                       <button
                         type="button"
                         onClick={() => {
                           const next = (drVal + 1) & 0xffff;
+                          setDraftDr(null);
                           dispatch(setDatapathOperands({ drVal: next }));
                         }}
                         className="px-2 py-1 rounded border border-borderLine bg-background hover:text-textMain text-textMuted"

@@ -38,18 +38,18 @@ export default function ControlUnitSection() {
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#ffcc00]/20 text-[#ffcc00]">
+                <div className="p-2 rounded-lg bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00]">
                   <Cpu size={20} />
                 </div>
                 <h3 className="font-mono font-bold text-xl text-textMain">Control Unit & 3-to-8 Decoder</h3>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffcc00]/10 text-[#ffcc00] border border-[#ffcc00]/20">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffcc00]/10 text-amber-600 dark:text-[#ffcc00] border border-[#ffcc00]/20">
                 Redux Synchronized
               </span>
             </div>
             
             <p className="text-sm text-textMuted leading-relaxed mb-5">
-              The Control Unit turns opcode bits into real electrical trigger signals. A hardware 3-to-8 decoder reads 3 opcode bits and asserts exactly one control wire (<span className="font-mono text-[#ffcc00] font-bold">D0–D7</span>).
+              The Control Unit turns opcode bits into real electrical trigger signals. A hardware 3-to-8 decoder reads 3 opcode bits and asserts exactly one control wire (<span className="font-mono text-amber-600 dark:text-[#ffcc00] font-bold">D0–D7</span>).
             </p>
 
             <div className="bg-background/80 p-4 rounded-xl border border-borderLine space-y-4 font-mono text-xs">
@@ -65,7 +65,7 @@ export default function ControlUnitSection() {
                       onClick={() => handleToggleBit(14, b14)}
                       className={`w-full py-2 rounded-lg border font-bold text-sm transition-all ${
                         b14 === 1
-                          ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-[#ffcc00]'
+                          ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-amber-600 dark:text-[#ffcc00]'
                           : 'bg-background border-borderLine text-textMuted'
                       }`}
                     >
@@ -80,7 +80,7 @@ export default function ControlUnitSection() {
                       onClick={() => handleToggleBit(13, b13)}
                       className={`w-full py-2 rounded-lg border font-bold text-sm transition-all ${
                         b13 === 1
-                          ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-[#ffcc00]'
+                          ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-amber-600 dark:text-[#ffcc00]'
                           : 'bg-background border-borderLine text-textMuted'
                       }`}
                     >
@@ -95,7 +95,7 @@ export default function ControlUnitSection() {
                       onClick={() => handleToggleBit(12, b12)}
                       className={`w-full py-2 rounded-lg border font-bold text-sm transition-all ${
                         b12 === 1
-                          ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-[#ffcc00]'
+                          ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-amber-600 dark:text-[#ffcc00]'
                           : 'bg-background border-borderLine text-textMuted'
                       }`}
                     >
@@ -118,7 +118,7 @@ export default function ControlUnitSection() {
                         onClick={() => handleSelectOpcode(op.bits)}
                         className={`py-1 px-1.5 rounded border text-[11px] transition-all flex flex-col items-center ${
                           isSelected
-                            ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-[#ffcc00] font-bold'
+                            ? 'bg-[#ffcc00]/20 border-[#ffcc00] text-amber-600 dark:text-[#ffcc00] font-bold'
                             : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                         }`}
                       >
@@ -134,7 +134,7 @@ export default function ControlUnitSection() {
               <div className="pt-2 border-t border-borderLine space-y-1.5 text-xs">
                 <div className="flex justify-between items-center">
                   <span className="text-textMuted">Asserted Control Line:</span>
-                  <span className="text-[#ffcc00] font-bold text-sm">
+                  <span className="text-amber-600 dark:text-[#ffcc00] font-bold text-sm">
                     {activeOp.out} = 1 (HIGH)
                   </span>
                 </div>
