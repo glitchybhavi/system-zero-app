@@ -113,7 +113,7 @@ export default function MemoryAllocationSection() {
               </div>
 
               {/* Allocate Form */}
-              <form onSubmit={handleAllocate} className="space-y-3">
+              <form onSubmit={handleAllocate} noValidate className="space-y-3">
                 <MemoryFieldInput
                   id="ram-block-name"
                   label="2. Segment Name:"
