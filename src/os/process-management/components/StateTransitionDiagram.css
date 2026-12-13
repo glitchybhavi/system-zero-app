@@ -1,16 +1,16 @@
-/* State Transition Diagram Styles */
+/* State Transition Diagram Styles (Unified System Zero Theme) */
 
 .std-container {
-  background: #111827;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  padding: 24px;
-  margin: 28px 0;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  background: rgba(15, 15, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 12px 0;
+  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.5);
 }
 
 .std-header {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .std-title {
@@ -22,35 +22,36 @@
 
 .std-subtitle {
   font-size: 0.88rem;
-  color: var(--pm-text-slate);
+  color: #8b949e;
   margin: 0;
 }
 
 .std-nodes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .std-node-card {
-  background: var(--pm-panel-muted);
-  border: 2px solid rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
   padding: 14px 16px;
   position: relative;
+  min-width: 0;
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .std-node-card.is-active {
   border-color: var(--state-accent);
-  background: #111827;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.16);
   transform: translateY(-2px);
 }
 
 .std-node-card.is-target {
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.24);
 }
 
 .std-node-header {
@@ -62,12 +63,12 @@
 .std-node-title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
 .std-node-badge {
   font-size: 0.72rem;
-  color: var(--pm-text-slate-soft);
+  color: #a1a1aa;
 }
 
 .std-role-tag {
@@ -75,13 +76,13 @@
   font-size: 0.7rem;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 999px;
   display: inline-block;
 }
 
 .role-source {
-  background: rgba(148, 163, 184, 0.2);
-  color: var(--pm-text-body-alt);
+  background: rgba(161, 161, 170, 0.18);
+  color: #d4d4d8;
 }
 
 .role-target {
@@ -92,12 +93,12 @@
 /* Event selector */
 
 .std-events-bar {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .std-events-label {
   font-size: 0.75rem;
-  color: #64748b;
+  color: #8b949e;
   letter-spacing: 0.08em;
   display: block;
   margin-bottom: 10px;
@@ -110,11 +111,11 @@
 }
 
 .std-event-btn {
-  background: var(--pm-panel-muted);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--pm-text-body);
+  color: #d4d4d8;
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
@@ -122,40 +123,41 @@
 }
 
 .std-event-btn:hover {
-  background: #374151;
-  color: var(--pm-text-white);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 .std-event-btn.active {
-  background: #0284c7;
-  border-color: var(--pm-accent-sky);
+  background: linear-gradient(135deg, #4f46e5, #0284c7);
+  border-color: transparent;
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
 }
 
 /* Explanation Box */
 
 .std-explanation-box {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 8px;
+  background: rgba(9, 9, 11, 0.7);
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 12px;
   padding: 14px 18px;
 }
 
 .std-exp-badge {
   font-family: var(--font-mono, monospace);
   font-size: 0.82rem;
-  color: var(--pm-accent-sky);
+  color: #7dd3fc;
   font-weight: 700;
   margin-bottom: 6px;
 }
 
 .std-exp-text {
   font-size: 0.88rem;
-  color: #e2e8f0;
+  color: #d4d4d8;
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 /* ==========================================================================
@@ -163,27 +165,38 @@
    ========================================================================== */
 
 html.light .std-container {
-  background: #FFFFFF;
-  border-color: rgba(10, 37, 64, 0.08);
-  box-shadow: 0 4px 20px rgba(10, 37, 64, 0.05);
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+html.light .std-subtitle,
+html.light .std-events-label {
+  color: #4f566b;
 }
 
 html.light .std-node-card {
-  border-color: rgba(10, 37, 64, 0.08);
+  background: #f8fafc;
+  border-color: #e2e8f0;
 }
 
 html.light .std-node-card.is-active {
-  background: #FFFFFF;
-  border-color: #0284c7;
-  box-shadow: 0 0 16px rgba(2, 132, 199, 0.15);
+  background: #ffffff;
+  border-color: #4f46e5;
+  box-shadow: 0 0 16px rgba(79, 70, 229, 0.14);
 }
 
 html.light .std-node-title {
-  color: #0A2540;
+  color: #0f172a;
+}
+
+html.light .std-node-badge {
+  color: #64748b;
 }
 
 html.light .role-source {
-  background: rgba(10, 37, 64, 0.08);
+  background: rgba(15, 23, 42, 0.08);
+  color: #334155;
 }
 
 html.light .role-target {
@@ -192,22 +205,67 @@ html.light .role-target {
 }
 
 html.light .std-event-btn {
-  border-color: rgba(10, 37, 64, 0.12);
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 html.light .std-event-btn:hover {
-  background: #EDF2F7;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 html.light .std-event-btn.active {
-  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+  background: linear-gradient(135deg, #4f46e5, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.25);
 }
 
 html.light .std-explanation-box {
-  background: #F0F9FF;
-  border-color: rgba(2, 132, 199, 0.2);
+  background: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.22);
+}
+
+html.light .std-exp-badge {
+  color: #0369a1;
 }
 
 html.light .std-exp-text {
   color: #334155;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .std-container {
+    padding: 14px;
+    border-radius: 12px;
+    margin: 6px 0;
+  }
+
+  .std-nodes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .std-node-card {
+    padding: 10px 12px;
+  }
+
+  .std-event-btn {
+    min-height: 40px;
+    flex: 1 1 calc(50% - 4px);
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .std-explanation-box {
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .std-nodes-grid {
+    grid-template-columns: 1fr;
+  }
 }

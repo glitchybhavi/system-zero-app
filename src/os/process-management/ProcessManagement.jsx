@@ -54,7 +54,7 @@ export default function ProcessManagement() {
 
   return (
     <ProgressProvider>
-      <div className={`${rootClass} ${theme || 'dark'}`}>
+      <div className={`${rootClass} pm-module-root ${theme || 'dark'}`}>
         <a className="pm-skip-link" href="#pm-main-content">
           Skip to main content
         </a>

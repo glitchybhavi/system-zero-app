@@ -1,12 +1,13 @@
-/* In-line Subtopic Checkpoint Form Styling */
+/* In-line Subtopic Checkpoint Form Styling (Unified System Zero Theme) */
 
 .subtopic-quiz-wrapper {
-  margin: 36px 0 24px 0;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  margin: 8px 0 4px 0;
+  background: rgba(15, 15, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
@@ -16,7 +17,7 @@
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   padding-bottom: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -25,22 +26,24 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .subtopic-quiz-badge {
   font-family: monospace;
   font-size: 0.72rem;
   letter-spacing: 0.06em;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.25);
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 999px;
   width: fit-content;
 }
 
 .subtopic-quiz-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--pm-text-white);
 }
@@ -48,24 +51,24 @@
 .subtopic-quiz-desc {
   margin: 0;
   font-size: 0.86rem;
-  color: var(--pm-text-slate);
+  color: #8b949e;
 }
 
 .subtopic-score-pill {
   font-family: monospace;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
   padding: 5px 12px;
-  border-radius: 20px;
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.15);
+  color: #c7d2fe;
+  border: 1px solid rgba(129, 140, 248, 0.35);
 }
 
 .subtopic-quiz-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 /* Ensure options strictly stack vertically one under one */
@@ -92,15 +95,16 @@
   color: #fde68a;
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
 }
 
 .subtopic-submit-row {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
 }
 
 .subtopic-submit-btn,
@@ -109,31 +113,32 @@
   font-size: 0.9rem;
   font-weight: 600;
   padding: 10px 20px;
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
   border: none;
 }
 
 .subtopic-submit-btn {
-  background: linear-gradient(135deg, #0284c7, #2563eb);
+  background: linear-gradient(135deg, #4f46e5, #0284c7);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
 }
 
 .subtopic-submit-btn:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
 .subtopic-retry-btn {
-  background: var(--pm-glass-btn);
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .subtopic-retry-btn:hover {
-  background: var(--pm-glass-btn-hover);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 /* ==========================================================================
@@ -141,22 +146,63 @@
    ========================================================================== */
 
 html.light .subtopic-quiz-wrapper {
-  background: #FFFFFF;
-  border-color: rgba(2, 132, 199, 0.25);
-  box-shadow: 0 4px 20px rgba(10, 37, 64, 0.06);
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
 }
 
 html.light .subtopic-quiz-header {
-  border-bottom-color: rgba(10, 37, 64, 0.08);
+  border-bottom-color: #e2e8f0;
+}
+
+html.light .subtopic-quiz-badge {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.22);
+}
+
+html.light .subtopic-quiz-desc {
+  color: #4f566b;
+}
+
+html.light .subtopic-score-pill {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.1);
+  border-color: rgba(79, 70, 229, 0.25);
 }
 
 html.light .subtopic-retry-btn {
-  color: #0A2540;
-  border-color: rgba(10, 37, 64, 0.15);
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
 }
 
 html.light .subtopic-validation-msg {
   color: #92400e;
-  background: #FEF3C7;
-  border-color: #FCD34D;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .subtopic-quiz-wrapper {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .subtopic-quiz-title {
+    font-size: 1rem;
+  }
+
+  .subtopic-submit-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .subtopic-submit-btn,
+  .subtopic-retry-btn {
+    width: 100%;
+    min-height: 44px;
+    text-align: center;
+  }
 }

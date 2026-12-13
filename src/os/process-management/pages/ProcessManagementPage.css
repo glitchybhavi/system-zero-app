@@ -114,6 +114,51 @@
   align-items: flex-end;
 }
 
+.pm-sandbox-nav-row {
+  display: none;
+}
+
+.pm-sandbox-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.pm-sandbox-back-btn {
+  color: #d4d4d8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pm-sandbox-back-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pm-sandbox-exam-btn {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.32);
+}
+
+.pm-sandbox-exam-btn:hover {
+  background: rgba(99, 102, 241, 0.24);
+  transform: translateY(-1px);
+}
+
 .pm-toast-banner {
   position: fixed;
   bottom: 24px;
@@ -150,6 +195,24 @@
   .pm-page-root.light {
     background-color: transparent;
   }
+
+  .pm-sandbox-nav-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 0 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  html.light .pm-sandbox-nav-row {
+    border-bottom-color: #e2e8f0;
+  }
+
+  /* Avoid repeating Theory link since Return to Theory Notes is right above */
+  .pm-prev-next .pm-nav-side:first-child {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -180,7 +243,52 @@
     align-items: flex-start;
   }
 
-  .pm-toast-banner {
+  .pm-sandbox-nav-row {
+  display: none;
+}
+
+.pm-sandbox-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.pm-sandbox-back-btn {
+  color: #d4d4d8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pm-sandbox-back-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pm-sandbox-exam-btn {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.32);
+}
+
+.pm-sandbox-exam-btn:hover {
+  background: rgba(99, 102, 241, 0.24);
+  transform: translateY(-1px);
+}
+
+.pm-toast-banner {
     left: 16px;
     right: 16px;
     bottom: 16px;
@@ -228,4 +336,28 @@ html.light .pm-nav-card:hover {
 
 html.light .pm-nav-badge {
   background-color: rgba(10, 37, 64, 0.06);
+}
+
+html.light .pm-sandbox-back-btn {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+html.light .pm-sandbox-back-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+html.light .pm-sandbox-exam-btn {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.28);
+}
+
+html.light .pm-sandbox-exam-btn:hover {
+  background: rgba(79, 70, 229, 0.14);
+  border-color: #4f46e5;
 }
