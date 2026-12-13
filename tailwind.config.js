@@ -19,7 +19,10 @@ export default {
       fontFamily: {
         sans: ['"Inter"', 'system-ui', 'sans-serif'],
         mono: ['"Fira Code"', '"Courier New"', 'monospace'],
-      }
+      },
+      gridTemplateColumns: {
+        16: 'repeat(16, minmax(0, 1fr))',
+      },
     },
   },
   plugins: [],
