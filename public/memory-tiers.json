@@ -1,0 +1,93 @@
+[
+  {
+    "id": "registers",
+    "tier": "01",
+    "name": "CPU Registers",
+    "category": "Volatile",
+    "latencyNs": 0.3,
+    "capacityLabel": "< 1 KB",
+    "capacityBytes": 512,
+    "bandwidthGbps": 2000,
+    "costPerGb": "Integrated on die",
+    "managedBy": "Compiler / ISA",
+    "role": "Holds active ALU operands, PC, IR, and intermediate words directly inside the core."
+  },
+  {
+    "id": "l1-cache",
+    "tier": "02",
+    "name": "L1 Cache (SRAM)",
+    "category": "Volatile",
+    "latencyNs": 1,
+    "capacityLabel": "32 - 64 KB",
+    "capacityBytes": 65536,
+    "bandwidthGbps": 900,
+    "costPerGb": "$500+",
+    "managedBy": "Hardware Controller",
+    "role": "Split I-Cache and D-Cache per core for single-to-few-cycle instruction and data hits."
+  },
+  {
+    "id": "l2-cache",
+    "tier": "03",
+    "name": "L2 Cache (SRAM)",
+    "category": "Volatile",
+    "latencyNs": 4,
+    "capacityLabel": "256 KB - 2 MB",
+    "capacityBytes": 1048576,
+    "bandwidthGbps": 350,
+    "costPerGb": "$150+",
+    "managedBy": "Hardware Controller",
+    "role": "Unified per-core cache catching L1 misses before touching slower main memory buses."
+  },
+  {
+    "id": "l3-cache",
+    "tier": "04",
+    "name": "L3 Shared Cache",
+    "category": "Volatile",
+    "latencyNs": 14,
+    "capacityLabel": "8 - 64 MB",
+    "capacityBytes": 33554432,
+    "bandwidthGbps": 160,
+    "costPerGb": "$40+",
+    "managedBy": "Hardware Controller",
+    "role": "Shared last-level on-chip SRAM pool maintaining coherence across CPU cores."
+  },
+  {
+    "id": "ram",
+    "tier": "05",
+    "name": "Main Memory (DRAM)",
+    "category": "Volatile",
+    "latencyNs": 65,
+    "capacityLabel": "8 - 64 GB",
+    "capacityBytes": 17179869184,
+    "bandwidthGbps": 50,
+    "costPerGb": "$3.50",
+    "managedBy": "OS + MMU",
+    "role": "Holds active process address spaces, page tables, and heap/stack segments."
+  },
+  {
+    "id": "nvme-ssd",
+    "tier": "06",
+    "name": "NVMe SSD (Flash)",
+    "category": "Non-Volatile",
+    "latencyNs": 80000,
+    "capacityLabel": "512 GB - 4 TB",
+    "capacityBytes": 1099511627776,
+    "bandwidthGbps": 7,
+    "costPerGb": "$0.08",
+    "managedBy": "OS Block Layer",
+    "role": "Persistent solid-state storage serving swap pages and file system blocks."
+  },
+  {
+    "id": "hdd",
+    "tier": "07",
+    "name": "Magnetic Disk (HDD)",
+    "category": "Non-Volatile",
+    "latencyNs": 8000000,
+    "capacityLabel": "1 - 20 TB",
+    "capacityBytes": 4398046511104,
+    "bandwidthGbps": 0.25,
+    "costPerGb": "$0.02",
+    "managedBy": "OS Disk Scheduler",
+    "role": "High-capacity mechanical platters limited by seek delay and rotational latency."
+  }
+]
