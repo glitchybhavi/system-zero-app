@@ -13,7 +13,9 @@ export function useSimulationClock({
   const [tickCount, setTickCount] = useState(0);
 
   const onTickRef = useRef(onTick);
-  onTickRef.current = onTick;
+  useEffect(() => {
+    onTickRef.current = onTick;
+  }, [onTick]);
 
   const play = useCallback(() => setIsRunning(true), []);
   const pause = useCallback(() => setIsRunning(false), []);

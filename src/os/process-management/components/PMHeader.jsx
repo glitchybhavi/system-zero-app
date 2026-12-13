@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import PMAccessibilityToolbar from './PMAccessibilityToolbar';
 
 // checks the current URL using useLocation()
 // It changes its category and title for the sandbox and exam routes
@@ -47,6 +48,7 @@ export default function PMHeader() {
           )}
         </div>
       </div>
+      <PMAccessibilityToolbar />
     </header>
   );
 }

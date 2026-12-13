@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { recordExamResult, resetExamResult } from '../store/processSlice';
 import QuizQuestion from './QuizQuestion';
@@ -11,8 +11,8 @@ import './KnowledgeQuiz.css';
 export default function KnowledgeQuiz() {
   const dispatch = useDispatch();
   // 5. Consuming API & Async State
-  const [questions, setQuestions] = useState(COLLECTIVE_FINAL_EXAM);
-  const [isLoading, setIsLoading] = useState(false);
+  const [questions, setQuestions] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
 
   // 1. Form State (tracks user answers as { q1: 'b', q2: 'a' })
@@ -31,33 +31,47 @@ export default function KnowledgeQuiz() {
   const { completedModules, markModuleCompleted } = useProgress();
   const isModuleDone = Boolean(completedModules?.['process-management']);
 
-  // Fetch quiz questions asynchronously on component mount
-  const fetchQuestions = () => {
-    fetch('/quiz-data.json')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to load quiz questions.');
-        }
-        return response.json();
-      })
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setQuestions(data);
-        } else {
-          setQuestions(COLLECTIVE_FINAL_EXAM);
-        }
-        setIsLoading(false);
-      })
-      .catch((err) => {
-        setQuestions(COLLECTIVE_FINAL_EXAM);
-        setFetchError(null);
-        setIsLoading(false);
-      });
+  // Fetch quiz questions asynchronously via REST API
+  const loadQuizData = useCallback(async (signal) => {
+    const response = await fetch('/quiz-data.json', { signal });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: Failed to load quiz questions.`);
+    }
+    const data = await response.json();
+    if (Array.isArray(data) && data.length > 0) {
+      return data;
+    }
+    return COLLECTIVE_FINAL_EXAM;
+  }, []);
+
+  const fetchQuestions = async () => {
+    setIsLoading(true);
+    setFetchError(null);
+    try {
+      const data = await loadQuizData();
+      setQuestions(data);
+    } catch (err) {
+      setFetchError(err.message || 'Unable to load quiz questions.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
-    fetchQuestions();
-  }, []);
+    const controller = new AbortController();
+    loadQuizData(controller.signal)
+      .then((data) => {
+        setQuestions(data);
+        setFetchError(null);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        setFetchError(err.message || 'Unable to load quiz questions.');
+        setIsLoading(false);
+      });
+    return () => controller.abort();
+  }, [loadQuizData]);
 
   // Update answer selection for a specific question
   const handleSelectOption = (questionId, optionId) => {
@@ -193,16 +207,34 @@ export default function KnowledgeQuiz() {
       )}
 
       {fetchError && !isLoading && (
-        <div className="quiz-error-box">
+        <div className="quiz-error-box" role="alert">
           <p>⚠️ {fetchError}</p>
-          <button type="button" className="quiz-retry-btn" onClick={fetchQuestions}>
-            Retry Fetching
-          </button>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button type="button" className="quiz-retry-btn" onClick={fetchQuestions}>
+              Retry Fetching
+            </button>
+            <button
+              type="button"
+              className="quiz-retry-btn"
+              onClick={() => {
+                setQuestions(COLLECTIVE_FINAL_EXAM);
+                setFetchError(null);
+              }}
+            >
+              Load Offline Questions
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!isLoading && !fetchError && questions.length === 0 && (
+        <div className="quiz-error-box" role="status">
+          <p>No diagnostic questions available right now.</p>
         </div>
       )}
 
       {/* 1. Main Form with Reusable QuizQuestion Components */}
-      {!isLoading && !fetchError && (
+      {!isLoading && !fetchError && questions.length > 0 && (
         <form onSubmit={handleFormSubmit} className="quiz-form">
           {questions.map((question, index) => (
             <QuizQuestion

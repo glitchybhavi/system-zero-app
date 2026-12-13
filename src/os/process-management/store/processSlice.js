@@ -16,7 +16,23 @@ const loadSavedState = () => {
   };
 };
 
-const initialState = loadSavedState();
+const defaultAccessibility = {
+  fontScale: 0, // -2 to +3
+  contrastMode: 'default', // 'default' | 'high-contrast' | 'grayscale' | 'inverted'
+  highlightLinks: false,
+  textSpacing: false,
+  bigCursor: false,
+  reducedMotion: false,
+  speechEnabled: false,
+  announcement: '',
+};
+
+const savedExam = loadSavedState();
+
+const initialState = {
+  ...savedExam,
+  accessibility: defaultAccessibility,
+};
 
 export const processSlice = createSlice({
   name: 'processManagement',
@@ -30,8 +46,18 @@ export const processSlice = createSlice({
       state.isExamPassed = Boolean(isPassed);
       state.lastAttemptAt = new Date().toLocaleTimeString();
       try {
-        localStorage.setItem('systemzero_exam_state', JSON.stringify(state));
-      } catch {}
+        localStorage.setItem(
+          'systemzero_exam_state',
+          JSON.stringify({
+            examScore: state.examScore,
+            totalQuestions: state.totalQuestions,
+            isExamPassed: state.isExamPassed,
+            lastAttemptAt: state.lastAttemptAt,
+          })
+        );
+      } catch {
+        // ignore storage quota / privacy errors
+      }
     },
     resetExamResult: (state) => {
       state.examScore = null;
@@ -39,10 +65,65 @@ export const processSlice = createSlice({
       state.lastAttemptAt = null;
       try {
         localStorage.removeItem('systemzero_exam_state');
-      } catch {}
+      } catch {
+        // ignore storage errors
+      }
+    },
+    // mygov.in-style Accessibility reducers
+    increaseFont: (state) => {
+      if (state.accessibility.fontScale < 3) {
+        state.accessibility.fontScale += 1;
+      }
+    },
+    decreaseFont: (state) => {
+      if (state.accessibility.fontScale > -2) {
+        state.accessibility.fontScale -= 1;
+      }
+    },
+    resetFont: (state) => {
+      state.accessibility.fontScale = 0;
+    },
+    setContrastMode: (state, action) => {
+      state.accessibility.contrastMode = action.payload;
+    },
+    toggleHighlightLinks: (state) => {
+      state.accessibility.highlightLinks = !state.accessibility.highlightLinks;
+    },
+    toggleTextSpacing: (state) => {
+      state.accessibility.textSpacing = !state.accessibility.textSpacing;
+    },
+    toggleBigCursor: (state) => {
+      state.accessibility.bigCursor = !state.accessibility.bigCursor;
+    },
+    toggleReducedMotion: (state) => {
+      state.accessibility.reducedMotion = !state.accessibility.reducedMotion;
+    },
+    toggleSpeech: (state) => {
+      state.accessibility.speechEnabled = !state.accessibility.speechEnabled;
+    },
+    setA11yAnnouncement: (state, action) => {
+      state.accessibility.announcement = action.payload;
+    },
+    resetAccessibility: (state) => {
+      state.accessibility = { ...defaultAccessibility };
     },
   },
 });
 
-export const { recordExamResult, resetExamResult } = processSlice.actions;
+export const {
+  recordExamResult,
+  resetExamResult,
+  increaseFont,
+  decreaseFont,
+  resetFont,
+  setContrastMode,
+  toggleHighlightLinks,
+  toggleTextSpacing,
+  toggleBigCursor,
+  toggleReducedMotion,
+  toggleSpeech,
+  setA11yAnnouncement,
+  resetAccessibility,
+} = processSlice.actions;
+
 export default processSlice.reducer;
