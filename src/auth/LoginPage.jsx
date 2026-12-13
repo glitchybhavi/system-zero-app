@@ -23,9 +23,9 @@ export default function LoginPage() {
     <div className="min-h-screen bg-background text-textMain flex flex-col justify-between">
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center pt-24 pb-16 px-4">
+      <main className="flex-1 flex items-center justify-center pt-20 pb-10 px-3 sm:pt-24 sm:pb-16 sm:px-4">
         <div className="w-full max-w-md">
-          <div className="rounded-2xl bg-card border border-borderLine shadow-lg p-2">
+          <div className="rounded-2xl bg-card border border-borderLine shadow-lg p-1 sm:p-2">
             {user ? (
               <div className="p-8 text-center">
                 <div className="w-14 h-14 mx-auto rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center text-lg font-bold mb-3">

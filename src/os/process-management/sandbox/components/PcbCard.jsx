@@ -171,7 +171,15 @@ export default function PcbCard({ process, isSelected }) {
             setShowDetails(!showDetails);
           }}
         >
-          {showDetails ? 'Hide technical details ▴' : 'Show technical details (PC, registers, memory) ▾'}
+          {showDetails ? (
+            'Hide technical details ▴'
+          ) : (
+            <>
+              Show technical details
+              <span className="tech-toggle-hint"> (PC, registers, memory)</span>
+              {' ▾'}
+            </>
+          )}
         </button>
 
         {showDetails && (

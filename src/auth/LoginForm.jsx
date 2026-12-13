@@ -170,7 +170,7 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
     <div className="auth-card-inner">
       {/* Header */}
       <div className="auth-header">
-        <h2 className="auth-title">
+        <h2 id="auth-modal-title" className="auth-title">
           {mode === 'login' ? 'Welcome back' : 'Create an account'}
         </h2>
         <p className="auth-subtitle">
@@ -403,21 +403,20 @@ export default function LoginForm({ initialMode = 'login', onSuccess }) {
 
       {/* Subtle Demo Quick Fill (Clean, understated helper for presentation) */}
       {mode === 'login' && (
-        <div className="mt-4 pt-4 border-t border-borderLine/50 flex items-center justify-between text-xs text-textMuted">
-          <span>Demo account:</span>
-          <div className="flex gap-2">
+        <div className="auth-demo-row">
+          <span className="auth-demo-row-label">Demo account</span>
+          <div className="auth-demo-row-actions">
             <button
               type="button"
               onClick={() => handleQuickFill('student@systemzero.io', 'Password123!')}
-              className="text-primary hover:underline font-mono"
+              className="auth-demo-pill"
             >
               student
             </button>
-            <span>·</span>
             <button
               type="button"
               onClick={() => handleQuickFill('admin@systemzero.io', 'AdminPassword1!')}
-              className="text-primary hover:underline font-mono"
+              className="auth-demo-pill"
             >
               admin
             </button>

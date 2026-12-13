@@ -2,6 +2,7 @@ import "../styles/ProcessSyncHub.css";
 import { Fragment, useState, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
+  ArrowLeft,
   ArrowRight,
   Search,
   X,
@@ -483,6 +484,26 @@ export default function ProcessSyncHub() {
         )}
 
         {sectionsContent}
+
+        {!loading && !error && visibleTopics.some((t) => t.id === "conclusion") && (
+          <nav className="theory-module-nav" aria-label="Module navigation">
+            <Link to="/learn/process-management" className="theory-module-btn theory-module-btn-prev">
+              <ArrowLeft size={18} className="theory-module-btn-icon" />
+              <span className="theory-module-btn-text">
+                <span className="theory-module-btn-kicker">Previous Module</span>
+                <span className="theory-module-btn-title">Process Management</span>
+              </span>
+            </Link>
+
+            <Link to="/os/disk" className="theory-module-btn theory-module-btn-next">
+              <span className="theory-module-btn-text">
+                <span className="theory-module-btn-kicker">Next Module</span>
+                <span className="theory-module-btn-title">Disk Scheduling</span>
+              </span>
+              <ArrowRight size={18} className="theory-module-btn-icon" />
+            </Link>
+          </nav>
+        )}
 
         {paginationComponent}
       </article>

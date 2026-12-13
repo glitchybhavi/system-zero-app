@@ -629,6 +629,87 @@ html.light .psync-hub {
   display: none;
 }
 
+.psync-hub .theory-module-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.psync-hub .theory-module-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--hub-surface-card);
+  border: 1px solid var(--hub-border-med);
+  border-radius: 18px;
+  color: #e4e4e7;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.psync-hub .theory-module-btn-prev {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.psync-hub .theory-module-btn-next {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.psync-hub .theory-module-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(28, 28, 33, 0.96);
+  color: #ffffff;
+  box-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.6);
+}
+
+.psync-hub .theory-module-btn-icon {
+  flex-shrink: 0;
+  color: var(--hub-text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.psync-hub .theory-module-btn-prev:hover .theory-module-btn-icon {
+  transform: translateX(-3px);
+  color: #ffffff;
+}
+
+.psync-hub .theory-module-btn-next:hover .theory-module-btn-icon {
+  transform: translateX(3px);
+  color: #ffffff;
+}
+
+.psync-hub .theory-module-btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.psync-hub .theory-module-btn-kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hub-text-muted);
+}
+
+.psync-hub .theory-module-btn-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #f4f4f5;
+  line-height: 1.25;
+}
+
 html.light .psync-hub {
   background-color: var(--bg, #F6F9FC);
   color: #0F172A;
@@ -803,6 +884,28 @@ html.light .psync-hub .theory-page-btn.active {
   background: rgba(93, 95, 239, 0.1);
   border-color: #5D5FEF;
   color: #5D5FEF;
+}
+
+html.light .psync-hub .theory-module-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(10, 37, 64, 0.12);
+  color: #0A2540;
+  box-shadow: 0 8px 24px -6px rgba(10, 37, 64, 0.08), inset 0 1px 0 #FFFFFF;
+}
+
+html.light .psync-hub .theory-module-btn:hover {
+  background: #FFFFFF;
+  border-color: #4F46E5;
+  color: #0A2540;
+  box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.16);
+}
+
+html.light .psync-hub .theory-module-btn-title {
+  color: #0A2540;
+}
+
+html.light .psync-hub .theory-module-btn:hover .theory-module-btn-icon {
+  color: #4F46E5;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1121,6 +1224,22 @@ html.light .psync-hub .theory-page-btn.active {
     min-height: 44px;
     font-size: 14px;
     padding: 0.5rem 0.9rem;
+  }
+
+  .psync-hub .theory-module-nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .psync-hub .theory-module-btn {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    min-height: 54px;
+  }
+
+  .psync-hub .theory-module-btn-next {
+    justify-content: space-between;
+    text-align: left;
   }
 }
 

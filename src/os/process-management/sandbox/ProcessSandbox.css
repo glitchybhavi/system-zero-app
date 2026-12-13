@@ -10,6 +10,8 @@
   min-height: 100vh;
   padding: 120px 36px 100px;
   max-width: 1560px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
   font-family: var(--font-body);
 }
@@ -43,6 +45,40 @@
   flex-direction: column;
   gap: 8px;
   max-width: 680px;
+  min-width: 0;
+}
+
+.sandbox-quick-links {
+  margin-bottom: 8px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sandbox-quick-link {
+  font-size: 0.85rem;
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  transition: var(--transition-fast);
+}
+
+.sandbox-quick-link-theory {
+  color: #38bdf8;
+  padding: 4px 10px;
+  background-color: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.sandbox-quick-link-exam {
+  color: #10b981;
+  padding: 4px 12px;
+  background-color: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .kernel-pill {
@@ -103,7 +139,7 @@
 
 .sandbox-controls-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 32px;
 }
 
@@ -129,6 +165,7 @@
 .clock-btn-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -153,6 +190,10 @@
   background-color: var(--pm-accent-green);
   color: #FFFFFF;
   border-color: #3FA66B;
+}
+
+.clock-reset-mobile {
+  display: none;
 }
 
 .speed-pills {
@@ -228,6 +269,10 @@
   gap: 6px;
   font-size: 13px;
   white-space: nowrap;
+}
+
+.quantum-slider-group .quantum-label-row {
+  margin-bottom: 0;
 }
 
 .quantum-val {
@@ -357,17 +402,19 @@
 
 .sandbox-scheduler-layout {
   display: grid;
-  grid-template-columns: minmax(380px, 1fr) minmax(440px, 1.25fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 32px;
   align-items: flex-start;
   margin-bottom: 48px;
 }
 
-@media (max-width: 1080px) {
-  .sandbox-scheduler-layout {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
+.sandbox-mobile-tabs {
+  display: none;
+}
+
+.sandbox-slot {
+  width: 100%;
+  min-width: 0;
 }
 
 .sandbox-fullwidth-tab {
@@ -382,6 +429,7 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  min-width: 0;
 }
 
 /* ==========================================================================
@@ -512,6 +560,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
@@ -594,6 +644,7 @@
 
 .form-range-slider {
   flex: 1;
+  min-width: 0;
   height: 6px;
   border-radius: 4px;
   background: #242C30;
@@ -604,6 +655,7 @@
 
 .slider-val-box {
   min-width: 65px;
+  flex-shrink: 0;
   padding: 4px 8px;
   background: #14181A;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -899,6 +951,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
@@ -932,6 +986,8 @@
 .quantum-label-row {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 12px;
   color: var(--pm-text-muted);
   margin-bottom: 6px;
@@ -1103,13 +1159,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
 .pcb-title-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
 }
 
 .pcb-pid-badge {
@@ -1123,6 +1183,7 @@
   font-weight: 700;
   color: var(--pm-text-white);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .pcb-state-caption {
@@ -1138,6 +1199,8 @@
 .pcb-progress-labels {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 12px;
   color: var(--pm-text-muted);
   margin-bottom: 6px;
@@ -1277,6 +1340,7 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--pm-text-white);
+  overflow-wrap: anywhere;
 }
 
 .tech-sub-caption {
@@ -1621,12 +1685,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   margin-bottom: 6px;
 }
 
 .slot-pid-wrap {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1655,12 +1722,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
 }
 
 .slot-name {
   font-size: 14px;
   font-weight: 600;
   color: #D9DBD4;
+  overflow-wrap: anywhere;
+}
+
+.slot-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--pm-text-muted);
 }
 
 .slot-burst {
@@ -1759,13 +1838,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   margin-bottom: 12px;
 }
 
 .wait-pid-title {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .wait-state-dot {
@@ -1779,6 +1862,7 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--pm-text-white);
+  overflow-wrap: anywhere;
 }
 
 .wait-reason-badge {
@@ -1793,7 +1877,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   font-size: 12px;
+}
+
+.wait-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .wake-action-btn {
@@ -1811,6 +1904,24 @@
 .wake-action-btn:hover {
   background-color: rgba(63, 166, 107, 0.2);
   border-color: #3FA66B;
+}
+
+.kill-action-btn {
+  background-color: #242C30;
+  border: 1px solid rgba(217, 83, 79, 0.35);
+  color: #f87171;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kill-action-btn:hover {
+  background-color: #D9534F;
+  border-color: #D9534F;
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
@@ -2578,4 +2689,518 @@ html.light .pcb-tech-details-drawer {
 html.light .reg-mini-boxes {
   background-color: #F1F5F9;
   border: 1px solid rgba(10, 37, 64, 0.08);
+}
+
+html.light .kill-action-btn {
+  background-color: #FEF2F2;
+  border-color: rgba(220, 38, 38, 0.3);
+  color: #dc2626;
+}
+
+html.light .kill-action-btn:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #FFFFFF;
+}
+
+html.light .sandbox-mobile-tabs {
+  background-color: #FFFFFF;
+  border-color: rgba(10, 37, 64, 0.1);
+  box-shadow: 0 2px 10px rgba(10, 37, 64, 0.05);
+}
+
+html.light .sandbox-mobile-tab-btn.is-active {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  color: #FFFFFF;
+}
+
+html.light .sandbox-mobile-tab-btn.is-active .sandbox-mobile-tab-badge {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN & MOBILE OPTIMIZATION
+   Desktop (> 1080px) keeps the original 2-column layout intact.
+   ========================================================================== */
+
+/* Tablet & Single-Column Workspace: keep live CPU slot on top + quick view tabs */
+@media (max-width: 1080px) {
+  .process-sandbox-root {
+    padding: 24px 20px 48px;
+  }
+
+  .sandbox-header-bar {
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+
+  .sandbox-scheduler-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+
+  /* Flatten left/right column wrappers so CSS order can place CPU Core first */
+  .sandbox-col-left,
+  .sandbox-col-right {
+    display: contents;
+  }
+
+  .sandbox-slot-cpu {
+    order: 1;
+  }
+
+  .sandbox-mobile-tabs {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    background-color: #1D2326;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    padding: 6px;
+  }
+
+  .sandbox-mobile-tab-btn {
+    min-height: 42px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--pm-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: var(--transition-fast);
+  }
+
+  .sandbox-mobile-tab-btn.is-active {
+    background-color: #14181A;
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .sandbox-mobile-tab-badge {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--pm-text-muted);
+  }
+
+  .sandbox-mobile-tab-btn.is-active .sandbox-mobile-tab-badge {
+    background-color: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+  }
+
+  .sandbox-slot-pcb {
+    order: 3;
+  }
+
+  .sandbox-slot-spawner {
+    order: 4;
+  }
+
+  .sandbox-slot-ready {
+    order: 5;
+  }
+
+  .sandbox-slot-wait {
+    order: 6;
+  }
+
+  .sandbox-scheduler-layout[data-mobile-tab="pcb"] .sandbox-slot-spawner,
+  .sandbox-scheduler-layout[data-mobile-tab="pcb"] .sandbox-slot-ready,
+  .sandbox-scheduler-layout[data-mobile-tab="pcb"] .sandbox-slot-wait {
+    display: none;
+  }
+
+  .sandbox-scheduler-layout[data-mobile-tab="queues"] .sandbox-slot-spawner,
+  .sandbox-scheduler-layout[data-mobile-tab="queues"] .sandbox-slot-pcb {
+    display: none;
+  }
+
+  .sandbox-scheduler-layout[data-mobile-tab="spawn"] .sandbox-slot-pcb,
+  .sandbox-scheduler-layout[data-mobile-tab="spawn"] .sandbox-slot-ready,
+  .sandbox-scheduler-layout[data-mobile-tab="spawn"] .sandbox-slot-wait {
+    display: none;
+  }
+}
+
+/* Remove nested box seam against mobile page-wrapper background */
+@media (max-width: 900px) {
+  .process-sandbox-root,
+  html.light .process-sandbox-root,
+  .process-sandbox-root.light {
+    background-color: transparent;
+  }
+}
+
+/* Small Tablets & Large Phones */
+@media (max-width: 768px) {
+  .process-sandbox-root {
+    padding: 8px 0 28px;
+    min-height: auto;
+  }
+
+  /* Hide duplicate Theory/Exam links on mobile; top nav strip already provides them */
+  .sandbox-quick-links {
+    display: none;
+  }
+
+  .sandbox-header-bar {
+    padding: 18px 16px;
+    margin-bottom: 16px;
+  }
+
+  .header-brand-row {
+    gap: 14px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+
+  .sandbox-main-title {
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+  }
+
+  .header-description {
+    font-size: 13.5px;
+  }
+
+  .sandbox-controls-strip {
+    gap: 18px;
+  }
+
+  .sandbox-panel {
+    padding: 18px 16px;
+  }
+
+  .panel-header {
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .panel-title {
+    font-size: 18px;
+  }
+
+  .panel-caption {
+    font-size: 13px;
+  }
+
+  /* 16px font size prevents iOS Safari zoom on input focus */
+  .form-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .running-process-display {
+    padding: 16px;
+  }
+
+  .running-name {
+    font-size: 16px;
+  }
+
+  .pcb-card {
+    padding: 16px;
+  }
+
+  .pcb-name {
+    font-size: 15.5px;
+  }
+
+  .reg-mini-boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones (320px - 600px) */
+@media (max-width: 600px) {
+  .sandbox-header-bar {
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .header-brand-row {
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .header-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .stat-pill {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+  }
+
+  .stat-val {
+    font-size: 14px;
+  }
+
+  .sandbox-controls-strip {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .control-caption {
+    display: none;
+  }
+
+  /* Use compact reset icon inside clock row instead of a full separate Reset section */
+  .actions-controls {
+    display: none;
+  }
+
+  .clock-btn-row {
+    gap: 8px;
+  }
+
+  .clock-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .clock-reset-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .speed-pills {
+    width: 100%;
+  }
+
+  .speed-pill {
+    flex: 1;
+    min-height: 36px;
+  }
+
+  .algo-btn {
+    min-height: 38px;
+    padding: 7px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .quantum-slider-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .sandbox-mobile-tabs {
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .sandbox-mobile-tab-btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    font-size: 12px;
+    min-height: 46px;
+  }
+
+  .sandbox-mobile-tab-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+
+  .queue-count-badge {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .process-type-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .process-type-chip {
+    justify-content: center;
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .form-actions-row {
+    flex-wrap: wrap;
+  }
+
+  .spawn-submit-btn,
+  .form-reset-btn {
+    min-height: 44px;
+    padding: 11px 14px;
+  }
+
+  .spawn-submit-btn {
+    font-size: 13.5px;
+  }
+
+  /* 2-col touch grid for CPU Running actions: Complete on top, Block & Kill below */
+  .running-actions-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .running-actions-row .action-btn-with-caption:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .running-action-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  /* 2-col touch grid for PCB actions: Block/Wake & Complete on top, Kill separated below */
+  .pcb-actions-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pcb-actions-row .action-btn-with-caption:last-child,
+  .pcb-actions-row .terminated-label {
+    grid-column: 1 / -1;
+  }
+
+  .pcb-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  /* Hide verbose action captions on phones so cards stay compact and crisp */
+  .running-actions-row .action-caption,
+  .pcb-actions-row .action-caption {
+    display: none;
+  }
+
+  .slot-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .slot-action-btn {
+    min-height: 38px;
+    padding: 7px 4px;
+    font-size: 11.5px;
+  }
+
+  .wait-actions {
+    width: 100%;
+  }
+
+  .wake-action-btn {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .kill-action-btn {
+    min-height: 40px;
+  }
+
+  .tech-toggle-btn {
+    min-height: 38px;
+    text-align: left;
+    width: 100%;
+  }
+
+  .tech-toggle-hint {
+    display: none;
+  }
+}
+
+/* Very Small Phones (320px - 420px) */
+@media (max-width: 420px) {
+  .preset-buttons-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .preset-btn {
+    min-height: 44px;
+  }
+
+  .slot-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .slot-action-btn.kill-btn {
+    grid-column: 1 / -1;
+  }
+
+  .form-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-reset-btn {
+    justify-content: center;
+  }
+
+  .sandbox-mobile-tab-btn {
+    font-size: 11.5px;
+  }
+}
+
+/* Landscape Phones */
+@media (max-height: 500px) and (orientation: landscape) {
+  .process-sandbox-root {
+    padding: 10px 0 24px;
+  }
+
+  .sandbox-header-bar {
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .header-brand-row {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+
+  .sandbox-main-title {
+    font-size: 1.35rem;
+  }
+
+  .sandbox-panel {
+    padding: 16px;
+  }
 }

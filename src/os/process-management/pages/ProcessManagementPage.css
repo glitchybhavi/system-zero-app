@@ -13,10 +13,11 @@
 .pm-breadcrumb {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 80px 36px 0;
   max-width: 1560px;
-  margin: 0 auto;
+  margin: 12px auto 0;
   font-size: 13px;
   letter-spacing: 0.02em;
 }
@@ -113,29 +114,87 @@
   align-items: flex-end;
 }
 
+.pm-toast-banner {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: rgba(15, 23, 42, 0.95);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 8px;
+  padding: 12px 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  font-family: monospace;
+  font-size: 0.85rem;
+  max-width: calc(100vw - 32px);
+}
+
 /* ---------- Responsive ---------- */
 
-@media (max-width: 768px) {
+@media (max-width: 1080px) {
   .pm-breadcrumb {
-    padding: 70px 20px 0;
-    font-size: 12px;
+    padding: 20px 20px 0;
+    margin-top: 0;
+  }
+
+  .pm-prev-next {
+    padding: 0 20px 44px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .pm-page-root,
+  html.light .pm-page-root,
+  .pm-page-root.light {
+    background-color: transparent;
+  }
+}
+
+@media (max-width: 768px) {
+  .pm-page-root {
+    min-height: auto;
+  }
+
+  /* Hide redundant breadcrumb on phones/small tablets; nav tabs + header show current route */
+  .pm-breadcrumb {
+    display: none;
   }
 
   .pm-prev-next {
     flex-direction: column;
-    padding: 0 20px 40px;
-    gap: 16px;
+    padding: 0 0 36px;
+    gap: 12px;
   }
 
   .pm-nav-card {
     min-width: unset;
     max-width: unset;
     width: 100%;
+    padding: 16px 18px;
   }
 
   .pm-nav-next {
     text-align: left;
     align-items: flex-start;
+  }
+
+  .pm-toast-banner {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    text-align: center;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .pm-breadcrumb {
+    display: none;
+  }
+
+  .pm-prev-next {
+    padding: 0 0 24px;
   }
 }
 
