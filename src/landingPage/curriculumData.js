@@ -7,7 +7,7 @@ export const CURRICULUM_MODULES = [
     topics: [
       { id: 1, title: "Digital Logic & Basic Computer Structure", link: "/simulation" },
       { id: 2, title: "Instruction Set Architecture & CPU Design", link: "/arch/isa" },
-      { id: 3, title: "Memory Organization & Hierarchy" },
+      { id: 3, title: "Memory Organization & Hierarchy", link: "/arch/memory" },
     ],
   },
   {

@@ -11,6 +11,7 @@ const LoginPage = lazy(() => import('./auth/LoginPage'));
 const LandingPage = lazy(() => import('./landingPage/LandingPage'));
 const SimulationPage = lazy(() => import('./bootSystem/SimulationPage'));
 const IsaDesignPage = lazy(() => import('./arch/isa/IsaDesignPage'));
+const MemoryHierarchyPage = lazy(() => import('./arch/memory/MemoryHierarchyPage'));
 const DiskSchedulingPage = lazy(() => import('./storage/disk/DiskSchedulingPage'));
 const ProcessSync = lazy(() => import('./os/process-synchronization/ProcessSync'));
 const ProcessManagement = lazy(() => import('./os/process-management/ProcessManagement'));
@@ -24,7 +25,7 @@ function PageLoader() {
   );
 }
 
-const SECTION_SUBROUTES = /^\/(arch\/isa\/(format|cycle|control|datapath)|os\/disk\/(platter|trajectory|benchmark))\/?$/;
+const SECTION_SUBROUTES = /^\/(arch\/isa\/(format|cycle|control|datapath)|arch\/memory\/(hierarchy|cache|paging|allocation)|os\/disk\/(platter|trajectory|benchmark))\/?$/;
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -55,6 +56,7 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/simulation" element={<SimulationPage />} />
                 <Route path="/arch/isa/*" element={<IsaDesignPage />} />
+                <Route path="/arch/memory/*" element={<MemoryHierarchyPage />} />
                 <Route path="/os/disk/*" element={<DiskSchedulingPage />} />
                 <Route path="/os/sync/*" element={<ProcessSync />} />
 

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, LogOut, Cpu, HardDrive, TerminalSquare, Shield, CheckCircle } from 'lucide-react';
+import { ChevronDown, LogOut, Cpu, HardDrive, TerminalSquare, Shield, Layers, CheckCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './styles/Auth.css';
 
@@ -104,6 +104,16 @@ export default function UserMenu() {
             >
               <Shield size={15} className="text-primary-accent shrink-0" />
               <span>ISA &amp; CPU Design</span>
+            </Link>
+
+            <Link
+              to="/arch/memory"
+              className="user-dropdown-link"
+              onClick={() => setIsOpen(false)}
+              role="menuitem"
+            >
+              <Layers size={15} className="text-primary-accent shrink-0" />
+              <span>Memory Hierarchy</span>
             </Link>
           </div>
 

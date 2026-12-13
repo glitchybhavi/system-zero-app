@@ -17,6 +17,7 @@ export default function Footer() {
             <h5>Modules</h5>
             <Link to="/simulation">Digital Logic &amp; CPU</Link>
             <Link to="/arch/isa">ISA &amp; CPU Design</Link>
+            <Link to="/arch/memory">Memory Hierarchy</Link>
             <Link to="/learn/process-management">Process Management</Link>
             <Link to="/os/sync">Process Synchronization</Link>
             <Link to="/os/disk">Disk Scheduling</Link>
