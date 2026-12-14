@@ -6,6 +6,9 @@ Built to bridge the intuition gap in computer science education, where inherentl
 By running directly in the browser, it eliminates complex installations, ensuring instant accessibility for any student on any device. Because nothing is scripted or pre-recorded, users actively drive a real simulated system and see every underlying mechanism animate in real time as a direct consequence of their input, building genuine intuition for how modern computers actually work.
 ---
 
+Live Demo: https://system-zero-app.vercel.app/
+
+---
 ## Core Features
 
 - **Interactive 3D Visualizer Core**: Powered by **Three.js** and WebGL, rendering hardware structures, system buses, and CPU cores in real time.
