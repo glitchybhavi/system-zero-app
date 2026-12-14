@@ -1,30 +1,30 @@
 .process-sync-root {
-  --pm-surface: #14181A;
-  --pm-surface-alt: #14181A;
-  --pm-surface-white: #14181A;
-  --pm-surface-raised: #242C30;
-  --pm-surface-sky: #242C30;
-  --pm-surface-slate: #242C30;
-  --pm-panel-dark: #111827;
-  --pm-panel-deep: #0f172a;
-  --pm-panel-muted: #1f2937;
-  --pm-glass-subtle: rgba(255, 255, 255, 0.05);
-  --pm-glass-btn: rgba(255, 255, 255, 0.08);
-  --pm-glass-btn-hover: rgba(255, 255, 255, 0.14);
+  --pm-surface: #09090b;
+  --pm-surface-alt: #09090b;
+  --pm-surface-white: #09090b;
+  --pm-surface-raised: #1D1D24;
+  --pm-surface-sky: #18181b;
+  --pm-surface-slate: #1D1D24;
+  --pm-panel-dark: #121215;
+  --pm-panel-deep: #15151B;
+  --pm-panel-muted: #18181b;
+  --pm-glass-subtle: rgba(255, 255, 255, 0.04);
+  --pm-glass-btn: rgba(255, 255, 255, 0.06);
+  --pm-glass-btn-hover: rgba(255, 255, 255, 0.12);
   --pm-text-white: #FFFFFF;
-  --pm-text-ink: #D9DBD4;
-  --pm-text-light: #f8fafc;
-  --pm-text-muted: #8A9088;
-  --pm-text-muted-alt: #8A9088;
-  --pm-text-slate: #94a3b8;
-  --pm-text-slate-dark: #94a3b8;
-  --pm-text-slate-soft: #94a3b8;
-  --pm-text-body: #cbd5e1;
-  --pm-text-body-alt: #cbd5e1;
+  --pm-text-ink: #f4f4f5;
+  --pm-text-light: #f4f4f5;
+  --pm-text-muted: #a1a1aa;
+  --pm-text-muted-alt: #a1a1aa;
+  --pm-text-slate: #a1a1aa;
+  --pm-text-slate-dark: #a1a1aa;
+  --pm-text-slate-soft: #a1a1aa;
+  --pm-text-body: #e4e4e7;
+  --pm-text-body-alt: #e4e4e7;
   --pm-accent-sky: #38bdf8;
-  --pm-accent-blue: #4C7EA8;
-  --pm-accent-green: #3FA66B;
-  --pm-border-glass: rgba(255, 255, 255, 0.3);
+  --pm-accent-blue: #38bdf8;
+  --pm-accent-green: #34d399;
+  --pm-border-glass: rgba(255, 255, 255, 0.22);
 }
 
 html.light .process-sync-root {
@@ -56,10 +56,48 @@ html.light .process-sync-root {
   --pm-border-glass: rgba(10, 37, 64, 0.25);
 }
 
-/* Hide redundant mobile top sidebar strip & sub-header across all Process Management routes */
+/* Keep Process Management sidebar visible as a clean horizontal nav bar on mobile */
 @media (max-width: 900px) {
-  .pm-module-root .sidebar,
+  .pm-module-root {
+    padding-top: 4.5rem !important;
+  }
+
+  .pm-module-root .sidebar {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    position: static !important;
+    padding: 8px 12px !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border, #222226) !important;
+    background-color: var(--bg, #09090b) !important;
+    z-index: 20;
+  }
+
+  html.light .pm-module-root .sidebar {
+    background-color: #ffffff !important;
+    border-bottom-color: rgba(10, 37, 64, 0.1) !important;
+  }
+
+  .pm-module-root .sidebar .nav-menu {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pm-module-root .sidebar .nav-link {
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
   .pm-module-root .header {
-    display: none;
+    display: flex !important;
+    padding: 10px 14px !important;
   }
 }

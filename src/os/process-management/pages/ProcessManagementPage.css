@@ -5,7 +5,7 @@
 
 .pm-page-root {
   min-height: 100vh;
-  background-color: #14181A;
+  background-color: #09090b;
 }
 
 /* ---------- Breadcrumb ---------- */
@@ -29,7 +29,7 @@
 }
 
 .pm-breadcrumb-link:hover {
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .pm-breadcrumb-sep {
@@ -66,7 +66,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: 20px 24px;
@@ -275,7 +275,7 @@ html.light .pm-breadcrumb-link:hover {
 }
 
 html.light .pm-breadcrumb-sep {
-  color: #94A3B8;
+  color: #a1a1aa;
 }
 
 html.light .pm-nav-card {
@@ -295,15 +295,15 @@ html.light .pm-nav-badge {
 
 html.light .pm-sandbox-back-btn {
   background: #ffffff;
-  color: #334155;
-  border-color: #cbd5e1;
+  color: #27272a;
+  border-color: #e4e4e7;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 html.light .pm-sandbox-back-btn:hover {
   background: #f1f5f9;
-  color: #0f172a;
-  border-color: #94a3b8;
+  color: #121215;
+  border-color: #a1a1aa;
 }
 
 html.light .pm-sandbox-exam-btn {

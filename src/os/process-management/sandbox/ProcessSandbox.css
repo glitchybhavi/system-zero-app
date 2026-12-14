@@ -1,12 +1,12 @@
 /* ==========================================================================
    SYSTEM ZERO — Process Management Sandbox Stylesheet (Spacious Dark Theme)
-   Palette: Background (#14181A), Cards (#1D2326 / #242C30), Text (#D9DBD4), Captions (#8A9088)
+   Palette: Background (#09090b), Cards (#121215 / #18181b), Text (#f4f4f5), Captions (#a1a1aa)
    Accents: Green (#3FA66B), Blue (#4C7EA8), Amber (#D98F3E), Gray (#8B8B82)
    ========================================================================== */
 
 .process-sandbox-root {
-  background-color: #14181A;
-  color: #D9DBD4;
+  background-color: #09090b;
+  color: #f4f4f5;
   min-height: 100vh;
   padding: 120px 36px 100px;
   max-width: 1560px;
@@ -21,7 +21,7 @@
    ========================================================================== */
 
 .sandbox-header-bar {
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
   padding: 32px 36px;
@@ -216,8 +216,8 @@
 }
 
 .speed-pill.is-active {
-  background-color: #D9DBD4;
-  color: #14181A;
+  background-color: #f4f4f5;
+  color: #09090b;
 }
 
 .algo-selector-wrap {
@@ -249,7 +249,7 @@
 }
 
 .algo-btn.is-active {
-  background-color: #242C30;
+  background-color: #18181b;
   color: var(--pm-text-white);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
@@ -321,7 +321,7 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  background-color: #1D2326;
+  background-color: #121215;
   padding: 8px;
   border-radius: var(--radius-lg);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -335,7 +335,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  color: #8A9088;
+  color: #a1a1aa;
   font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 600;
@@ -345,11 +345,11 @@
 
 .sandbox-tab-btn:hover {
   background-color: rgba(255, 255, 255, 0.04);
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .sandbox-tab-btn.is-active-tab {
-  background-color: #14181A;
+  background-color: #09090b;
   border-color: rgba(56, 189, 248, 0.35);
   color: #FFFFFF;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -367,7 +367,7 @@
   font-size: 11px;
   font-family: var(--font-mono);
   background-color: rgba(255, 255, 255, 0.08);
-  color: #8A9088;
+  color: #a1a1aa;
   padding: 2px 8px;
   border-radius: 10px;
 }
@@ -387,7 +387,7 @@
   padding: 12px 18px;
   margin-top: 14px;
   font-size: 14px;
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .tab-explainer-icon {
@@ -437,7 +437,7 @@
    ========================================================================== */
 
 .sandbox-panel {
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
   padding: 30px 32px;
@@ -533,7 +533,7 @@
   gap: 8px;
   text-align: left;
   transition: var(--transition-fast);
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .preset-btn:hover:not(:disabled) {
@@ -578,7 +578,7 @@
 .form-badge-hint {
   font-family: var(--font-mono, monospace);
   font-size: 11px;
-  color: #8A9088;
+  color: #a1a1aa;
 }
 
 .form-input {
@@ -647,7 +647,7 @@
   min-width: 0;
   height: 6px;
   border-radius: 4px;
-  background: #242C30;
+  background: #18181b;
   outline: none;
   cursor: pointer;
   accent-color: #00f2fe;
@@ -657,7 +657,7 @@
   min-width: 65px;
   flex-shrink: 0;
   padding: 4px 8px;
-  background: #14181A;
+  background: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   text-align: center;
@@ -713,8 +713,8 @@
   padding: 5px 10px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #14181A;
-  color: #94a3b8;
+  background: #09090b;
+  color: #a1a1aa;
   font-size: 11.5px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -726,7 +726,7 @@
 
 .process-type-chip:hover:not(:disabled) {
   border-color: rgba(56, 189, 248, 0.4);
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
 .process-type-chip.is-active {
@@ -799,7 +799,7 @@
   border-radius: var(--radius-sm, 8px);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #94a3b8;
+  color: #a1a1aa;
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   cursor: pointer;
@@ -830,7 +830,7 @@
 
 .active-tracking-pill {
   font-size: 13px;
-  background-color: #14181A;
+  background-color: #09090b;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -850,7 +850,7 @@
 }
 
 .state-node {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 2px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
   padding: 14px 16px;
@@ -874,7 +874,7 @@
 }
 
 .state-node.is-active-node {
-  background-color: #242C30;
+  background-color: #18181b;
   color: #fff;
   border-color: #3FA66B;
   transform: translateY(-2px);
@@ -889,13 +889,13 @@
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .node-sub {
   display: block;
   font-size: 11px;
-  color: #8A9088;
+  color: #a1a1aa;
   margin-top: 4px;
 }
 
@@ -903,7 +903,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: #8A9088;
+  color: #a1a1aa;
 }
 
 .state-arrow {
@@ -924,12 +924,12 @@
 }
 
 .branch-card {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   font-size: 12px;
-  color: #8A9088;
+  color: #a1a1aa;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -941,7 +941,7 @@
    ========================================================================== */
 
 .running-process-display {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(63, 166, 107, 0.3);
   border-radius: var(--radius-md);
   padding: 24px;
@@ -1029,7 +1029,7 @@
 
 .running-action-btn {
   flex: 1;
-  background-color: #242C30;
+  background-color: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--pm-text-ink);
   padding: 10px 14px;
@@ -1208,7 +1208,7 @@
 
 .pcb-progress-track {
   height: 8px;
-  background-color: #14181A;
+  background-color: #09090b;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -1359,7 +1359,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   font-size: 12px;
-  background-color: #1D2326;
+  background-color: #121215;
   padding: 10px;
   border-radius: 4px;
   color: var(--pm-text-white);
@@ -1374,7 +1374,7 @@
 }
 
 .quiz-panel {
-  background-color: #1D2326;
+  background-color: #121215;
   padding: 32px 36px;
 }
 
@@ -1407,7 +1407,7 @@
 }
 
 .quiz-option-btn {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
   padding: 16px 20px;
@@ -1417,12 +1417,12 @@
   text-align: left;
   cursor: pointer;
   transition: var(--transition-fast);
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .quiz-option-btn:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.3);
-  background-color: #242C30;
+  background-color: #18181b;
 }
 
 .quiz-option-btn.option-selected {
@@ -1443,7 +1443,7 @@
 .opt-letter {
   font-size: 13px;
   font-weight: 700;
-  background-color: #242C30;
+  background-color: #18181b;
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -1483,7 +1483,7 @@
 
 .feedback-explanation {
   font-size: 15px;
-  color: #D9DBD4;
+  color: #f4f4f5;
   margin: 0;
   line-height: 1.6;
 }
@@ -1526,7 +1526,7 @@
 }
 
 .lifecycle-card {
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: 20px;
@@ -1538,7 +1538,7 @@
 
 .lifecycle-card p {
   font-size: 13px;
-  color: #D9DBD4;
+  color: #f4f4f5;
   line-height: 1.5;
   margin: 0;
 }
@@ -1729,7 +1729,7 @@
 .slot-name {
   font-size: 14px;
   font-weight: 600;
-  color: #D9DBD4;
+  color: #f4f4f5;
   overflow-wrap: anywhere;
 }
 
@@ -1744,7 +1744,7 @@
 
 .slot-burst {
   font-size: 12px;
-  color: #8A9088;
+  color: #a1a1aa;
 }
 
 .slot-actions {
@@ -1792,7 +1792,7 @@
 
 .wait-count-pill {
   font-size: 12px;
-  background-color: #14181A;
+  background-color: #09090b;
   padding: 6px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1826,7 +1826,7 @@
 
 .wait-item-card:hover {
   border-color: rgba(217, 143, 62, 0.5);
-  background-color: #242C30;
+  background-color: #18181b;
 }
 
 .wait-item-card.is-selected {
@@ -1890,7 +1890,7 @@
 }
 
 .wake-action-btn {
-  background-color: #242C30;
+  background-color: #18181b;
   border: 1px solid rgba(63, 166, 107, 0.35);
   color: var(--pm-accent-green);
   padding: 6px 14px;
@@ -1907,7 +1907,7 @@
 }
 
 .kill-action-btn {
-  background-color: #242C30;
+  background-color: #18181b;
   border: 1px solid rgba(217, 83, 79, 0.35);
   color: #f87171;
   padding: 6px 14px;
@@ -1942,7 +1942,7 @@
 }
 
 .concept-card {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: 20px;
@@ -1978,15 +1978,15 @@
 
 .concept-desc {
   font-size: 14px;
-  color: #D9DBD4;
+  color: #f4f4f5;
   line-height: 1.5;
   margin: 0;
 }
 
 .concept-fix {
   font-size: 13px;
-  color: #8A9088;
-  background-color: #1D2326;
+  color: #a1a1aa;
+  background-color: #121215;
   padding: 10px 14px;
   border-radius: 4px;
 }
@@ -1996,7 +1996,7 @@
 }
 
 .lab-trigger-btn {
-  background-color: #242C30;
+  background-color: #18181b;
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #fca5a5;
   padding: 12px 20px;
@@ -2032,7 +2032,7 @@
 
 .zombie-item,
 .orphan-item {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: 14px 18px;
@@ -2065,7 +2065,7 @@
 }
 
 .reap-btn {
-  background-color: #242C30;
+  background-color: #18181b;
   border: 1px solid rgba(63, 166, 107, 0.35);
   color: #3FA66B;
   padding: 6px 14px;
@@ -2098,7 +2098,7 @@
 .ipc-mode-switch {
   display: flex;
   gap: 8px;
-  background-color: #14181A;
+  background-color: #09090b;
   padding: 4px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2107,7 +2107,7 @@
 .ipc-mode-btn {
   background: transparent;
   border: none;
-  color: #8A9088;
+  color: #a1a1aa;
   padding: 8px 16px;
   border-radius: 4px;
   font-size: 13px;
@@ -2117,7 +2117,7 @@
 }
 
 .ipc-mode-btn.is-active {
-  background-color: #242C30;
+  background-color: #18181b;
   color: #FFFFFF;
 }
 
@@ -2128,12 +2128,12 @@
   padding: 16px 20px;
   margin-bottom: 24px;
   font-size: 14px;
-  color: #D9DBD4;
+  color: #f4f4f5;
   line-height: 1.5;
 }
 
 .shared-buffer-card {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: 24px;
@@ -2174,7 +2174,7 @@
 }
 
 .buffer-content-box {
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px;
   padding: 16px;
@@ -2223,9 +2223,9 @@
 }
 
 .ipc-action-btn {
-  background-color: #242C30;
+  background-color: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #D9DBD4;
+  color: #f4f4f5;
   padding: 12px 20px;
   border-radius: var(--radius-sm);
   font-size: 13px;
@@ -2249,7 +2249,7 @@
    ========================================================================== */
 
 .log-console-panel {
-  background-color: #14181A;
+  background-color: #09090b;
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 24px;
 }
@@ -2300,8 +2300,8 @@
 
 .log-count-tag {
   font-size: 12px;
-  color: #8A9088;
-  background-color: #1D2326;
+  color: #a1a1aa;
+  background-color: #121215;
   padding: 3px 8px;
   border-radius: 4px;
 }
@@ -2312,9 +2312,9 @@
 }
 
 .console-action-btn {
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #D9DBD4;
+  color: #f4f4f5;
   padding: 8px 14px;
   border-radius: 4px;
   font-size: 12px;
@@ -2324,7 +2324,7 @@
 }
 
 .console-action-btn:hover {
-  background-color: #242C30;
+  background-color: #18181b;
   color: #FFFFFF;
 }
 
@@ -2336,9 +2336,9 @@
 }
 
 .filter-btn {
-  background-color: #1D2326;
+  background-color: #121215;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #8A9088;
+  color: #a1a1aa;
   padding: 6px 12px;
   border-radius: 4px;
   font-size: 12px;
@@ -2348,7 +2348,7 @@
 }
 
 .filter-btn.is-active {
-  background-color: #242C30;
+  background-color: #18181b;
   color: #38bdf8;
   border-color: rgba(56, 189, 248, 0.35);
 }
@@ -2409,11 +2409,11 @@
 
 .log-badge-default {
   background-color: rgba(255, 255, 255, 0.08);
-  color: #8A9088;
+  color: #a1a1aa;
 }
 
 .log-msg-text {
-  color: #D9DBD4;
+  color: #f4f4f5;
 }
 
 .sandbox-quiz-wrapper {
@@ -2505,7 +2505,7 @@ html.light .panel-badge-code {
 
 html.light .preset-btn {
   border-color: rgba(10, 37, 64, 0.1);
-  color: #334155;
+  color: #27272a;
 }
 
 html.light .preset-btn:hover:not(:disabled) {
@@ -2590,11 +2590,11 @@ html.light .queue-slot.empty-slot {
 }
 
 html.light .slot-empty-label {
-  color: #94A3B8;
+  color: #a1a1aa;
 }
 
 html.light .slot-name {
-  color: #334155;
+  color: #27272a;
 }
 
 html.light .head-dispatch-badge {
@@ -2758,7 +2758,7 @@ html.light .sandbox-mobile-tab-btn.is-active .sandbox-mobile-tab-badge {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
-    background-color: #1D2326;
+    background-color: #121215;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-md);
     padding: 6px;
@@ -2783,7 +2783,7 @@ html.light .sandbox-mobile-tab-btn.is-active .sandbox-mobile-tab-badge {
   }
 
   .sandbox-mobile-tab-btn.is-active {
-    background-color: #14181A;
+    background-color: #09090b;
     border-color: rgba(56, 189, 248, 0.45);
     color: #FFFFFF;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);

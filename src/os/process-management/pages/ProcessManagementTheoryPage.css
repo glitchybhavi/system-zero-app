@@ -99,7 +99,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  color: #f8fafc;
+  color: #f4f4f5;
   letter-spacing: -0.025em;
   margin: 0;
   line-height: 1.15;
@@ -681,7 +681,7 @@ html.light .pm-page-title,
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  color: #0f172a;
+  color: #121215;
 }
 
 html.light .pm-page-description,
@@ -692,16 +692,16 @@ html.light .pm-page-description,
 html.light .pm-header-link-btn,
 .pm-theory-page-wrapper.light .pm-header-link-btn {
   background: #ffffff;
-  border-color: #cbd5e1;
-  color: #334155;
+  border-color: #e4e4e7;
+  color: #27272a;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 html.light .pm-header-link-btn:hover,
 .pm-theory-page-wrapper.light .pm-header-link-btn:hover {
   background: #f1f5f9;
-  color: #0f172a;
-  border-color: #94a3b8;
+  color: #121215;
+  border-color: #a1a1aa;
 }
 
 html.light .pm-toolbar-sticky-container,
@@ -712,15 +712,15 @@ html.light .pm-toolbar-sticky-container,
 html.light .pm-toolbar-card,
 .pm-theory-page-wrapper.light .pm-toolbar-card {
   background: #ffffff;
-  border-color: #cbd5e1;
+  border-color: #e4e4e7;
   box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
 }
 
 html.light .pm-search-input-box input,
 .pm-theory-page-wrapper.light .pm-search-input-box input {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  background: #f4f4f5;
+  border-color: #e4e4e7;
+  color: #121215;
 }
 
 html.light .pm-search-clear-btn,
@@ -731,9 +731,9 @@ html.light .pm-search-clear-btn,
 
 html.light .pm-mobile-filter-toggle,
 .pm-theory-page-wrapper.light .pm-mobile-filter-toggle {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #334155;
+  background: #f4f4f5;
+  border-color: #e4e4e7;
+  color: #27272a;
 }
 
 html.light .pm-mobile-filter-toggle.is-active,
@@ -745,15 +745,15 @@ html.light .pm-mobile-filter-toggle.is-active,
 
 html.light .pm-filter-count,
 .pm-theory-page-wrapper.light .pm-filter-count {
-  background: #f8fafc;
+  background: #f4f4f5;
   border-color: #e2e8f0;
   color: #475569;
 }
 
 html.light .pm-tag-chip,
 .pm-theory-page-wrapper.light .pm-tag-chip {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: #f4f4f5;
+  border-color: #e4e4e7;
   color: #475569;
 }
 
@@ -785,13 +785,13 @@ html.light .pm-topic-header,
 
 html.light .pm-topic-icon-wrap,
 .pm-theory-page-wrapper.light .pm-topic-icon-wrap {
-  background: #f8fafc;
+  background: #f4f4f5;
   border-color: #e2e8f0;
 }
 
 html.light .pm-topic-title,
 .pm-theory-page-wrapper.light .pm-topic-title {
-  color: #0f172a;
+  color: #121215;
 }
 
 html.light .pm-topic-subtitle,
@@ -801,31 +801,31 @@ html.light .pm-topic-subtitle,
 
 html.light .pm-topic-tag-pill,
 .pm-theory-page-wrapper.light .pm-topic-tag-pill {
-  background: #f8fafc;
+  background: #f4f4f5;
   border-color: #e2e8f0;
   color: #64748b;
 }
 
 html.light .pm-insight-card,
 .pm-theory-page-wrapper.light .pm-insight-card {
-  background: #f8fafc;
+  background: #f4f4f5;
   border-color: #e2e8f0;
 }
 
 html.light .pm-insight-card:hover,
 .pm-theory-page-wrapper.light .pm-insight-card:hover {
   background: #f1f5f9;
-  border-color: #cbd5e1;
+  border-color: #e4e4e7;
 }
 
 html.light .pm-insight-card-text,
 .pm-theory-page-wrapper.light .pm-insight-card-text {
-  color: #334155;
+  color: #27272a;
 }
 
 html.light .pm-insight-card-text strong,
 .pm-theory-page-wrapper.light .pm-insight-card-text strong {
-  color: #0f172a;
+  color: #121215;
 }
 
 html.light .pm-insight-card-text code,
@@ -837,7 +837,7 @@ html.light .pm-insight-card-text code,
 
 html.light .pm-interactive-frame,
 .pm-theory-page-wrapper.light .pm-interactive-frame {
-  background: #f8fafc;
+  background: #f4f4f5;
   border-color: #e2e8f0;
 }
 
@@ -861,7 +861,7 @@ html.light .pm-card-takeaway-bar strong,
 html.light .pm-floating-nav-pill,
 .pm-theory-page-wrapper.light .pm-floating-nav-pill {
   background: rgba(255, 255, 255, 0.94);
-  border-color: #cbd5e1;
+  border-color: #e4e4e7;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
@@ -872,7 +872,7 @@ html.light .pm-pill-btn,
 
 html.light .pm-pill-btn:hover,
 .pm-theory-page-wrapper.light .pm-pill-btn:hover {
-  color: #0f172a;
+  color: #121215;
   background: rgba(15, 23, 42, 0.06);
 }
 
@@ -884,7 +884,7 @@ html.light .pm-pill-btn.active,
 
 html.light .pm-pill-divider,
 .pm-theory-page-wrapper.light .pm-pill-divider {
-  background: #cbd5e1;
+  background: #e4e4e7;
 }
 
 html.light .pm-pagination-bar,
@@ -897,20 +897,20 @@ html.light .pm-empty-search-state,
 
 html.light .pm-empty-search-state h3,
 .pm-theory-page-wrapper.light .pm-empty-search-state h3 {
-  color: #0f172a;
+  color: #121215;
 }
 
 html.light .pm-page-btn,
 .pm-theory-page-wrapper.light .pm-page-btn {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #334155;
+  background: #f4f4f5;
+  border-color: #e4e4e7;
+  color: #27272a;
 }
 
 html.light .pm-page-btn:hover:not(:disabled),
 .pm-theory-page-wrapper.light .pm-page-btn:hover:not(:disabled) {
   background: #f1f5f9;
-  color: #0f172a;
+  color: #121215;
 }
 
 /* --------------------------------------------------------------------------
