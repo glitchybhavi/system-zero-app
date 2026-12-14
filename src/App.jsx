@@ -45,7 +45,7 @@ function ScrollToTop() {
 function App() {
   return (
     <ThemeProvider>
-      <div className="relative min-h-screen transition-colors duration-500 bg-background text-textMain font-sans overflow-x-clip">
+      <div className="relative min-h-screen motion-safe:transition-colors motion-safe:duration-[250ms] bg-background text-textMain font-sans overflow-x-clip">
         <Router>
           <AuthProvider>
             <ScrollToTop />

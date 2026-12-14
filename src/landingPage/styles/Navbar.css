@@ -623,16 +623,18 @@ html.dark .topic-disabled {
   }
 
   .navbar-glass-bg {
-    transition: background-color 0.3s ease;
+    transition: background-color 0.25s ease;
   }
 
+  .navbar-logo-text,
+  .navbar-hamburger,
   .navbar-link-btn,
   .topic-link,
   .topic-disabled,
   .drawer-nav-row,
   .drawer-topic-link,
   .drawer-utility-btn {
-    transition: color 0.2s ease, opacity 0.2s ease;
+    transition: color 0.25s ease, opacity 0.2s ease;
   }
 
   .navbar-chevron {
