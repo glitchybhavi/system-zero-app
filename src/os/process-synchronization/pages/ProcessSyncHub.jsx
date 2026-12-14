@@ -1,5 +1,5 @@
 import "../styles/ProcessSyncHub.css";
-import { Fragment, useState, useEffect } from "react";
+import { Fragment, useState, useEffect, useMemo } from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -50,6 +50,27 @@ const PER_PAGE_OPTIONS = [
   { value: "2", label: "2 Topics / Page" },
   { value: "4", label: "4 Topics / Page" },
 ];
+
+// Memoized in-memory cache so revisiting Process Sync Hub is instant without repeat API calls
+let cachedOverviewData = null;
+
+function parseOverviewData(data) {
+  // Supports both { page, topics } JSON object and a direct topics array from json-server
+  if (Array.isArray(data)) {
+    return { pageMeta: DEFAULT_PAGE, topics: data };
+  }
+  const pageMeta = data.page
+    ? {
+        ...DEFAULT_PAGE,
+        ...data.page,
+        launchButton: data.page.launchButton || DEFAULT_PAGE.launchButton,
+      }
+    : DEFAULT_PAGE;
+  return {
+    pageMeta,
+    topics: Array.isArray(data.topics) ? data.topics : [],
+  };
+}
 
 function renderRichText(content) {
   if (typeof content === "string") {
@@ -131,9 +152,11 @@ function renderTopicSection(topic) {
 
 export default function ProcessSyncHub() {
   const location = useLocation();
-  const [topics, setTopics] = useState([]);
-  const [pageMeta, setPageMeta] = useState(DEFAULT_PAGE);
-  const [loading, setLoading] = useState(true);
+  const [topics, setTopics] = useState(() => cachedOverviewData?.topics || []);
+  const [pageMeta, setPageMeta] = useState(
+    () => cachedOverviewData?.pageMeta || DEFAULT_PAGE
+  );
+  const [loading, setLoading] = useState(() => !cachedOverviewData);
   const [error, setError] = useState(null);
   const [reloadCount, setReloadCount] = useState(0);
 
@@ -144,6 +167,11 @@ export default function ProcessSyncHub() {
   const [isCompact, setIsCompact] = useState(() => window.innerWidth <= 900);
 
   useEffect(() => {
+    // Use cached data immediately on repeat visits; refetch only if cache is empty or user clicked Retry
+    if (cachedOverviewData && reloadCount === 0) {
+      return;
+    }
+
     const controller = new AbortController();
 
     async function loadOverviewData() {
@@ -153,20 +181,10 @@ export default function ProcessSyncHub() {
         const data = await fetchProcessSyncOverview({
           signal: controller.signal,
         });
-
-        // Supports both { page, topics } JSON file and a direct topics array from json-server
-        if (Array.isArray(data)) {
-          setTopics(data);
-        } else {
-          if (data.page) {
-            setPageMeta((prev) => ({
-              ...prev,
-              ...data.page,
-              launchButton: data.page.launchButton || prev.launchButton,
-            }));
-          }
-          setTopics(Array.isArray(data.topics) ? data.topics : []);
-        }
+        const parsed = parseOverviewData(data);
+        cachedOverviewData = parsed;
+        setPageMeta(parsed.pageMeta);
+        setTopics(parsed.topics);
       } catch (err) {
         if (err.name !== "AbortError") {
           setError("Failed to load overview topics. Please try again.");
@@ -243,13 +261,15 @@ export default function ProcessSyncHub() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const query = search.toLowerCase();
-  const filteredTopics = topics.filter((topic) => {
-    const matchesHeading = topic.heading.toLowerCase().includes(query);
-    const matchesTitle = topic.title.toLowerCase().includes(query);
-    const matchesIndex = topic.index.toLowerCase().includes(query);
-    return matchesHeading || matchesTitle || matchesIndex;
-  });
+  const filteredTopics = useMemo(() => {
+    const query = search.toLowerCase();
+    return topics.filter((topic) => {
+      const matchesHeading = topic.heading.toLowerCase().includes(query);
+      const matchesTitle = topic.title.toLowerCase().includes(query);
+      const matchesIndex = topic.index.toLowerCase().includes(query);
+      return matchesHeading || matchesTitle || matchesIndex;
+    });
+  }, [topics, search]);
 
   let pageSize = filteredTopics.length;
   if (perPage === "2") {
