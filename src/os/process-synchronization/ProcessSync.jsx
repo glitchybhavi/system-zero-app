@@ -61,9 +61,14 @@ export default function ProcessSync() {
           >
             Continue anyway
           </button>
+          <section>
+
           <Link to="/" className="portrait-rotate-link">
             Go Home
           </Link>
+
+          <Link to='/os/sync' className='portrait-rotate-link'>Go Back</Link>
+          </section>
           
         </div>
       </div>
