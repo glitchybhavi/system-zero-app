@@ -55,8 +55,14 @@
 
   html, body {
     @apply bg-background text-textMain antialiased;
-    transition: background-color 0.4s ease, color 0.4s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
     overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html, body {
+      transition: none;
+    }
   }
 
   html.lenis, html.lenis body {

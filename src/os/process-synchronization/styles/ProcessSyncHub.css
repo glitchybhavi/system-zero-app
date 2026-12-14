@@ -28,6 +28,7 @@ html.light .psync-hub {
   background-color: var(--bg, #09090b);
   background-image: none;
   overflow: visible;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .psync-hub .theory-article {
@@ -48,7 +49,7 @@ html.light .psync-hub {
   flex-direction: column;
   background: transparent;
   border-bottom: none;
-  transition: background 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .psync-hub .theory-sticky-header.is-stuck {
