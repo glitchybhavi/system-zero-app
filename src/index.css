@@ -55,14 +55,7 @@
 
   html, body {
     @apply bg-background text-textMain antialiased;
-    transition: background-color 0.25s ease, color 0.25s ease;
     overflow-x: clip;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html, body {
-      transition: none;
-    }
   }
 
   html.lenis, html.lenis body {
@@ -84,4 +77,10 @@
   .lenis.lenis-smooth iframe {
     pointer-events: none;
   }
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
