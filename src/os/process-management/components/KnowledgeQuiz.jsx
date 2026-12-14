@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { recordExamResult, resetExamResult } from '../store/processSlice';
 import QuizQuestion from './QuizQuestion';
@@ -6,93 +6,110 @@ import QuizSubmitModal from './QuizSubmitModal';
 import QuizToast from './QuizToast';
 import { useProgress } from '../context/ProgressContext';
 import { COLLECTIVE_FINAL_EXAM } from '../data/processManagementQuizData';
+import {
+  fetchQuizQuestions,
+  submitQuizAnswers,
+  fetchExternalCsTrivia,
+} from '../../../services/api';
 import './KnowledgeQuiz.css';
+
+const OS_QUIZ_TOPICS = Array.from(
+  new Set(COLLECTIVE_FINAL_EXAM.map((q) => q.topic).filter(Boolean))
+);
 
 export default function KnowledgeQuiz() {
   const dispatch = useDispatch();
-  // 5. Consuming API & Async State
+  // REST API & async workflow state
+  const [quizSource, setQuizSource] = useState('os-exam'); // 'os-exam' | 'cs-trivia'
+  const [selectedTopic, setSelectedTopic] = useState('ALL');
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGrading, setIsGrading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
-  // 1. Form State (tracks user answers as { q1: 'b', q2: 'a' })
+  // Form state (tracks user answers as { q1: 'b', q2: 'a' })
   const [answers, setAnswers] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [score, setScore] = useState(0);
 
-  // 2. Validation State (tracks IDs of unanswered questions)
+  // Validation state (tracks IDs of unanswered questions)
   const [unansweredList, setUnansweredList] = useState([]);
 
-  // 3. Modal & Toast State
+  // Modal & toast state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // 4. Global Progress Context
+  // Global Progress Context
   const { completedModules, markModuleCompleted } = useProgress();
   const isModuleDone = Boolean(completedModules?.['process-management']);
 
-  // Fetch quiz questions asynchronously via REST API
-  const loadQuizData = useCallback(async (signal) => {
-    const response = await fetch('/quiz-data.json', { signal });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: Failed to load quiz questions.`);
-    }
-    const data = await response.json();
-    if (Array.isArray(data) && data.length > 0) {
-      return data;
-    }
-    return COLLECTIVE_FINAL_EXAM;
-  }, []);
+  const topicOptions = useMemo(() => {
+    const discovered = questions.map((q) => q.topic).filter(Boolean);
+    return Array.from(new Set([...OS_QUIZ_TOPICS, ...discovered]));
+  }, [questions]);
 
-  const fetchQuestions = async () => {
-    setIsLoading(true);
-    setFetchError(null);
-    try {
-      const data = await loadQuizData();
-      setQuestions(data);
-    } catch (err) {
-      setFetchError(err.message || 'Unable to load quiz questions.');
-    } finally {
-      setIsLoading(false);
-    }
+  const loadQuizData = useCallback(
+    async (signal) => {
+      if (quizSource === 'cs-trivia') {
+        return fetchExternalCsTrivia({ amount: 5, signal });
+      }
+      const data = await fetchQuizQuestions({ topic: selectedTopic, signal });
+      return Array.isArray(data) ? data : [];
+    },
+    [quizSource, selectedTopic]
+  );
+
+  const retryFetchQuestions = () => {
+    setIsOfflineMode(false);
+    setReloadToken((prev) => prev + 1);
   };
 
   useEffect(() => {
     const controller = new AbortController();
+    setIsLoading(true);
+    setFetchError(null);
+    setIsOfflineMode(false);
+    setAnswers({});
+    setIsSubmitted(false);
+    setScore(0);
+    setUnansweredList([]);
+
     loadQuizData(controller.signal)
       .then((data) => {
+        if (controller.signal.aborted) return;
         setQuestions(data);
         setFetchError(null);
         setIsLoading(false);
       })
       .catch((err) => {
-        if (err.name === 'AbortError') return;
+        if (err.name === 'AbortError' || controller.signal.aborted) return;
         setFetchError(err.message || 'Unable to load quiz questions.');
         setIsLoading(false);
       });
+
     return () => controller.abort();
-  }, [loadQuizData]);
+  }, [loadQuizData, reloadToken]);
 
   // Update answer selection for a specific question
   const handleSelectOption = (questionId, optionId) => {
-    if (isSubmitted) return;
+    if (isSubmitted || isGrading) return;
 
     setAnswers((prev) => ({
       ...prev,
       [questionId]: optionId,
     }));
 
-    // If this question was flagged as unanswered, clear its error flag
     setUnansweredList((prev) => prev.filter((id) => id !== questionId));
   };
 
-  // 2. Validation before showing submit confirmation modal
+  // Validation before showing submit confirmation modal
   const handleFormSubmit = (e) => {
     e.preventDefault();
 
-    if (isSubmitted) return;
+    if (isSubmitted || isGrading) return;
 
-    // Check for any question without an answer
     const missing = questions
       .filter((q) => !answers[q.id])
       .map((q) => q.id);
@@ -106,15 +123,11 @@ export default function KnowledgeQuiz() {
       return;
     }
 
-    // Validation passed: clear errors and prompt confirmation modal
     setUnansweredList([]);
     setIsModalOpen(true);
   };
 
-  // 3. Grade quiz after modal confirmation
-  const handleConfirmSubmit = () => {
-    setIsModalOpen(false);
-
+  const gradeLocally = () => {
     let calculatedScore = 0;
     questions.forEach((q) => {
       const selectedId = answers[q.id];
@@ -123,40 +136,81 @@ export default function KnowledgeQuiz() {
         calculatedScore += 1;
       }
     });
+    const passingScore = Math.ceil(questions.length * 0.6);
+    return {
+      score: calculatedScore,
+      total: questions.length,
+      passingScore,
+      isPassed: calculatedScore >= passingScore,
+    };
+  };
 
-    setScore(calculatedScore);
-    setIsSubmitted(true);
+  // Grade quiz after modal confirmation (server-side POST /api/quiz for OS Exam)
+  const handleConfirmSubmit = async () => {
+    setIsModalOpen(false);
+    setIsGrading(true);
 
-    const passingScore = Math.ceil(questions.length * 0.6); // 60% passing threshold (e.g. 8/12)
-    const isPassed = calculatedScore >= passingScore;
+    try {
+      let gradingResult;
+      if (quizSource === 'os-exam' && !isOfflineMode) {
+        gradingResult = await submitQuizAnswers({
+          answers,
+          questionIds: questions.map((q) => q.id),
+        });
+      } else {
+        gradingResult = gradeLocally();
+      }
 
-    // 4. Update Redux Toolkit Global Store
-    dispatch(
-      recordExamResult({
-        score: calculatedScore,
-        total: questions.length,
-        isPassed,
-      })
-    );
+      const calculatedScore = gradingResult.score;
+      const totalQuestions = gradingResult.total || questions.length;
+      const passingScore = gradingResult.passingScore || Math.ceil(totalQuestions * 0.6);
+      const isPassed = Boolean(gradingResult.isPassed);
 
-    if (isPassed) {
-      // 5. Update Context API
-      markModuleCompleted('process-management');
+      setScore(calculatedScore);
+      setIsSubmitted(true);
+
+      if (quizSource === 'os-exam') {
+        dispatch(
+          recordExamResult({
+            score: calculatedScore,
+            total: totalQuestions,
+            isPassed,
+          })
+        );
+
+        if (isPassed) {
+          markModuleCompleted('process-management');
+          setToast({
+            type: 'success',
+            message: `🎉 Great job! You scored ${calculatedScore}/${totalQuestions}. Module marked as Completed!`,
+          });
+        } else {
+          setToast({
+            type: 'info',
+            message: `Quiz graded: ${calculatedScore}/${totalQuestions}. You need ${passingScore}/${totalQuestions} to pass.`,
+          });
+        }
+      } else {
+        setToast({
+          type: isPassed ? 'success' : 'info',
+          message: `Live CS Trivia graded: ${calculatedScore}/${totalQuestions}.`,
+        });
+      }
+    } catch (err) {
       setToast({
-        type: 'success',
-        message: `🎉 Great job! You scored ${calculatedScore}/${questions.length}. Module marked as Completed!`,
+        type: 'error',
+        message: err?.message || 'Unable to submit answers to grading API. Please retry.',
       });
-    } else {
-      setToast({
-        type: 'info',
-        message: `Quiz graded: ${calculatedScore}/${questions.length}. You need ${passingScore}/${questions.length} to pass.`,
-      });
+    } finally {
+      setIsGrading(false);
     }
   };
 
   // Reset quiz to retry
   const handleResetQuiz = () => {
-    dispatch(resetExamResult());
+    if (quizSource === 'os-exam') {
+      dispatch(resetExamResult());
+    }
     setAnswers({});
     setIsSubmitted(false);
     setScore(0);
@@ -167,12 +221,18 @@ export default function KnowledgeQuiz() {
     });
   };
 
+  const handleSourceChange = (nextSource) => {
+    if (nextSource === quizSource) return;
+    setQuizSource(nextSource);
+    if (nextSource === 'cs-trivia') {
+      setSelectedTopic('ALL');
+    }
+  };
+
   return (
     <div className="quiz-panel font-mono">
-      {/* 3. Toast Notification */}
       <QuizToast toast={toast} onClose={() => setToast(null)} />
 
-      {/* 3. Confirmation Modal */}
       <QuizSubmitModal
         isOpen={isModalOpen}
         totalQuestions={questions.length}
@@ -183,8 +243,14 @@ export default function KnowledgeQuiz() {
       {/* Header Row */}
       <div className="quiz-header-row">
         <div className="quiz-title-box">
-          <span className="quiz-badge-tag">KNOWLEDGE_CHECK</span>
-          <h3 className="quiz-title-text font-body">Process Management Diagnostic Quiz</h3>
+          <span className="quiz-badge-tag">
+            {quizSource === 'cs-trivia' ? 'EXTERNAL_REST_API // OPENTDB' : 'KNOWLEDGE_CHECK // REST_API'}
+          </span>
+          <h3 className="quiz-title-text font-body">
+            {quizSource === 'cs-trivia'
+              ? 'Live Computer Science Trivia Challenge'
+              : 'Process Management Diagnostic Quiz'}
+          </h3>
         </div>
 
         <div className="quiz-meta-pills">
@@ -198,42 +264,109 @@ export default function KnowledgeQuiz() {
         </div>
       </div>
 
-      {/* 5. Loading and Error Handling */}
+      {/* REST API Source Switcher & Topic Filter */}
+      <div className="quiz-controls-bar" role="region" aria-label="Quiz API Controls">
+        <div className="quiz-source-tabs" role="tablist" aria-label="Quiz data source">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={quizSource === 'os-exam'}
+            className={`quiz-source-tab ${quizSource === 'os-exam' ? 'is-active' : ''}`}
+            onClick={() => handleSourceChange('os-exam')}
+          >
+            OS Exam (/api/quiz)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={quizSource === 'cs-trivia'}
+            className={`quiz-source-tab ${quizSource === 'cs-trivia' ? 'is-active' : ''}`}
+            onClick={() => handleSourceChange('cs-trivia')}
+          >
+            Live CS Trivia (OpenTDB)
+          </button>
+        </div>
+
+        {quizSource === 'os-exam' && (
+          <div className="quiz-filter-wrap">
+            <label htmlFor="quiz-topic-filter" className="quiz-filter-label">
+              Topic Filter:
+            </label>
+            <select
+              id="quiz-topic-filter"
+              className="quiz-topic-select"
+              value={selectedTopic}
+              onChange={(e) => setSelectedTopic(e.target.value)}
+            >
+              <option value="ALL">All Topics (12)</option>
+              {topicOptions.map((topic) => (
+                <option key={topic} value={topic}>
+                  {topic}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Loading State */}
       {isLoading && (
-        <div className="quiz-loading-box">
+        <div className="quiz-loading-box" role="status">
           <div className="quiz-spinner" />
-          <p>Fetching diagnostic questions from API...</p>
+          <p>
+            {quizSource === 'cs-trivia'
+              ? 'Fetching live Computer Science trivia from OpenTDB API...'
+              : 'Fetching diagnostic questions from API...'}
+          </p>
         </div>
       )}
 
+      {/* Error State */}
       {fetchError && !isLoading && (
         <div className="quiz-error-box" role="alert">
           <p>⚠️ {fetchError}</p>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button type="button" className="quiz-retry-btn" onClick={fetchQuestions}>
+            <button type="button" className="quiz-retry-btn" onClick={retryFetchQuestions}>
               Retry Fetching
             </button>
-            <button
-              type="button"
-              className="quiz-retry-btn"
-              onClick={() => {
-                setQuestions(COLLECTIVE_FINAL_EXAM);
-                setFetchError(null);
-              }}
-            >
-              Load Offline Questions
-            </button>
+            {quizSource === 'os-exam' && (
+              <button
+                type="button"
+                className="quiz-retry-btn"
+                onClick={() => {
+                  const fallbackList =
+                    selectedTopic === 'ALL'
+                      ? COLLECTIVE_FINAL_EXAM
+                      : COLLECTIVE_FINAL_EXAM.filter((q) => q.topic === selectedTopic);
+                  setQuestions(fallbackList);
+                  setIsOfflineMode(true);
+                  setFetchError(null);
+                }}
+              >
+                Load Offline Questions
+              </button>
+            )}
           </div>
         </div>
       )}
 
+      {/* Empty State */}
       {!isLoading && !fetchError && questions.length === 0 && (
         <div className="quiz-error-box" role="status">
           <p>No diagnostic questions available right now.</p>
+          {selectedTopic !== 'ALL' && (
+            <button
+              type="button"
+              className="quiz-retry-btn"
+              onClick={() => setSelectedTopic('ALL')}
+            >
+              Show All Topics
+            </button>
+          )}
         </div>
       )}
 
-      {/* 1. Main Form with Reusable QuizQuestion Components */}
+      {/* Main Form with Reusable QuizQuestion Components */}
       {!isLoading && !fetchError && questions.length > 0 && (
         <form onSubmit={handleFormSubmit} className="quiz-form">
           {questions.map((question, index) => (
@@ -248,7 +381,6 @@ export default function KnowledgeQuiz() {
             />
           ))}
 
-          {/* Graded Summary */}
           {isSubmitted && (
             <div className="quiz-score-banner font-body">
               <div>
@@ -258,9 +390,11 @@ export default function KnowledgeQuiz() {
                     : '📚 Keep Practicing!'}
                 </div>
                 <p className="score-details-sub">
-                  {score >= Math.ceil(questions.length * 0.6)
-                    ? 'You have demonstrated a solid understanding of PCB, context switching, and process lifecycles.'
-                    : 'Review the explanations above and retake the quiz to earn your module completion badge.'}
+                  {quizSource === 'cs-trivia'
+                    ? 'Completed live external CS trivia challenge via Open Trivia DB.'
+                    : score >= Math.ceil(questions.length * 0.6)
+                      ? 'You have demonstrated a solid understanding of PCB, context switching, and process lifecycles.'
+                      : 'Review the explanations above and retake the quiz to earn your module completion badge.'}
                 </p>
               </div>
               <div className="score-number font-mono">
@@ -269,11 +403,10 @@ export default function KnowledgeQuiz() {
             </div>
           )}
 
-          {/* Action Buttons */}
           <div className="quiz-form-footer">
             {!isSubmitted ? (
-              <button type="submit" className="quiz-submit-btn">
-                Submit Quiz ➔
+              <button type="submit" className="quiz-submit-btn" disabled={isGrading}>
+                {isGrading ? 'Grading via API...' : 'Submit Quiz ➔'}
               </button>
             ) : (
               <button type="button" className="quiz-reset-btn" onClick={handleResetQuiz}>

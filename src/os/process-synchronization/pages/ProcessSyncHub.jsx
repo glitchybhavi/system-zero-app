@@ -18,13 +18,7 @@ import {
   Timer,
 } from "lucide-react";
 import CustomDropDown from "../base/CustomDropDown";
-
-// Notes for Team:
-// The JSON file for the data on this page has been named process-sync-overview.json
-// You don't need to make any changes on this page to server that file through JSON server 
-// Just set VITE_PROCESS_SYNC_OVERVIEW_API_URL in .env to your json-server endpoint (e.g. "http://localhost:3001/process-sync-overview") and you are good to go
-const OVERVIEW_DATA_URL =
-  import.meta.env.VITE_PROCESS_SYNC_OVERVIEW_API_URL || "/process-sync-overview.json"; //json file is in public folder
+import { fetchProcessSyncOverview } from "../../../services/api";
 
 const ICONS = {
   Layers,
@@ -156,13 +150,9 @@ export default function ProcessSyncHub() {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(OVERVIEW_DATA_URL, {
+        const data = await fetchProcessSyncOverview({
           signal: controller.signal,
         });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = await response.json();
 
         // Supports both { page, topics } JSON file and a direct topics array from json-server
         if (Array.isArray(data)) {

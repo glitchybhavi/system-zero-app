@@ -89,4 +89,72 @@ describe('KnowledgeQuiz REST API async states', () => {
     fireEvent.click(screen.getByRole('button', { name: /load offline questions/i }));
     expect(screen.getByText(/questions: 12/i)).toBeInTheDocument();
   });
+
+  it('supports topic filtering, empty state, and POST grading via REST API', async () => {
+    const fetchMock = vi.fn((url, options) => {
+      if (options?.method === 'POST') {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              score: 1,
+              total: 1,
+              passingScore: 1,
+              isPassed: true,
+            }),
+        });
+      }
+
+      if (String(url).includes('topic=Process+Concept')) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve([
+              {
+                id: 'fe_1',
+                topic: 'Process Concept',
+                question: 'Why isolate virtual memory?',
+                options: [
+                  { id: 'a', text: 'Isolation', isCorrect: true, explanation: 'Isolated' },
+                  { id: 'b', text: 'Clock speed', isCorrect: false, explanation: 'Wrong' },
+                ],
+              },
+            ]),
+        });
+      }
+
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([]),
+      });
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+    renderQuiz();
+
+    await waitFor(() => {
+      expect(screen.getByText(/no diagnostic questions available/i)).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText(/topic filter/i), {
+      target: { value: 'Process Concept' },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/why isolate virtual memory/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByLabelText(/isolation/i));
+    fireEvent.click(screen.getByRole('button', { name: /submit quiz/i }));
+    fireEvent.click(screen.getByRole('button', { name: /yes, grade my quiz/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/score: 1 \/ 1/i)).toBeInTheDocument();
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/quiz',
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
 });
