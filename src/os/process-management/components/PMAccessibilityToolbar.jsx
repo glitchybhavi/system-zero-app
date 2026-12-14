@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Accessibility, X } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -39,8 +39,70 @@ const DEFAULT_A11Y = {
 
 export default function PMAccessibilityToolbar({ variant = 'floating' }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const speechTimerRef = useRef(null);
+  const utteranceRef = useRef(null);
   const dispatch = useDispatch();
   const a11y = useSelector((state) => state.processManagement?.accessibility) || DEFAULT_A11Y;
+
+  const stopSpeech = useCallback(() => {
+    if (speechTimerRef.current) {
+      clearTimeout(speechTimerRef.current);
+      speechTimerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    utteranceRef.current = null;
+    setIsSpeaking(false);
+  }, []);
+
+  const speakNow = useCallback((rawText) => {
+    const text = (rawText || '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    dispatch(setA11yAnnouncement(text));
+
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    if (speechTimerRef.current) {
+      clearTimeout(speechTimerRef.current);
+    }
+
+    synth.cancel();
+    if (synth.paused) {
+      synth.resume();
+    }
+
+    // Small delay avoids Chromium dropping speak() immediately after cancel()
+    speechTimerRef.current = setTimeout(() => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1;
+      utterance.pitch = 1;
+
+      const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+      const englishVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (englishVoice) {
+        utterance.voice = englishVoice;
+      }
+
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => {
+        utteranceRef.current = null;
+        setIsSpeaking(false);
+      };
+      utterance.onerror = () => {
+        utteranceRef.current = null;
+        setIsSpeaking(false);
+      };
+
+      utteranceRef.current = utterance;
+      synth.speak(utterance);
+    }, 30);
+  }, [dispatch]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -67,6 +129,30 @@ export default function PMAccessibilityToolbar({ variant = 'floating' }) {
       );
     };
   }, [a11y]);
+
+  // Read focused interactive elements aloud when Voice Mode is enabled
+  useEffect(() => {
+    if (!a11y.speechEnabled) return;
+
+    const handleFocusIn = (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.closest('.pm-a11y-panel')) return;
+      const label =
+        target.getAttribute('aria-label') ||
+        target.innerText ||
+        target.textContent ||
+        target.getAttribute('placeholder');
+      if (label && label.trim().length > 0 && label.trim().length <= 140) {
+        speakNow(label.trim());
+      }
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    return () => document.removeEventListener('focusin', handleFocusIn);
+  }, [a11y.speechEnabled, speakNow]);
+
+  useEffect(() => () => stopSpeech(), [stopSpeech]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -101,20 +187,44 @@ export default function PMAccessibilityToolbar({ variant = 'floating' }) {
 
   const announce = (text) => {
     dispatch(setA11yAnnouncement(text));
-    if (a11y.speechEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    if (a11y.speechEnabled) {
+      speakNow(text);
+    }
+  };
+
+  const handleToggleVoice = () => {
+    const nextEnabled = !a11y.speechEnabled;
+    dispatch(toggleSpeech());
+    if (nextEnabled) {
+      speakNow('Voice assistance enabled. Focus any control or click Read Page to listen.');
+    } else {
+      stopSpeech();
+      dispatch(setA11yAnnouncement('Voice assistance turned off'));
     }
   };
 
   const handleReadPage = () => {
-    const heading = document.querySelector('h1')?.textContent || document.title || 'System Zero';
-    const text = `Current page: ${heading}. Press Tab to move across controls, or Alt plus A to toggle accessibility tools.`;
-    dispatch(setA11yAnnouncement(text));
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    if (isSpeaking) {
+      stopSpeech();
+      return;
     }
+
+    const mainEl = document.querySelector('main') || document.body;
+    const heading =
+      mainEl?.querySelector('h1, h2')?.textContent?.trim() ||
+      document.title ||
+      'System Zero';
+    const rawContent = Array.from(mainEl?.querySelectorAll('h1, h2, h3, p') || [])
+      .map((el) => el.textContent?.trim())
+      .filter(Boolean)
+      .slice(0, 6)
+      .join('. ');
+
+    const summary = rawContent
+      ? `${heading}. ${rawContent}`.slice(0, 500)
+      : `Current page: ${heading}. Press Tab to move across controls, or Alt plus A to toggle accessibility tools.`;
+
+    speakNow(summary);
   };
 
   const panelContent = (
@@ -266,12 +376,16 @@ export default function PMAccessibilityToolbar({ variant = 'floating' }) {
             type="button"
             className={`pm-a11y-chip ${a11y.speechEnabled ? 'active' : ''}`}
             aria-pressed={a11y.speechEnabled}
-            onClick={() => dispatch(toggleSpeech())}
+            onClick={handleToggleVoice}
           >
             {a11y.speechEnabled ? '🔊 Voice On' : '🔇 Voice Off'}
           </button>
-          <button type="button" className="pm-a11y-chip" onClick={handleReadPage}>
-            Read Page
+          <button
+            type="button"
+            className={`pm-a11y-chip ${isSpeaking ? 'active' : ''}`}
+            onClick={handleReadPage}
+          >
+            {isSpeaking ? '⏹ Stop Reading' : '▶ Read Page'}
           </button>
         </div>
       </div>
@@ -281,9 +395,7 @@ export default function PMAccessibilityToolbar({ variant = 'floating' }) {
         className="pm-a11y-reset"
         onClick={() => {
           dispatch(resetAccessibility());
-          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
+          stopSpeech();
           dispatch(setA11yAnnouncement('All accessibility settings reset'));
         }}
       >
