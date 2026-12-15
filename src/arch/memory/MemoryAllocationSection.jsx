@@ -71,7 +71,7 @@ export default function MemoryAllocationSection() {
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#8b5cf6]/20 text-violet-600 dark:text-[#8b5cf6]">
+                <div className="p-2 rounded-lg bg-secondary/20 text-[#CC5500] dark:text-[#B69DFF]">
                   <HardDrive size={20} />
                 </div>
                 <h3 className="font-mono font-bold text-xl text-textMain">Contiguous Allocation</h3>
@@ -79,7 +79,7 @@ export default function MemoryAllocationSection() {
               <button
                 type="button"
                 onClick={() => setIsGuideOpen(true)}
-                className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#8b5cf6]/10 text-violet-600 dark:text-[#8b5cf6] border border-[#8b5cf6]/20 flex items-center gap-1 hover:bg-[#8b5cf6]/20 cursor-pointer"
+                className="text-[10px] font-mono px-2 py-0.5 rounded bg-secondary/10 text-[#CC5500] dark:text-[#B69DFF] border border-secondary/20 flex items-center gap-1 hover:bg-secondary/20 cursor-pointer"
               >
                 <HelpCircle size={11} /> Guide
               </button>
@@ -101,7 +101,7 @@ export default function MemoryAllocationSection() {
                       onClick={() => dispatch(setAllocationStrategy(s.id))}
                       className={`py-1.5 px-2 rounded border text-[11px] transition-all cursor-pointer ${
                         strategy === s.id
-                          ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-violet-600 dark:text-[#8b5cf6] font-bold'
+                          ? 'bg-secondary/20 border-secondary text-[#CC5500] dark:text-[#B69DFF] font-bold'
                           : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                       }`}
                     >
@@ -138,7 +138,7 @@ export default function MemoryAllocationSection() {
                   actionButton={
                     <button
                       type="submit"
-                      className="py-1.5 px-3 rounded bg-[#8b5cf6]/20 hover:bg-[#8b5cf6]/30 border border-[#8b5cf6]/40 text-violet-600 dark:text-[#8b5cf6] font-bold text-xs whitespace-nowrap flex items-center gap-1 cursor-pointer"
+                      className="py-1.5 px-3 rounded bg-secondary/20 hover:bg-secondary/30 border border-secondary/40 text-[#CC5500] dark:text-[#B69DFF] font-bold text-xs whitespace-nowrap flex items-center gap-1 cursor-pointer"
                     >
                       <Plus size={13} /> malloc()
                     </button>
@@ -273,11 +273,11 @@ export default function MemoryAllocationSection() {
               </div>
               <div className="p-2 rounded-lg bg-background/80 border border-borderLine">
                 <span className="text-[10px] text-textMuted block">MAX HOLE</span>
-                <strong className="text-sky-600 dark:text-[#00f2fe]">{stats.largestHoleKb} KB</strong>
+                <strong className="text-[#C2410C] dark:text-[#C084FC]">{stats.largestHoleKb} KB</strong>
               </div>
               <div className="p-2 rounded-lg bg-background/80 border border-borderLine">
                 <span className="text-[10px] text-textMuted block">EXT. FRAG</span>
-                <strong className="text-violet-600 dark:text-[#8b5cf6]">{stats.externalFragPct}%</strong>
+                <strong className="text-[#CC5500] dark:text-[#B69DFF]">{stats.externalFragPct}%</strong>
               </div>
             </div>
           </div>

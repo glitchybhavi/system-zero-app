@@ -5,12 +5,12 @@ export const PAGE_SIZE_BYTES = 256; // 8-bit page offset (0x00 - 0xFF)
 export const TOTAL_RAM_KB = 256;
 
 const BLOCK_COLORS = [
-  '#00f2fe',
+  '#ff6b00',
   '#1fd655',
-  '#8b5cf6',
+  '#8054e8',
   '#ffcc00',
   '#ff007f',
-  '#06b6d4',
+  '#f59e0b',
 ];
 
 /**

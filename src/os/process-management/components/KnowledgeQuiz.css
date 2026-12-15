@@ -2,14 +2,12 @@
 
 .quiz-panel {
   position: relative;
-  background: rgba(15, 15, 18, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--pm-card-bg, #15151B);
+  border: 1px solid var(--pm-card-border, #2B2B36);
   border-radius: 18px;
   padding: 24px;
-  color: #f4f4f5;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  color: var(--pm-text-ink, #f4f4f5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   margin-top: 12px;
 }
 
@@ -134,9 +132,9 @@
   font-size: 0.8rem;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(24, 24, 30, 0.95);
-  color: #f4f4f5;
+  border: 1px solid var(--pm-btn-border, #343442);
+  background: var(--pm-btn-bg, #1E1E26);
+  color: var(--pm-text-ink, #f4f4f5);
   cursor: pointer;
 }
 
@@ -150,15 +148,15 @@
   justify-content: center;
   padding: 48px 24px;
   gap: 14px;
-  color: #8b949e;
+  color: var(--pm-text-muted, #a1a1aa);
   font-size: 0.95rem;
 }
 
 .quiz-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(129, 140, 248, 0.2);
-  border-top-color: #818cf8;
+  border: 3px solid rgba(168, 85, 247, 0.2);
+  border-top-color: #a855f7;
   border-radius: 50%;
   animation: spinQuiz 0.8s linear infinite;
 }
@@ -170,7 +168,7 @@
 }
 
 .quiz-retry-btn {
-  background: linear-gradient(135deg, #4f46e5, #0284c7);
+  background: linear-gradient(135deg, #8054e8, #512da8);
   color: #ffffff;
   border: none;
   padding: 9px 18px;
@@ -247,7 +245,7 @@
 .score-number {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #38bdf8;
+  color: #c084fc;
   font-family: monospace;
 }
 
@@ -278,9 +276,9 @@
 }
 
 .quiz-submit-btn {
-  background: linear-gradient(135deg, #4f46e5, #0284c7);
+  background: linear-gradient(135deg, #8054e8, #512da8);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 14px rgba(128, 84, 232, 0.35);
 }
 
 .quiz-submit-btn:hover {
@@ -390,7 +388,7 @@
 }
 
 .modal-btn-primary {
-  background: linear-gradient(135deg, #4f46e5, #0284c7);
+  background: linear-gradient(135deg, #8054e8, #512da8);
   color: #ffffff;
 }
 
@@ -501,9 +499,9 @@ html.light .quiz-header-row {
 }
 
 html.light .quiz-badge-tag {
-  color: #4f46e5;
-  background: rgba(79, 70, 229, 0.08);
-  border-color: rgba(79, 70, 229, 0.24);
+  color: #c2410c;
+  background: rgba(255, 107, 0, 0.08);
+  border-color: rgba(255, 107, 0, 0.24);
 }
 
 html.light .meta-pill {
@@ -513,8 +511,8 @@ html.light .meta-pill {
 }
 
 html.light .quiz-score-banner {
-  background: #f8fafc;
-  border-color: rgba(79, 70, 229, 0.25);
+  background: #fff7ed;
+  border-color: rgba(255, 107, 0, 0.25);
 }
 
 html.light .score-details-title {
@@ -526,7 +524,14 @@ html.light .score-details-sub {
 }
 
 html.light .score-number {
-  color: #4f46e5;
+  color: #c2410c;
+}
+
+html.light .quiz-submit-btn,
+html.light .quiz-retry-btn,
+html.light .modal-btn-primary {
+  background: linear-gradient(135deg, #ff6b00, #cc5500);
+  box-shadow: 0 4px 14px rgba(255, 107, 0, 0.25);
 }
 
 html.light .quiz-reset-btn {
@@ -574,9 +579,9 @@ html.light .quiz-source-tab {
 }
 
 html.light .quiz-source-tab.is-active {
-  background: rgba(79, 70, 229, 0.08);
-  border-color: rgba(79, 70, 229, 0.4);
-  color: #4f46e5;
+  background: rgba(255, 107, 0, 0.08);
+  border-color: rgba(255, 107, 0, 0.4);
+  color: #c2410c;
 }
 
 html.light .quiz-filter-label {
@@ -587,6 +592,42 @@ html.light .quiz-topic-select {
   background: #ffffff;
   border-color: #cbd5e1;
   color: #0f172a;
+}
+
+html.light .exp-success {
+  background: #f0fdf4;
+  border-color: rgba(5, 150, 105, 0.3);
+  color: #166534;
+}
+
+html.light .exp-warning {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
+html.light .toast-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+html.light .toast-warning {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+html.light .toast-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+html.light .toast-info {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
 }
 
 /* ==========================================================================

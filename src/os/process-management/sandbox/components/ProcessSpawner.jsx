@@ -244,7 +244,7 @@ export default function ProcessSpawner() {
         <div>
           <h3 id="spawner-title" className="panel-title flex flex-wrap items-center gap-2">
             <span>Spawn a Process</span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/20">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/10 text-[#EA580C] dark:text-[#C084FC] border border-primary/20">
               Rubric 4: Controlled Form
             </span>
           </h3>
@@ -302,7 +302,7 @@ export default function ProcessSpawner() {
         <div className="form-group">
           <div className="form-field-header">
             <label htmlFor="task-name-input" className="form-label">
-              <Cpu size={14} className="text-[#38bdf8]" />
+              <Cpu size={14} className="text-[#EA580C] dark:text-[#C084FC]" />
               <span>Process Name:</span>
             </label>
             <span className="form-badge-hint">
@@ -377,10 +377,10 @@ export default function ProcessSpawner() {
           <div className="form-group">
             <div className="form-field-header">
               <label htmlFor="burst-time-input" className="form-label">
-                <Clock size={14} className="text-[#00f2fe]" />
+                <Clock size={14} className="text-[#EA580C] dark:text-[#C084FC]" />
                 <span>CPU Burst Time:</span>
               </label>
-              <span className="form-badge-hint font-mono text-[#00f2fe]">
+              <span className="form-badge-hint font-mono text-[#EA580C] dark:text-[#C084FC]">
                 {formData.burstTime} ms
               </span>
             </div>

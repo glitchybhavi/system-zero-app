@@ -4,49 +4,57 @@
 
 @layer base {
   :root {
-    /* ☀️ LIGHT MODE: Stripe/Engineering Vibe */
-    --bg-base: #F6F9FC;
+    /* ☀️ LIGHT MODE: Orange & White (Matched to Hero3D PC) */
+    --bg-base: #FFFFFF;
     --bg-card: #FFFFFF;
     --text-main: #0A2540;
     --text-muted: #4F566B;
-    --accent-primary: #FF8A00;
-    --accent-secondary: #89CFF0;
-    --bg-base-rgb: 246 249 252;
+    --accent-primary: #FF6B00;
+    --accent-primary-hover: #CC5500;
+    --accent-primary-text: #C2410C;
+    --accent-primary-glow: rgba(255, 107, 0, 0.35);
+    --accent-primary-soft: rgba(255, 107, 0, 0.10);
+    --accent-secondary: #FFAA00;
+    --bg-base-rgb: 255 255 255;
     --bg-card-rgb: 255 255 255;
     --text-main-rgb: 10 37 64;
     --text-muted-rgb: 79 86 107;
-    --accent-primary-rgb: 255 138 0;
-    --accent-secondary-rgb: 137 207 240;
-    --border-color: rgba(10, 37, 64, 0.08);
+    --accent-primary-rgb: 255 107 0;
+    --accent-secondary-rgb: 255 170 0;
+    --border-color: rgba(10, 37, 64, 0.10);
     --ui-ink: #0A2540;
     --ui-ink-soft: #0A2540;
     --ui-ink-alt: #0A2540;
-    --ui-ink-deep: #09090b;
+    --ui-ink-deep: #09090B;
     --ui-muted-gray: #4F566B;
     --ui-muted-slate: #4F566B;
   }
 
   .dark {
-    /* 🌙 DARK MODE: Deep Tech / Cyber Vibe */
-    --bg-base: #0B0F19;
-    --bg-card: #131B2B;
-    --text-main: #E2E8F0;
-    --text-muted: #8B949E;
-    --accent-primary: #5D5FEF;
-    --accent-secondary: #00E5FF;
-    --bg-base-rgb: 11 15 25;
-    --bg-card-rgb: 19 27 43;
-    --text-main-rgb: 226 232 240;
-    --text-muted-rgb: 139 148 158;
-    --accent-primary-rgb: 93 95 239;
-    --accent-secondary-rgb: 0 229 255;
-    --border-color: rgba(255, 255, 255, 0.08);
+    /* 🌙 DARK MODE: Purple & Black (Matched to Hero3D PC) */
+    --bg-base: #09090B;
+    --bg-card: #121216;
+    --text-main: #F4F4F5;
+    --text-muted: #A1A1AA;
+    --accent-primary: #8054E8;
+    --accent-primary-hover: #6D3FE0;
+    --accent-primary-text: #B69DFF;
+    --accent-primary-glow: rgba(128, 84, 232, 0.45);
+    --accent-primary-soft: rgba(128, 84, 232, 0.16);
+    --accent-secondary: #A855F7;
+    --bg-base-rgb: 9 9 11;
+    --bg-card-rgb: 18 18 22;
+    --text-main-rgb: 244 244 245;
+    --text-muted-rgb: 161 161 170;
+    --accent-primary-rgb: 128 84 232;
+    --accent-secondary-rgb: 168 85 247;
+    --border-color: rgba(255, 255, 255, 0.10);
     --ui-ink: #ffffff;
     --ui-ink-soft: #f8fafc;
-    --ui-ink-alt: #f1f5f9;
+    --ui-ink-alt: #f4f4f5;
     --ui-ink-deep: #fafafa;
-    --ui-muted-gray: #9ca3af;
-    --ui-muted-slate: #94a3b8;
+    --ui-muted-gray: #a1a1aa;
+    --ui-muted-slate: #a1a1aa;
   }
 
   html {

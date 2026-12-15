@@ -91,7 +91,7 @@ html.light .psync-hub {
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.15;
-  background: linear-gradient(90deg, #818cf8 0%, #38bdf8 100%);
+  background: linear-gradient(90deg, #c084fc 0%, #8054e8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -292,7 +292,7 @@ html.light .psync-hub {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #38bdf8 0%, #a855f7 45%, #ec4899 80%, #f97316 100%);
+  background: linear-gradient(135deg, #c084fc 0%, #8054e8 50%, #512da8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -303,56 +303,56 @@ html.light .psync-hub {
 }
 
 .psync-hub #concurrency .theory-card-title {
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #ec4899 100%);
+  background: linear-gradient(135deg, #c084fc 0%, #8054e8 50%, #a855f7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #threads-and-thread-scheduling .theory-card-title {
-  background: linear-gradient(135deg, #818cf8 0%, #c084fc 45%, #f472b6 85%, #fb923c 100%);
+  background: linear-gradient(135deg, #a855f7 0%, #c084fc 50%, #8054e8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #critical-section-problem .theory-card-title {
-  background: linear-gradient(135deg, #f43f5e 0%, #ec4899 45%, #f97316 100%);
+  background: linear-gradient(135deg, #c084fc 0%, #8054e8 50%, #6d3fe0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #petersons-solution .theory-card-title {
-  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #38bdf8 100%);
+  background: linear-gradient(135deg, #a855f7 0%, #8054e8 50%, #c084fc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #hardware-synchronization .theory-card-title {
-  background: linear-gradient(135deg, #38bdf8 0%, #6366f1 45%, #ec4899 100%);
+  background: linear-gradient(135deg, #c084fc 0%, #8054e8 50%, #512da8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #mutex-locks .theory-card-title {
-  background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%);
+  background: linear-gradient(135deg, #d8b4fe 0%, #8054e8 50%, #512da8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #semaphores-condition-variables .theory-card-title {
-  background: linear-gradient(135deg, #818cf8 0%, #d946ef 50%, #f97316 100%);
+  background: linear-gradient(135deg, #a855f7 0%, #c084fc 50%, #8054e8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .psync-hub #conclusion .theory-card-title {
-  background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%);
+  background: linear-gradient(135deg, #c084fc 0%, #8054e8 50%, #512da8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -400,7 +400,7 @@ html.light .psync-hub {
 }
 
 .psync-hub .theory-subcard.accent-cyan {
-  --accent-color: #38bdf8;
+  --accent-color: #c084fc;
 }
 
 .psync-hub .theory-subcard.accent-indigo {
@@ -476,7 +476,7 @@ html.light .psync-hub {
 }
 
 .psync-hub .gradient-text-highlight {
-  background: linear-gradient(135deg, #38bdf8 0%, #ec4899 100%);
+  background: linear-gradient(135deg, #c084fc 0%, #8054e8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -834,16 +834,32 @@ html.light .psync-hub .theory-subcard-body em {
 }
 
 html.light .psync-hub .gradient-text-highlight {
-  background: linear-gradient(135deg, #0284c7 0%, #db2777 100%);
+  background: linear-gradient(135deg, #ff6b00 0%, #cc5500 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 html.light .psync-hub .theory-subcard-body code {
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
-  color: #0284C7;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+}
+
+html.light .psync-hub .theory-article-header h1,
+html.light .psync-hub .theory-card-title,
+html.light .psync-hub #concurrency .theory-card-title,
+html.light .psync-hub #threads-and-thread-scheduling .theory-card-title,
+html.light .psync-hub #critical-section-problem .theory-card-title,
+html.light .psync-hub #petersons-solution .theory-card-title,
+html.light .psync-hub #hardware-synchronization .theory-card-title,
+html.light .psync-hub #mutex-locks .theory-card-title,
+html.light .psync-hub #semaphores-condition-variables .theory-card-title,
+html.light .psync-hub #conclusion .theory-card-title {
+  background: linear-gradient(135deg, #ff6b00 0%, #cc5500 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 html.light .psync-hub .theory-conclusion {
@@ -862,9 +878,9 @@ html.light .psync-hub .theory-visualize-btn {
 }
 
 html.light .psync-hub .theory-visualize-btn:hover {
-  background: rgba(2, 132, 199, 0.06);
-  border-color: #0284C7;
-  color: #0284C7;
+  background: rgba(255, 107, 0, 0.06);
+  border-color: #ff6b00;
+  color: #c2410c;
 }
 
 html.light .psync-hub .theory-pagination {
@@ -882,9 +898,9 @@ html.light .psync-hub .theory-page-btn:hover:not(:disabled) {
 }
 
 html.light .psync-hub .theory-page-btn.active {
-  background: rgba(93, 95, 239, 0.1);
-  border-color: #5D5FEF;
-  color: #5D5FEF;
+  background: rgba(255, 107, 0, 0.1);
+  border-color: #ff6b00;
+  color: #c2410c;
 }
 
 html.light .psync-hub .theory-module-btn {
@@ -896,9 +912,9 @@ html.light .psync-hub .theory-module-btn {
 
 html.light .psync-hub .theory-module-btn:hover {
   background: #FFFFFF;
-  border-color: #4F46E5;
+  border-color: #ff6b00;
   color: #0A2540;
-  box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.16);
+  box-shadow: 0 12px 28px -6px rgba(255, 107, 0, 0.16);
 }
 
 html.light .psync-hub .theory-module-btn-title {
@@ -906,7 +922,7 @@ html.light .psync-hub .theory-module-btn-title {
 }
 
 html.light .psync-hub .theory-module-btn:hover .theory-module-btn-icon {
-  color: #4F46E5;
+  color: #ff6b00;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -940,7 +956,7 @@ html.light .psync-hub .theory-module-btn:hover .theory-module-btn-icon {
     min-height: 44px;
     padding: 0.65rem 1.25rem;
     border-radius: 12px;
-    background: linear-gradient(90deg, #6366f1 0%, #38bdf8 100%);
+    background: linear-gradient(90deg, #8054e8 0%, #c084fc 100%);
     color: #ffffff;
     font-size: 14px;
     font-weight: 600;
@@ -949,7 +965,7 @@ html.light .psync-hub .theory-module-btn:hover .theory-module-btn-icon {
   }
 
   html.light .psync-hub .theory-launch-sim-btn {
-    background: linear-gradient(90deg, #4f46e5 0%, #0284c7 100%);
+    background: linear-gradient(90deg, #ff6b00 0%, #cc5500 100%);
   }
 
   .psync-hub {

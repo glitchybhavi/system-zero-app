@@ -12,10 +12,10 @@ import '../../shared/ModuleResponsive.css';
 import { Layers, Cpu, HardDrive, Activity, Settings2, CheckCircle2, X } from 'lucide-react';
 
 const MEMORY_TABS = [
-  { id: 'hierarchy', label: '1. Hierarchy', shortLabel: 'Hierarchy', activeClass: 'bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
+  { id: 'hierarchy', label: '1. Hierarchy', shortLabel: 'Hierarchy', activeClass: 'bg-primary/20 text-[#C2410C] dark:text-[#C084FC] font-bold border border-primary/40 shadow-sm' },
   { id: 'cache', label: '2. Cache', shortLabel: 'Cache', activeClass: 'bg-[#1fd655]/20 text-emerald-600 dark:text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
   { id: 'paging', label: '3. Paging', shortLabel: 'Paging', activeClass: 'bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
-  { id: 'allocation', label: '4. RAM Alloc', shortLabel: 'RAM', activeClass: 'bg-[#8b5cf6]/20 text-violet-600 dark:text-[#8b5cf6] font-bold border border-[#8b5cf6]/40 shadow-sm' },
+  { id: 'allocation', label: '4. RAM Alloc', shortLabel: 'RAM', activeClass: 'bg-secondary/20 text-[#CC5500] dark:text-[#B69DFF] font-bold border border-secondary/40 shadow-sm' },
 ];
 
 const VALID_SECTIONS = ['hierarchy', 'cache', 'paging', 'allocation'];
@@ -146,7 +146,7 @@ function MemoryHierarchyContent() {
             <div className="space-y-3">
               <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-textMain">
                 Memory Organization: <br className="hidden sm:inline" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">
                   From Caches to Virtual Frames.
                 </span>
               </h1>
@@ -185,8 +185,8 @@ function MemoryHierarchyContent() {
                   onClick={() => handleNavClick('hierarchy')}
                   className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
                     activeSection === 'hierarchy'
-                      ? 'bg-[#00f2fe]/25 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-[0_0_15px_rgba(0,242,254,0.3)] scale-[1.02]'
-                      : 'bg-[#00f2fe]/10 border-[#00f2fe]/30 text-sky-600 dark:text-[#00f2fe] hover:scale-[1.01]'
+                      ? 'bg-primary/25 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold shadow-[0_0_15px_var(--accent-primary-glow)] scale-[1.02]'
+                      : 'bg-primary/10 border-primary/30 text-[#C2410C] dark:text-[#C084FC] hover:scale-[1.01]'
                   }`}
                 >
                   <div className="font-bold flex items-center justify-center gap-1">
@@ -230,8 +230,8 @@ function MemoryHierarchyContent() {
                   onClick={() => handleNavClick('allocation')}
                   className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
                     activeSection === 'allocation'
-                      ? 'bg-[#8b5cf6]/25 border-[#8b5cf6] text-violet-600 dark:text-[#8b5cf6] font-bold shadow-[0_0_15px_rgba(139,92,246,0.3)] scale-[1.02]'
-                      : 'bg-[#8b5cf6]/10 border-[#8b5cf6]/30 text-violet-600 dark:text-[#8b5cf6] hover:scale-[1.01]'
+                      ? 'bg-secondary/25 border-secondary text-[#CC5500] dark:text-[#B69DFF] font-bold shadow-[0_0_15px_var(--accent-primary-glow)] scale-[1.02]'
+                      : 'bg-secondary/10 border-secondary/30 text-[#CC5500] dark:text-[#B69DFF] hover:scale-[1.01]'
                   }`}
                 >
                   <div className="font-bold flex items-center justify-center gap-1">

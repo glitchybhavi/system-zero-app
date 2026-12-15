@@ -397,7 +397,7 @@ export default function Hero3D() {
       <div className="landing-hero-text z-10 max-w-xl pointer-events-none">
         <h1 className="landing-hero-title text-4xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-6 drop-shadow-2xl">
           BEYOND <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">
             ABSTRACTION.
           </span>
         </h1>

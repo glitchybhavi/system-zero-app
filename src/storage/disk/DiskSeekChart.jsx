@@ -95,9 +95,9 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
             <polyline
               points={polylineString}
               fill="none"
-              stroke="#00f2fe"
+              stroke="var(--accent-primary)"
               strokeWidth="2.5"
-              className="drop-shadow-[0_0_8px_rgba(0,242,254,0.4)] transition-all duration-300"
+              className="drop-shadow-[0_0_8px_var(--accent-primary-glow)] transition-all duration-300"
             />
           )}
 
@@ -112,13 +112,13 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
                   cx={p.x}
                   cy={p.y}
                   r={isCurrent ? 7 : isVisited ? 5 : 3.5}
-                  fill={isCurrent ? '#1fd655' : isVisited ? '#00f2fe' : 'currentColor'}
+                  fill={isCurrent ? '#1fd655' : isVisited ? 'var(--accent-primary)' : 'currentColor'}
                   className={isCurrent ? 'animate-pulse' : !isVisited ? 'text-borderLine' : ''}
                   style={
                     isCurrent
                       ? { filter: 'drop-shadow(0 0 6px #1fd655)' }
                       : isVisited
-                      ? { filter: 'drop-shadow(0 0 4px #00f2fe)' }
+                      ? { filter: 'drop-shadow(0 0 4px var(--accent-primary))' }
                       : {}
                   }
                 />
@@ -155,7 +155,7 @@ export default function DiskSeekChart({ scheduleResult, currentStepIndex = 0 }) 
 
         <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-0.5">
           <span className="text-[10px] text-textMuted uppercase">Last Hop Distance:</span>
-          <div className="text-base font-bold text-sky-600 dark:text-[#00f2fe]">
+          <div className="text-base font-bold text-[#C2410C] dark:text-[#C084FC]">
             {currentStep.distance} Cylinders
           </div>
         </div>

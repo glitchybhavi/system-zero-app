@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Terminal, Code, Cpu } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { fitCameraToContainer } from './threeResize';
 
 export default function IdeView() {
   const mountRef = useRef(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   const [hoveredLine, setHoveredLine] = useState(null);
   const hoverStateRef = useRef(null);
@@ -29,7 +36,7 @@ export default function IdeView() {
 
     const ramBoardMat = new THREE.MeshStandardMaterial({ color: 0x002211, roughness: 0.9, metalness: 0.1 });
     const ramChipMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3, metalness: 0.8 });
-    const activeChipMat = new THREE.MeshStandardMaterial({ color: 0x00ffcc, emissive: 0x00ffcc, emissiveIntensity: 0.5 });
+    const activeChipMat = new THREE.MeshStandardMaterial({ color: 0xff6b00, emissive: 0xff6b00, emissiveIntensity: 0.55 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xffb000, metalness: 1 });
 
     const ramGroup = new THREE.Group();
@@ -60,14 +67,14 @@ export default function IdeView() {
     dirLight.position.set(2, 5, 3);
     scene.add(dirLight);
 
-    const laserMatCyan = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0 });
+    const laserMatAccent = new THREE.LineBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0 });
     const laserMatRed = new THREE.LineBasicMaterial({ color: 0xff0044, transparent: true, opacity: 0 });
 
     const laserGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-4, 3, 2),
       new THREE.Vector3(0, 0, 0)
     ]);
-    const laser = new THREE.Line(laserGeo, laserMatCyan);
+    const laser = new THREE.Line(laserGeo, laserMatAccent);
     scene.add(laser);
 
     const clock = new THREE.Clock();
@@ -85,15 +92,17 @@ export default function IdeView() {
       if (hoverStateRef.current === 'line-free') targetChipIndex = 0;
 
       const isFreeing = hoverStateRef.current === 'line-free';
+      const activeHex = themeRef.current === 'dark' ? 0x8054e8 : 0xff6b00;
+      laserMatAccent.color.setHex(activeHex);
 
       memoryChips.forEach((chip, index) => {
         if (index === targetChipIndex) {
           chip.material = activeChipMat;
 
-          activeChipMat.color.setHex(isFreeing ? 0xff0044 : 0x00ffcc);
-          activeChipMat.emissive.setHex(isFreeing ? 0xff0044 : 0x00ffcc);
+          activeChipMat.color.setHex(isFreeing ? 0xff0044 : activeHex);
+          activeChipMat.emissive.setHex(isFreeing ? 0xff0044 : activeHex);
 
-          laser.material = isFreeing ? laserMatRed : laserMatCyan;
+          laser.material = isFreeing ? laserMatRed : laserMatAccent;
 
           const chipPos = new THREE.Vector3();
           chip.getWorldPosition(chipPos);
@@ -107,7 +116,7 @@ export default function IdeView() {
       });
 
       if (targetChipIndex === -1) {
-        laserMatCyan.opacity = Math.max(0, laserMatCyan.opacity - 0.1);
+        laserMatAccent.opacity = Math.max(0, laserMatAccent.opacity - 0.1);
         laserMatRed.opacity = Math.max(0, laserMatRed.opacity - 0.1);
       }
 
@@ -192,7 +201,7 @@ export default function IdeView() {
               onClick={() => toggleLine('line-malloc-1')}
             >
               <span className="text-[#FF7B72]">void*</span> buffer_A = <span className="text-[#D2A8FF]">malloc</span>(<span className="text-[#79C0FF]">2048</span>);
-              <span className={`${hoveredLine === 'line-malloc-1' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-[#00ffcc] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
+              <span className={`${hoveredLine === 'line-malloc-1' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-amber-400 dark:text-[#C084FC] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
                         // SHOOTING LASER ⬎
               </span>
             </div>
@@ -204,7 +213,7 @@ export default function IdeView() {
               onClick={() => toggleLine('line-malloc-2')}
             >
               <span className="text-[#FF7B72]">void*</span> buffer_B = <span className="text-[#D2A8FF]">malloc</span>(<span className="text-[#79C0FF]">4096</span>);
-              <span className={`${hoveredLine === 'line-malloc-2' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-[#00ffcc] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
+              <span className={`${hoveredLine === 'line-malloc-2' ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 text-amber-400 dark:text-[#C084FC] ml-4 transition-opacity duration-200 text-xs tracking-widest`}>
                         // SHOOTING LASER ⬎
               </span>
             </div>
@@ -241,7 +250,7 @@ export default function IdeView() {
         <div className="landing-ide-ram relative h-[400px] lg:h-[500px] w-full bg-card rounded-2xl border border-borderLine shadow-inner overflow-hidden">
           <div ref={mountRef} className="absolute inset-0 z-0" />
           <div className="absolute top-4 right-4 z-10 bg-background/80 backdrop-blur border border-borderLine px-3 py-1.5 rounded-md font-mono text-xs text-textMuted flex items-center gap-2 shadow-sm">
-            <div className={`w-2 h-2 rounded-full ${hoveredLine ? (hoveredLine === 'line-free' ? 'bg-[#ff0044] animate-pulse' : 'bg-[#00ffcc] animate-pulse') : 'bg-textMuted'}`}></div>
+            <div className={`w-2 h-2 rounded-full ${hoveredLine ? (hoveredLine === 'line-free' ? 'bg-[#ff0044] animate-pulse' : 'bg-primary animate-pulse') : 'bg-textMuted'}`}></div>
             {hoveredLine ? "HARDWARE_MAPPED" : "AWAITING_INPUT"}
           </div>
         </div>

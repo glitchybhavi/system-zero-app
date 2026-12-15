@@ -11,7 +11,7 @@
 .navbar-blur-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(246, 249, 252, 0.6);
+  background-color: rgba(255, 255, 255, 0.72);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   pointer-events: none;
@@ -20,7 +20,7 @@
 }
 
 html.dark .navbar-blur-overlay {
-  background-color: rgba(13, 14, 18, 0.4);
+  background-color: rgba(9, 9, 11, 0.55);
 }
 
 .navbar-blur-overlay.is-open {
@@ -30,14 +30,16 @@ html.dark .navbar-blur-overlay {
 .navbar-glass-bg {
   position: absolute;
   inset: 0;
-  background-color: rgba(246, 249, 252, 0.85);
+  background-color: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(10, 37, 64, 0.08);
   z-index: 10;
 }
 
 html.dark .navbar-glass-bg {
-  background-color: rgba(13, 14, 18, 0.82);
+  background-color: rgba(9, 9, 11, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .navbar-container {
@@ -66,13 +68,14 @@ html.dark .navbar-glass-bg {
   width: 2rem;
   height: 2rem;
   border-radius: 0.5rem;
-  background-color: #6366f1;
+  background-color: var(--accent-primary, #FF6B00);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 0 15px var(--accent-primary-glow, rgba(255, 107, 0, 0.4));
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .navbar-logo-text {
@@ -85,7 +88,7 @@ html.dark .navbar-glass-bg {
 }
 
 .text-primary-accent {
-  color: #6366f1;
+  color: var(--accent-primary, #FF6B00);
 }
 
 .navbar-links {
@@ -436,7 +439,7 @@ html.dark .boot-system-btn {
 .topic-arrow-icon {
   opacity: 0;
   transform: translateX(-0.5rem);
-  color: #6366f1;
+  color: var(--accent-primary, #FF6B00);
 }
 
 .topic-disabled {
@@ -465,7 +468,7 @@ html.dark .topic-disabled {
 .sandbox-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.08), transparent 70%);
+  background: radial-gradient(ellipse at center, var(--accent-primary-soft, rgba(255, 107, 0, 0.08)), transparent 70%);
   pointer-events: none;
 }
 
@@ -499,7 +502,7 @@ html.dark .topic-disabled {
 .navbar button:focus-visible,
 .drawer-panel a:focus-visible,
 .drawer-panel button:focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid var(--accent-primary, #FF6B00);
   outline-offset: 2px;
 }
 
@@ -534,7 +537,7 @@ html.dark .topic-disabled {
     top: calc(4.5rem + env(safe-area-inset-top, 0px));
     left: 0;
     width: 100%;
-    background-color: rgba(246, 249, 252, 0.88);
+    background-color: rgba(255, 255, 255, 0.94);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     backdrop-filter: blur(16px) saturate(180%);
     overflow: hidden;
@@ -546,7 +549,7 @@ html.dark .topic-disabled {
   }
 
   html.dark .navbar-dropdown {
-    background-color: rgba(13, 14, 18, 0.85);
+    background-color: rgba(9, 9, 11, 0.92);
   }
 
   .navbar-dropdown.is-open {
@@ -599,12 +602,12 @@ html.dark .topic-disabled {
   }
 
   .boot-system-btn:hover {
-    background-color: #6366f1;
+    background-color: var(--accent-primary, #FF6B00);
     color: #ffffff;
   }
 
   .topic-link:hover {
-    color: #6366f1;
+    color: var(--accent-primary, #FF6B00);
   }
 
   .topic-link:hover .topic-arrow-icon {

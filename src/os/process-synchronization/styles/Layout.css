@@ -2719,12 +2719,12 @@ html.light .rotate-phone-bar {
   width: 20px;
   height: 20px;
   border-radius: 5px;
-  background-color: #6366f1;
+  background-color: var(--accent-primary, #ff6b00);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 0 10px var(--accent-primary-glow, rgba(255, 107, 0, 0.35));
   flex-shrink: 0;
 }
 
@@ -2738,7 +2738,7 @@ html.light .rotate-phone-bar {
 }
 
 .compact-brand-accent {
-  color: #6366f1;
+  color: var(--accent-primary-text, #ff6b00);
 }
 
 html.light .compact-brand-text {

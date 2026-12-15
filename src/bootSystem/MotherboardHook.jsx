@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Power, AlertTriangle } from 'lucide-react';
+import { Power, CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import {
   isMobileViewport,
@@ -29,7 +29,7 @@ export default function MotherboardHook() {
     };
   }, []);
 
-  const errorLightRef = useRef(null);
+  const statusLightRef = useRef(null);
   const isNearViewport = useNearViewport(mountRef, '450px 0px');
 
   useEffect(() => {
@@ -200,10 +200,10 @@ export default function MotherboardHook() {
     dirLight.castShadow = !isMobile;
     scene.add(dirLight);
 
-    const errorLight = new THREE.PointLight(0xff0044, bootStateRef.current === 'error' ? 5 : 0, 15);
-    errorLight.position.set(0, 2, 0);
-    errorLightRef.current = errorLight;
-    scene.add(errorLight);
+    const statusLight = new THREE.PointLight(0x1fd655, bootStateRef.current === 'ready' ? 4 : 0, 15);
+    statusLight.position.set(0, 2, 0);
+    statusLightRef.current = statusLight;
+    scene.add(statusLight);
 
     // ========== 5. ANIMATION LOOP ==========
     const startTime = performance.now();
@@ -215,8 +215,8 @@ export default function MotherboardHook() {
       boardGroup.rotation.y = Math.sin(time * 0.5) * 0.02;
       boardGroup.rotation.z = Math.cos(time * 0.8) * 0.01;
 
-      if (errorLightRef.current && errorLightRef.current.intensity > 0) {
-        errorLightRef.current.intensity = 5 + Math.sin(time * 15) * 4;
+      if (statusLightRef.current && statusLightRef.current.intensity > 0) {
+        statusLightRef.current.intensity = 3.5 + Math.sin(time * 3) * 1.0;
       }
 
       renderer.render(scene, camera);
@@ -234,7 +234,7 @@ export default function MotherboardHook() {
       stopLoop();
       window.removeEventListener('resize', handleResize);
       resizeObserver.disconnect();
-      errorLightRef.current = null;
+      statusLightRef.current = null;
       disposeScene(scene);
       disposeRenderer(renderer, container);
     };
@@ -246,9 +246,9 @@ export default function MotherboardHook() {
 
     if (bootTimerRef.current) clearTimeout(bootTimerRef.current);
     bootTimerRef.current = setTimeout(() => {
-      setBootState('error');
-      if (errorLightRef.current) {
-        errorLightRef.current.intensity = 5;
+      setBootState('ready');
+      if (statusLightRef.current) {
+        statusLightRef.current.intensity = 4;
       }
     }, 1200);
   };
@@ -292,29 +292,29 @@ export default function MotherboardHook() {
             </motion.div>
           )}
 
-          {bootState === 'error' && (
-            <motion.div 
-              key="error-card"
+          {bootState === 'ready' && (
+            <motion.div
+              key="ready-card"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="pointer-events-auto w-full max-w-lg max-h-[calc(100svh-4.75rem)] overflow-y-auto bg-card/85 backdrop-blur-xl border border-[#ff0044]/50 p-5 sm:p-8 [@media(max-height:500px)]:py-3 [@media(max-height:500px)]:px-5 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(255,0,68,0.2)] text-center sm:mt-4 [@media(max-height:500px)]:mt-0"
+              className="pointer-events-auto w-full max-w-lg max-h-[calc(100svh-4.75rem)] overflow-y-auto bg-card/85 backdrop-blur-xl border border-emerald-500/40 dark:border-[#1fd655]/50 p-5 sm:p-8 [@media(max-height:500px)]:py-3 [@media(max-height:500px)]:px-5 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(31,214,85,0.18)] text-center sm:mt-4 [@media(max-height:500px)]:mt-0"
             >
-              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#ff0044]/10 flex items-center justify-center mx-auto mb-4 sm:mb-6 text-[#ff0044] [@media(max-height:500px)]:hidden">
-                <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8" />
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-emerald-500/15 dark:bg-[#1fd655]/15 flex items-center justify-center mx-auto mb-4 sm:mb-6 text-emerald-600 dark:text-[#1fd655] [@media(max-height:500px)]:hidden">
+                <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
               <h2 className="text-2xl sm:text-3xl [@media(max-height:500px)]:text-lg font-bold text-textMain mb-3 sm:mb-4 [@media(max-height:500px)]:mb-1.5 tracking-tight">
-                Hardware Failure
+                System Powered On
               </h2>
               <p className="text-textMuted leading-relaxed mb-5 sm:mb-6 [@media(max-height:500px)]:mb-2.5 font-mono text-xs sm:text-sm bg-background/80 p-3.5 sm:p-4 [@media(max-height:500px)]:p-2.5 rounded-xl border border-borderLine text-left break-words">
-                <span className="text-[#ff0044] font-bold">ERR_CODE: 0x00000000</span><br/>
-                Cannot establish bus connection.<br/>
-                <span className="text-textMain font-bold">CRITICAL: No Central Processing Unit detected.</span>
+                <span className="text-emerald-600 dark:text-[#1fd655] font-bold">POST_OK: 0x00000001</span><br/>
+                Mainboard power rails stabilized &amp; system clock synchronized.<br/>
+                <span className="text-textMain font-bold">STATUS: Data buses online — explore CPU Registers &amp; ALU below.</span>
               </p>
-              <button 
+              <button
                 onClick={() => document.getElementById('registers')?.scrollIntoView({ behavior: 'smooth' })}
-                className="px-5 py-3 [@media(max-height:500px)]:py-2 min-h-[40px] sm:min-h-[44px] bg-[#ff0044] text-white rounded-lg font-bold text-sm sm:text-base shadow-lg hover:bg-[#cc0036] transition-colors w-full tracking-wide cursor-pointer"
+                className="px-5 py-3 [@media(max-height:500px)]:py-2 min-h-[40px] sm:min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-sm sm:text-base shadow-lg transition-colors w-full tracking-wide cursor-pointer"
               >
-                Forging Sequence Initiated ↓
+                Explore CPU Architecture ↓
               </button>
             </motion.div>
           )}

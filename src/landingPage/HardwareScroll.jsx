@@ -308,7 +308,7 @@ export default function HardwareScroll() {
             </span>
             <h2 className="landing-phase-heading text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight transition-all duration-300">
               {stepContent[activeStep].titleMain} <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">
                 {stepContent[activeStep].titleGradient}
               </span>
             </h2>

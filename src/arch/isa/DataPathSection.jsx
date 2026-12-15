@@ -9,6 +9,7 @@ import {
   resetDatapath,
 } from './store/isaSlice';
 import { useIsaContext } from './context/IsaContext';
+import IsaCpuChip3D from './IsaCpuChip3D';
 
 export default function DataPathSection() {
   const dispatch = useDispatch();
@@ -114,16 +115,11 @@ export default function DataPathSection() {
         {/* Left: Interactive Dialogue Card with React Form Handling */}
         <div className="w-full md:w-1/2 flex justify-center">
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#8b5cf6]/20 text-[#8b5cf6]">
-                  <Activity size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">CPU Datapath & ALU</h3>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-lg bg-[#8b5cf6]/20 text-[#8b5cf6]">
+                <Activity size={20} />
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#8b5cf6]/10 text-[#8b5cf6] border border-[#8b5cf6]/20">
-                Redux & Form Driven
-              </span>
+              <h3 className="font-mono font-bold text-xl text-textMain">CPU Datapath & ALU</h3>
             </div>
             
             <p className="text-sm text-textMuted leading-relaxed mb-5">
@@ -206,7 +202,7 @@ export default function DataPathSection() {
                         max="65535"
                         value={inputDr}
                         onChange={(e) => setDraftDr(e.target.value)}
-                        className="w-full text-center py-1 rounded border border-borderLine bg-card font-bold text-sky-600 dark:text-[#00f2fe] outline-none focus:border-primary text-xs"
+                        className="w-full text-center py-1 rounded border border-borderLine bg-card font-bold text-[#C2410C] dark:text-[#C084FC] outline-none focus:border-primary text-xs"
                       />
                       <button
                         type="button"
@@ -313,7 +309,7 @@ export default function DataPathSection() {
         <div className="w-full md:w-1/2 flex justify-center">
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col items-center">
             
-            <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-5">
+            <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-4">
               <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
                 <Activity size={14} className="text-[#8b5cf6]" /> Arithmetic Core & Datapath
               </span>
@@ -322,8 +318,11 @@ export default function DataPathSection() {
               </span>
             </div>
 
+            {/* Minimal Three.js 3D CPU Die & Flag Package */}
+            <IsaCpuChip3D operation={operation} isExecuting={isExecuting} flags={currentResult} />
+
             {/* Visualizer Schematic */}
-            <div className="w-full flex flex-col items-center font-mono text-xs py-2">
+            <div className="w-full flex flex-col items-center font-mono text-xs py-1">
               
               {/* Registers Row */}
               <div className="w-full grid grid-cols-2 gap-6 mb-3">
@@ -333,9 +332,9 @@ export default function DataPathSection() {
                   <div className="text-[9px] text-textMuted">Raw: {acVal}</div>
                 </div>
 
-                <div className="p-3 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-center">
+                <div className="p-3 rounded-xl border border-primary/40 bg-primary/10 text-center">
                   <div className="text-[10px] text-textMuted">SOURCE REGISTER B</div>
-                  <div className="text-base font-bold text-[#00f2fe]">DR: {formatVal(drVal)}</div>
+                  <div className="text-base font-bold text-[#C2410C] dark:text-[#C084FC]">DR: {formatVal(drVal)}</div>
                   <div className="text-[9px] text-textMuted">Raw: {drVal}</div>
                 </div>
               </div>
@@ -346,7 +345,7 @@ export default function DataPathSection() {
                   <ArrowDown size={16} className={isExecuting ? 'text-[#ff007f] animate-bounce' : ''} />
                 </div>
                 <div className="flex flex-col items-center">
-                  <ArrowDown size={16} className={isExecuting ? 'text-[#00f2fe] animate-bounce' : ''} />
+                  <ArrowDown size={16} className={isExecuting ? 'text-[#C2410C] dark:text-[#C084FC] animate-bounce' : ''} />
                 </div>
               </div>
 

@@ -12,10 +12,10 @@ const DEFAULT_CACHE_ADDRESSES = [0x0040, 0x0044, 0x00c0, 0x0048, 0x0140, 0x00c4,
 const DEFAULT_VIRTUAL_ADDRESSES = [0x120, 0x240, 0x180, 0x310, 0x450, 0x124, 0x248, 0x510];
 
 const DEFAULT_RAM_BLOCKS = [
-  { id: 'blk_os', type: 'allocated', name: 'Kernel Space', startKb: 0, sizeKb: 48, color: '#00f2fe' },
+  { id: 'blk_os', type: 'allocated', name: 'Kernel Space', startKb: 0, sizeKb: 48, color: '#ff6b00' },
   { id: 'blk_buf', type: 'allocated', name: 'Buffer_A', startKb: 48, sizeKb: 32, color: '#1fd655' },
   { id: 'hole_80', type: 'free', name: 'Free Hole', startKb: 80, sizeKb: 48 },
-  { id: 'blk_heap', type: 'allocated', name: 'Proc_Heap', startKb: 128, sizeKb: 64, color: '#8b5cf6' },
+  { id: 'blk_heap', type: 'allocated', name: 'Proc_Heap', startKb: 128, sizeKb: 64, color: '#8054e8' },
   { id: 'hole_192', type: 'free', name: 'Free Hole', startKb: 192, sizeKb: 64 },
 ];
 

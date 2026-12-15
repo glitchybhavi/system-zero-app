@@ -247,7 +247,7 @@ export default function VirtualPagingSection() {
                     activeStep.outcome === 'TLB_HIT'
                       ? 'bg-[#1fd655]/15 border-[#1fd655]/40 text-emerald-600 dark:text-[#1fd655]'
                       : activeStep.outcome === 'PAGE_TABLE_HIT'
-                      ? 'bg-[#00f2fe]/15 border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe]'
+                      ? 'bg-primary/15 border-primary/40 text-[#C2410C] dark:text-[#C084FC]'
                       : 'bg-[#ff007f]/15 border-[#ff007f]/40 text-pink-600 dark:text-[#ff007f]'
                   }`}
                 >
@@ -286,7 +286,7 @@ export default function VirtualPagingSection() {
                         key={entry.vpn}
                         className={`px-2 py-1 rounded border flex justify-between text-[10px] ${
                           entry.vpn === activeStep.vpn
-                            ? 'bg-[#00f2fe]/15 border-[#00f2fe] text-sky-700 dark:text-[#00f2fe] font-bold'
+                            ? 'bg-primary/15 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold'
                             : 'bg-card border-borderLine text-textMuted'
                         }`}
                       >

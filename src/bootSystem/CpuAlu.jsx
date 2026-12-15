@@ -98,9 +98,10 @@ export default function CpuAlu() {
 
     // --- GEOMETRY & MATERIALS ---
     const isDark = theme === 'dark';
-    const pcbColor = isDark ? 0x0a141a : 0xe2e8f0;
-    const gridColor1 = isDark ? 0x00f2fe : 0x4f46e5;
-    const gridColor2 = isDark ? 0x132333 : 0xcbd5e1;
+    const themeAccentHex = isDark ? 0x8054e8 : 0xff6b00;
+    const pcbColor = isDark ? 0x09090d : 0xe2e8f0;
+    const gridColor1 = isDark ? 0x8054e8 : 0xff6b00;
+    const gridColor2 = isDark ? 0x1b162a : 0xcbd5e1;
 
     const pcbMaterial = new THREE.MeshStandardMaterial({ 
       color: pcbColor, 
@@ -109,7 +110,7 @@ export default function CpuAlu() {
     });
     const pinBaseColor = isDark ? 0x334155 : 0x94a3b8;
     const traceMaterial = new THREE.LineBasicMaterial({ 
-      color: isDark ? 0x1e3a5f : 0x94a3b8, 
+      color: isDark ? 0x3b2c5c : 0x94a3b8, 
       transparent: true, 
       opacity: 0.6 
     });
@@ -139,7 +140,7 @@ export default function CpuAlu() {
     const aluGeo = new THREE.ExtrudeGeometry(aluShape, extrudeSettings);
     
     const aluMaterial = createGlassMaterial(isMobile, {
-      color: 0x00f2fe,
+      color: themeAccentHex,
       opacity: 0.42,
       desktopOpacity: 0.45,
       roughness: 0.1,
@@ -276,10 +277,10 @@ export default function CpuAlu() {
           const bitA = (valA >> (3 - i)) & 1;
           const bitB = isUnary ? 0 : ((valB >> (3 - i)) & 1);
           
-          inputPinsA[i].material.emissive.setHex(bitA ? 0x00f2fe : 0x000000);
+          inputPinsA[i].material.emissive.setHex(bitA ? themeAccentHex : 0x000000);
           inputPinsB[i].material.emissive.setHex(bitB ? 0x1fd655 : 0x000000);
           
-          if (bitA) spawnPulse(pathsA[i], 0x00f2fe);
+          if (bitA) spawnPulse(pathsA[i], themeAccentHex);
           if (bitB) spawnPulse(pathsB[i], 0x1fd655);
         }
 
@@ -287,7 +288,7 @@ export default function CpuAlu() {
 
         // 3. Compute Phase (Flashing Internal Logic Gates)
         coreLight.intensity = 4;
-        coreLight.color.setHex(op === 'SUB' ? 0xff007f : (op === 'ADD' ? 0x00f2fe : 0xffcc00));
+        coreLight.color.setHex(op === 'SUB' ? 0xff007f : (op === 'ADD' ? themeAccentHex : 0xffcc00));
         
         await sleep(1000);
 
@@ -353,7 +354,7 @@ export default function CpuAlu() {
         if(computingAnim) {
           logicGates.forEach(gate => {
             if(Math.random() > 0.6) {
-              const colors = [0x00f2fe, 0xff007f, 0x1fd655, 0xffcc00, 0xffffff];
+              const colors = [themeAccentHex, 0xff007f, 0x1fd655, 0xffcc00, 0xffffff];
               gate.material.emissive.setHex(colors[Math.floor(Math.random() * colors.length)]);
             } else {
               gate.material.emissive.setHex(0x000000);
@@ -454,7 +455,7 @@ export default function CpuAlu() {
       setTimeout(() => {
         if (simRunIdRef.current !== runId) return;
         setStatus(`OUTPUTTING...`);
-        setStatusColor("#0284c7");
+        setStatusColor(theme === 'dark' ? "#c084fc" : "#ff6b00");
       }, 1750)
     );
 
@@ -540,7 +541,7 @@ export default function CpuAlu() {
                 <Zap size={14} className="shrink-0" /> ARITHMETIC VS BITWISE LOGIC
               </div>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
-                Distinguishes math operations with carry/borrow flags (<span className="text-[#00f2fe] font-mono">ADD</span>, <span className="text-[#ff007f] font-mono">SUB</span>) from bitwise bit-manipulation masks (<span className="text-[#8b5cf6] font-mono">AND</span>, <span className="text-[#ffd700] font-mono">XOR</span>).
+                Distinguishes math operations with carry/borrow flags (<span className="text-[#C2410C] dark:text-[#C084FC] font-mono">ADD</span>, <span className="text-[#ff007f] font-mono">SUB</span>) from bitwise bit-manipulation masks (<span className="text-[#8b5cf6] font-mono">AND</span>, <span className="text-[#ffd700] font-mono">XOR</span>).
               </p>
             </div>
           </div>
@@ -549,7 +550,7 @@ export default function CpuAlu() {
           <div className="pt-2">
             <div className="text-xs font-mono text-textMuted mb-2">SUPPORTED ALU OPERATION SUITE:</div>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center font-mono text-xs">
-              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] hover:bg-[#00f2fe]/20 hover:scale-[1.02] transition-all cursor-pointer">
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-primary/10 border border-primary/30 text-[#C2410C] dark:text-[#C084FC] hover:bg-primary/20 hover:scale-[1.02] transition-all cursor-pointer">
                 <div className="font-bold">ADD</div>
                 <div className="text-[10px] opacity-80">Sum</div>
               </button>
@@ -569,7 +570,7 @@ export default function CpuAlu() {
                 <div className="font-bold">XOR</div>
                 <div className="text-[10px] opacity-80">Parity</div>
               </button>
-              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] hover:bg-[#00f2fe]/20 hover:scale-[1.02] transition-all cursor-pointer">
+              <button type="button" onClick={scrollToAluSim} className="p-2.5 rounded-xl bg-primary/10 border border-primary/30 text-[#C2410C] dark:text-[#C084FC] hover:bg-primary/20 hover:scale-[1.02] transition-all cursor-pointer">
                 <div className="font-bold">CIR</div>
                 <div className="text-[10px] opacity-80">Rotate</div>
               </button>
@@ -580,7 +581,7 @@ export default function CpuAlu() {
         <button
           type="button"
           onClick={scrollToAluSim}
-          className="inline-flex items-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-[#FF6B00] to-[#CC5500] dark:from-[#8054E8] dark:to-[#512DA8] text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_var(--accent-primary-glow)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
           <Play size={14} className="fill-current" />
           <span>Launch 3D ALU Simulator</span>
@@ -603,8 +604,8 @@ export default function CpuAlu() {
             {/* Card 1: Arithmetic Table */}
             <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.15 }} className={`${glassPanelClass} !p-4`}>
               <div className="flex items-center gap-2.5 mb-2">
-                <div className="p-1.5 bg-[#00f2fe]/20 rounded-lg">
-                  <Calculator size={16} className="text-[#00f2fe]" />
+                <div className="p-1.5 bg-primary/20 rounded-lg">
+                  <Calculator size={16} className="text-[#C2410C] dark:text-[#C084FC]" />
                 </div>
                 <h3 className="font-mono font-bold text-base text-textMain drop-shadow-md dark:drop-shadow-none">Arithmetic Operations</h3>
               </div>
@@ -614,13 +615,13 @@ export default function CpuAlu() {
                 <button 
                   onClick={() => executeOperation('ADD')} 
                   disabled={isComputing} 
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-borderLine bg-background/40 hover:bg-primary/10 hover:border-primary transition-all text-left group"
                 >
                   <div>
-                    <span className="text-[#00f2fe] font-bold font-mono text-xs mr-2.5">ADD</span>
+                    <span className="text-[#C2410C] dark:text-[#C084FC] font-bold font-mono text-xs mr-2.5">ADD</span>
                     <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A + B (Addition with Carry)</span>
                   </div>
-                  <Play size={13} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  <Play size={13} className="text-[#C2410C] dark:text-[#C084FC] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                 </button>
                 
                 <button 
@@ -675,13 +676,13 @@ export default function CpuAlu() {
                 <button 
                   onClick={() => executeOperation('OR')} 
                   disabled={isComputing} 
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-primary/10 hover:border-primary transition-all text-left group"
                 >
                   <div>
-                    <span className="text-[#00f2fe] font-bold font-mono text-xs mr-2.5">OR</span>
+                    <span className="text-[#C2410C] dark:text-[#C084FC] font-bold font-mono text-xs mr-2.5">OR</span>
                     <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">A | B (Bitwise Disjunction)</span>
                   </div>
-                  <Play size={13} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  <Play size={13} className="text-[#C2410C] dark:text-[#C084FC] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                 </button>
 
                 <button 
@@ -711,13 +712,13 @@ export default function CpuAlu() {
                 <button 
                   onClick={() => executeOperation('CIR')} 
                   disabled={isComputing} 
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-[#00f2fe]/10 hover:border-[#00f2fe] transition-all text-left group"
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-borderLine bg-background/40 hover:bg-primary/10 hover:border-primary transition-all text-left group"
                 >
                   <div>
-                    <span className="text-[#00f2fe] font-bold font-mono text-xs mr-2.5">CIR</span>
+                    <span className="text-[#C2410C] dark:text-[#C084FC] font-bold font-mono text-xs mr-2.5">CIR</span>
                     <span className="text-xs text-textMuted group-hover:text-textMain transition-colors">Rotate Right A with Carry E</span>
                   </div>
-                  <Play size={13} className="text-[#00f2fe] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  <Play size={13} className="text-[#C2410C] dark:text-[#C084FC] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                 </button>
               </div>
             </motion.div>
@@ -825,7 +826,7 @@ export default function CpuAlu() {
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-textMuted text-xs">4-Bit Binary:</span>
-                    <span className="text-sky-600 dark:text-[#00f2fe] font-bold tracking-widest">{result.bin}</span>
+                    <span className="text-[#C2410C] dark:text-[#C084FC] font-bold tracking-widest">{result.bin}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-textMuted text-xs">Carry / Borrow:</span>

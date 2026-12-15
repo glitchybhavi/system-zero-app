@@ -168,7 +168,7 @@ export default function CacheMappingSection() {
                         onClick={() => dispatch(setCacheConfig({ replacement: pol }))}
                         className={`py-1 rounded border text-[11px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                           replacement === pol
-                            ? 'bg-secondary/20 border-secondary text-sky-600 dark:text-secondary font-bold'
+                            ? 'bg-secondary/20 border-secondary text-[#CC5500] dark:text-[#B69DFF] font-bold'
                             : 'bg-background border-borderLine text-textMuted'
                         }`}
                       >
@@ -289,7 +289,7 @@ export default function CacheMappingSection() {
               <>
                 {/* 16-Bit Address Decomposition */}
                 <div className="w-full grid grid-cols-12 gap-1.5 font-mono text-center mb-4">
-                  <div className="col-span-6 p-2 rounded-xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 text-violet-600 dark:text-[#8b5cf6]">
+                  <div className="col-span-6 p-2 rounded-xl border border-secondary/40 bg-secondary/10 text-[#CC5500] dark:text-[#B69DFF]">
                     <div className="text-[9px] opacity-80">TAG ({simulation.bitWidths.tagBits}b)</div>
                     <div className="text-sm font-bold">{formatRadix(activeStep.tag, 2)}</div>
                     <div className="text-[9px] truncate opacity-80">{activeStep.tagStr}</div>
@@ -301,7 +301,7 @@ export default function CacheMappingSection() {
                     <div className="text-[9px] truncate opacity-80">{activeStep.indexStr || '—'}</div>
                   </div>
 
-                  <div className="col-span-3 p-2 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-sky-600 dark:text-[#00f2fe]">
+                  <div className="col-span-3 p-2 rounded-xl border border-primary/40 bg-primary/10 text-[#C2410C] dark:text-[#C084FC]">
                     <div className="text-[9px] opacity-80">OFF ({simulation.bitWidths.offsetBits}b)</div>
                     <div className="text-sm font-bold">+{activeStep.offset}</div>
                     <div className="text-[9px] truncate opacity-80">{activeStep.offsetStr}</div>
@@ -364,7 +364,7 @@ export default function CacheMappingSection() {
                   </div>
                   <div className="p-2 rounded-lg bg-background/80 border border-borderLine">
                     <span className="text-[10px] text-textMuted block">HIT RATE</span>
-                    <strong className="text-sky-600 dark:text-[#00f2fe]">{hitRateSoFar}%</strong>
+                    <strong className="text-[#C2410C] dark:text-[#C084FC]">{hitRateSoFar}%</strong>
                   </div>
                 </div>
 

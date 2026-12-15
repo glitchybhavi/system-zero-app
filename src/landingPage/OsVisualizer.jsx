@@ -348,7 +348,7 @@ export default function OsVisualizer() {
 
             <h2 className="landing-phase-heading text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
               The Brain Behind <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">
                 Multitasking.
               </span>
             </h2>

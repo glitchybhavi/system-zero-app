@@ -34,8 +34,8 @@ export default function InstructionCycleSection() {
       name: 'Latch Address',
       action: 'AR ← PC',
       desc: 'The Program Counter places its address onto the bus, and the Address Register latches it.',
-      color: '#00f2fe',
-      textClass: 'text-sky-600 dark:text-[#00f2fe]',
+      color: '#ff6b00',
+      textClass: 'text-[#C2410C] dark:text-[#C084FC]',
       busMsg: `BUS ACTIVE: PC (${formatRadix(0x021)}) ➔ AR`,
     },
     {
@@ -238,7 +238,7 @@ export default function InstructionCycleSection() {
             <div className="w-full grid grid-cols-2 gap-3 font-mono text-xs mb-5">
               <div className="p-3 rounded-xl border border-borderLine bg-background/80 space-y-1">
                 <span className="text-[10px] text-textMuted block">PROGRAM COUNTER (PC)</span>
-                <div className="text-base font-bold text-sky-600 dark:text-[#00f2fe]">
+                <div className="text-base font-bold text-[#C2410C] dark:text-[#C084FC]">
                   {formatRadix(currentStep >= 1 ? 0x022 : 0x021)}
                 </div>
                 <div className="text-[9px] text-textMuted">

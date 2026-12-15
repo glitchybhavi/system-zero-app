@@ -9,10 +9,10 @@ import ModuleBottomNav from '../shared/ModuleBottomNav';
 import '../shared/ModuleResponsive.css';
 
 const DIGITAL_LOGIC_TABS = [
-  { id: 'boot', label: '1. Boot', shortLabel: 'Boot', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
-  { id: 'registers', label: '2. Registers', shortLabel: 'Registers', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
-  { id: 'alu', label: '3. ALU', shortLabel: 'ALU', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
-  { id: 'synthesis', label: '4. Synthesis', shortLabel: 'Synthesis', activeClass: 'bg-[#8b5cf6]/20 text-[#8b5cf6] font-bold border border-[#8b5cf6]/40 shadow-sm' },
+  { id: 'boot', label: '1. Boot', shortLabel: 'Boot', activeClass: 'bg-primary/20 text-[#C2410C] dark:text-[#C084FC] font-bold border border-primary/40 shadow-sm' },
+  { id: 'registers', label: '2. Registers', shortLabel: 'Registers', activeClass: 'bg-[#1fd655]/20 text-emerald-700 dark:text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
+  { id: 'alu', label: '3. ALU', shortLabel: 'ALU', activeClass: 'bg-[#ffcc00]/20 text-amber-700 dark:text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
+  { id: 'synthesis', label: '4. Synthesis', shortLabel: 'Synthesis', activeClass: 'bg-secondary/20 text-[#CC5500] dark:text-[#B69DFF] font-bold border border-secondary/40 shadow-sm' },
 ];
 
 export default function SimulationPage() {

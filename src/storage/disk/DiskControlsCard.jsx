@@ -114,16 +114,11 @@ export default function DiskControlsCard({ totalSteps }) {
     <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
       
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe]">
-            <Disc size={20} />
-          </div>
-          <h3 className="font-mono font-bold text-xl text-textMain">Disk Head Scheduling</h3>
+      <div className="flex items-center gap-3 mb-4">
+        <div className="p-2 rounded-lg bg-primary/20 text-[#C2410C] dark:text-[#C084FC]">
+          <Disc size={20} />
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00f2fe]/10 text-sky-600 dark:text-[#00f2fe] border border-[#00f2fe]/20">
-          Redux & Form Driven
-        </span>
+        <h3 className="font-mono font-bold text-xl text-textMain">Disk Head Scheduling</h3>
       </div>
       
       <p className="text-sm text-textMuted leading-relaxed mb-5">
@@ -143,7 +138,7 @@ export default function DiskControlsCard({ totalSteps }) {
                 onClick={() => dispatch(setAlgorithm(algo.id))}
                 className={`py-1.5 px-2 rounded border text-xs transition-all ${
                   algorithm === algo.id
-                    ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-sm'
+                    ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold shadow-sm'
                     : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                 }`}
               >
@@ -185,7 +180,7 @@ export default function DiskControlsCard({ totalSteps }) {
               />
               <button
                 type="submit"
-                className="py-1.5 px-3 rounded bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
+                className="py-1.5 px-3 rounded bg-primary/20 hover:bg-primary/30 border border-primary/40 text-[#C2410C] dark:text-[#C084FC] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
               >
                 Load
               </button>
@@ -274,7 +269,7 @@ export default function DiskControlsCard({ totalSteps }) {
             className={`flex-1 py-2 px-3 border rounded-lg flex items-center justify-center gap-1.5 font-bold transition-all text-xs ${
               currentStepIndex >= totalSteps
                 ? 'opacity-40 border-borderLine text-textMuted cursor-not-allowed'
-                : 'bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe]'
+                : 'bg-primary/20 hover:bg-primary/30 border-primary/40 text-[#C2410C] dark:text-[#C084FC]'
             }`}
           >
             <ArrowRight size={14} /> STEP SEEK ({currentStepIndex}/{totalSteps})

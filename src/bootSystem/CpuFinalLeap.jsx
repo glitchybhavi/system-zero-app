@@ -229,6 +229,7 @@ export default function CpuFinalLeap() {
     cpuGroup.add(cpuSubstrate);
 
     // Microarchitecture Die Image Top
+    const dieGlowHex = theme === 'dark' ? 0x8054e8 : 0xff6b00;
     const cpuDie = new THREE.Mesh(
       new THREE.PlaneGeometry(2.45, 2.45),
       new THREE.MeshStandardMaterial({ 
@@ -236,7 +237,7 @@ export default function CpuFinalLeap() {
         transparent: true, 
         roughness: 0.2, 
         metalness: 0.9,
-        emissive: 0x00f2fe,
+        emissive: dieGlowHex,
         emissiveIntensity: 0.2
       })
     );
@@ -255,7 +256,7 @@ export default function CpuFinalLeap() {
     // Shockwave Ring upon impact
     const ringGeo = new THREE.RingGeometry(0.4, 0.7, 32);
     const ringMat = new THREE.MeshBasicMaterial({ 
-      color: 0x00f2fe, 
+      color: dieGlowHex, 
       side: THREE.DoubleSide, 
       transparent: true, 
       opacity: 0 
@@ -266,7 +267,7 @@ export default function CpuFinalLeap() {
     boardGroup.add(shockwaveRing);
 
     // Steady Socket Illumination
-    const socketGlow = new THREE.PointLight(0x00f2fe, 0, 8);
+    const socketGlow = new THREE.PointLight(dieGlowHex, 0, 8);
     socketGlow.position.set(0, 1.0, 0);
     boardGroup.add(socketGlow);
 
@@ -434,10 +435,10 @@ export default function CpuFinalLeap() {
           className="bg-card/85 backdrop-blur-xl border border-borderLine px-5 py-3.5 sm:px-8 sm:py-5 rounded-2xl shadow-2xl max-w-xl pointer-events-auto"
         >
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-textMain tracking-tight mb-1.5 sm:mb-2">
-            System Architecture <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Synthesized.</span>
+            System Architecture <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">Synthesized.</span>
           </h2>
           <p className="text-textMuted text-xs md:text-sm leading-relaxed">
-            The Central Processing Unit is now seated into the mainboard socket. System interconnects energized: <span className="text-red-400 font-mono font-medium">Power</span>, <span className="text-amber-400 font-mono font-medium">Buses</span>, and <span className="text-cyan-400 font-mono font-medium">Data Channels</span>.
+            The Central Processing Unit is now seated into the mainboard socket. System interconnects energized: <span className="text-red-400 font-mono font-medium">Power</span>, <span className="text-amber-400 font-mono font-medium">Buses</span>, and <span className="text-[#C2410C] dark:text-[#C084FC] font-mono font-medium">Data Channels</span>.
           </p>
         </motion.div>
       </div>
@@ -466,8 +467,8 @@ export default function CpuFinalLeap() {
           onClick={handleUnboot}
           className={`group relative flex items-center justify-center gap-3 px-8 py-3 min-h-[44px] text-white font-mono font-semibold text-xs rounded-xl overflow-hidden transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 cursor-pointer ${
             theme === 'dark' 
-              ? 'bg-gradient-to-r from-purple-600 to-indigo-600 shadow-purple-600/30' 
-              : 'bg-gradient-to-r from-orange-500 to-amber-600 shadow-orange-500/30'
+              ? 'bg-gradient-to-r from-[#8054E8] to-[#512DA8] shadow-purple-600/30' 
+              : 'bg-gradient-to-r from-[#FF6B00] to-[#CC5500] shadow-orange-500/30'
           }`}
         >
           <span className="relative z-10 tracking-wider">REBOOT SYSTEM</span>

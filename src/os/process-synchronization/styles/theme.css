@@ -9,8 +9,8 @@
   --muted: #a1a1aa;
   --ok: #34d399;
   --danger: #f87171;
-  --info: #38bdf8;
-  --accent-purple: #6366f1;
+  --info: #c084fc;
+  --accent-purple: #8054e8;
   --ps-card-bg: #15151B;
   --ps-card-border: #2B2B36;
   --ps-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -58,7 +58,7 @@
 }
 
 html.light .process-sync-root {
-  --bg: #F8FAFC;
+  --bg: #FFFFFF;
   --panel: #FFFFFF;
   --raised: #FFFFFF;
   --border: #CBD5E1;
@@ -66,8 +66,8 @@ html.light .process-sync-root {
   --muted: #475569;
   --ok: #047857;
   --danger: #DC2626;
-  --info: #1D4ED8;
-  --accent-purple: #6366f1;
+  --info: #EA580C;
+  --accent-purple: #FF6B00;
   --ps-card-bg: #FFFFFF;
   --ps-card-border: #CBD5E1;
   --ps-card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);

@@ -41,12 +41,6 @@ export default function Footer() {
         <div className="footer-logo">
           © 2026 System Zero
         </div>
-        <div className="footer-bottom-links">
-          <Link to="/simulation">Boot Simulator</Link>
-          <Link to="/arch/isa">ISA Lab</Link>
-          <Link to="/os/disk">Disk Lab</Link>
-          <a href="https://github.com/glitchybhavi/system-zero-app.git" target="_blank" rel="noopener noreferrer">Source Code</a>
-        </div>
       </div>
     </footer>
   );

@@ -1,13 +1,25 @@
-.process-sync-root {
+.process-sync-root,
+.pm-module-root {
+  --bg: #09090b;
+  --panel: #121215;
+  --raised: #18181b;
+  --border: #222226;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
   --pm-surface: #09090b;
   --pm-surface-alt: #09090b;
-  --pm-surface-white: #09090b;
-  --pm-surface-raised: #1D1D24;
+  --pm-surface-white: #15151B;
+  --pm-surface-raised: #1E1E26;
   --pm-surface-sky: #18181b;
-  --pm-surface-slate: #1D1D24;
+  --pm-surface-slate: #15151B;
   --pm-panel-dark: #121215;
   --pm-panel-deep: #15151B;
   --pm-panel-muted: #18181b;
+  --pm-card-bg: #15151B;
+  --pm-card-border: #2B2B36;
+  --pm-btn-bg: #1E1E26;
+  --pm-btn-border: #343442;
+  --pm-btn-hover: #2A2A38;
   --pm-glass-subtle: rgba(255, 255, 255, 0.04);
   --pm-glass-btn: rgba(255, 255, 255, 0.06);
   --pm-glass-btn-hover: rgba(255, 255, 255, 0.12);
@@ -21,39 +33,56 @@
   --pm-text-slate-soft: #a1a1aa;
   --pm-text-body: #e4e4e7;
   --pm-text-body-alt: #e4e4e7;
-  --pm-accent-sky: #38bdf8;
-  --pm-accent-blue: #38bdf8;
+  --pm-accent-sky: #C084FC;
+  --pm-accent-blue: #8054E8;
   --pm-accent-green: #34d399;
   --pm-border-glass: rgba(255, 255, 255, 0.22);
+  --color-state-running: #34d399;
+  --color-state-ready: #C084FC;
 }
 
-html.light .process-sync-root {
+html.light .process-sync-root,
+html.light .pm-module-root,
+.pm-module-root.light {
+  --bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --raised: #FFFFFF;
+  --border: #CBD5E1;
+  --text: #0F172A;
+  --muted: #475569;
   --pm-surface: #F8FAFC;
   --pm-surface-alt: #F1F5F9;
   --pm-surface-white: #FFFFFF;
-  --pm-surface-raised: #EDF2F7;
-  --pm-surface-sky: #F0F9FF;
-  --pm-surface-slate: #F8FAFC;
-  --pm-panel-dark: #f8fafc;
-  --pm-panel-deep: #f8fafc;
-  --pm-panel-muted: #F8FAFC;
+  --pm-surface-raised: #F1F5F9;
+  --pm-surface-sky: #FFF7ED;
+  --pm-surface-slate: #FFFFFF;
+  --pm-panel-dark: #F8FAFC;
+  --pm-panel-deep: #FFFFFF;
+  --pm-panel-muted: #F1F5F9;
+  --pm-card-bg: #FFFFFF;
+  --pm-card-border: #CBD5E1;
+  --pm-btn-bg: #F8FAFC;
+  --pm-btn-border: #CBD5E1;
+  --pm-btn-hover: #F1F5F9;
   --pm-glass-subtle: #FFFFFF;
   --pm-glass-btn: #F1F5F9;
   --pm-glass-btn-hover: #E2E8F0;
-  --pm-text-white: #0A2540;
-  --pm-text-ink: #0A2540;
-  --pm-text-light: #0f172a;
-  --pm-text-muted: #64748B;
-  --pm-text-muted-alt: #4F566B;
-  --pm-text-slate: #4F566B;
+  --pm-text-white: #0F172A;
+  --pm-text-ink: #0F172A;
+  --pm-text-light: #0F172A;
+  --pm-text-muted: #475569;
+  --pm-text-muted-alt: #475569;
+  --pm-text-slate: #475569;
   --pm-text-slate-dark: #475569;
   --pm-text-slate-soft: #64748B;
   --pm-text-body: #334155;
-  --pm-text-body-alt: #4F566B;
-  --pm-accent-sky: #0284c7;
-  --pm-accent-blue: #0284c7;
+  --pm-text-body-alt: #475569;
+  --pm-accent-sky: #EA580C;
+  --pm-accent-blue: #FF6B00;
   --pm-accent-green: #059669;
   --pm-border-glass: rgba(10, 37, 64, 0.25);
+  --color-state-running: #059669;
+  --color-state-ready: #EA580C;
 }
 
 /* Keep Process Management sidebar visible as a clean horizontal nav bar on mobile */

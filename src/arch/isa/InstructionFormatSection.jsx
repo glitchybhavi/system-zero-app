@@ -108,16 +108,11 @@ export default function InstructionFormatSection() {
         {/* Left: Interactive Dialogue Card with React Form Handling */}
         <div className="w-full md:w-1/2 flex justify-center">
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe]">
-                  <Binary size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Instruction Word Format</h3>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-lg bg-primary/20 text-[#C2410C] dark:text-[#C084FC]">
+                <Binary size={20} />
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                Redux Linked
-              </span>
+              <h3 className="font-mono font-bold text-xl text-textMain">Instruction Word Format</h3>
             </div>
             
             <p className="text-sm text-textMuted leading-relaxed mb-5">
@@ -138,7 +133,7 @@ export default function InstructionFormatSection() {
                     }}
                     className={`py-1.5 px-3 rounded border text-xs transition-all ${
                       formMode === '0'
-                        ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-violet-600 dark:text-[#8b5cf6] font-bold'
+                        ? 'bg-secondary/20 border-secondary text-[#CC5500] dark:text-[#B69DFF] font-bold'
                         : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                     }`}
                   >
@@ -151,7 +146,7 @@ export default function InstructionFormatSection() {
                     }}
                     className={`py-1.5 px-3 rounded border text-xs transition-all ${
                       formMode === '1'
-                        ? 'bg-[#8b5cf6]/20 border-[#8b5cf6] text-violet-600 dark:text-[#8b5cf6] font-bold'
+                        ? 'bg-secondary/20 border-secondary text-[#CC5500] dark:text-[#B69DFF] font-bold'
                         : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                     }`}
                   >
@@ -212,7 +207,7 @@ export default function InstructionFormatSection() {
                   />
                   <button
                     type="submit"
-                    className="py-1.5 px-3 rounded bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-sky-600 dark:text-[#00f2fe] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
+                    className="py-1.5 px-3 rounded bg-primary/20 hover:bg-primary/30 border border-primary/40 text-[#C2410C] dark:text-[#C084FC] font-bold text-xs whitespace-nowrap transition-all shadow-sm"
                   >
                     Latch
                   </button>
@@ -229,7 +224,7 @@ export default function InstructionFormatSection() {
                         onClick={() => handlePresetClick(addr)}
                         className={`py-0.5 px-1.5 text-[10px] rounded border transition-all ${
                           reduxInstruction.address === addr
-                            ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold'
+                            ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold'
                             : 'bg-background border-borderLine text-textMuted hover:text-textMain'
                         }`}
                       >
@@ -252,9 +247,9 @@ export default function InstructionFormatSection() {
               <div className="pt-2 border-t border-borderLine flex justify-between items-center text-xs">
                 <span className="text-textMuted">Binary Stream:</span>
                 <span className="font-bold tracking-wider">
-                  <span className="text-violet-600 dark:text-[#8b5cf6]">{reduxInstruction.mode}</span>{' '}
+                  <span className="text-[#CC5500] dark:text-[#B69DFF]">{reduxInstruction.mode}</span>{' '}
                   <span className="text-pink-600 dark:text-[#ff007f]">{selectedOp.bin}</span>{' '}
-                  <span className="text-sky-600 dark:text-[#00f2fe]">
+                  <span className="text-[#C2410C] dark:text-[#C084FC]">
                     {(currentAddressInt & 0xfff).toString(2).padStart(12, '0')}
                   </span>
                 </span>
@@ -281,7 +276,7 @@ export default function InstructionFormatSection() {
             <div className="w-full grid grid-cols-12 gap-1.5 font-mono text-center mb-6">
               
               {/* Field 1: Mode [I] */}
-              <div className="col-span-3 sm:col-span-2 p-2 sm:p-3 rounded-xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 text-violet-600 dark:text-[#8b5cf6] flex flex-col justify-center items-center">
+              <div className="col-span-3 sm:col-span-2 p-2 sm:p-3 rounded-xl border border-secondary/40 bg-secondary/10 text-[#CC5500] dark:text-[#B69DFF] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">I (15)</span>
                 <span className="text-lg font-bold">{reduxInstruction.mode}</span>
                 <span className="text-[9px] uppercase tracking-wider mt-0.5 font-sans">
@@ -297,7 +292,7 @@ export default function InstructionFormatSection() {
               </div>
 
               {/* Field 3: Address */}
-              <div className="col-span-5 sm:col-span-6 p-2 sm:p-3 rounded-xl border border-[#00f2fe]/40 bg-[#00f2fe]/10 text-sky-600 dark:text-[#00f2fe] flex flex-col justify-center items-center">
+              <div className="col-span-5 sm:col-span-6 p-2 sm:p-3 rounded-xl border border-primary/40 bg-primary/10 text-[#C2410C] dark:text-[#C084FC] flex flex-col justify-center items-center">
                 <span className="text-[10px] opacity-75">ADDRESS (11-0)</span>
                 <span className="text-lg font-bold">{displayAddress}</span>
                 <span className="text-[9px] opacity-80 mt-0.5 truncate max-w-full">
@@ -314,9 +309,9 @@ export default function InstructionFormatSection() {
               </span>
               <div className="grid grid-cols-8 sm:grid-cols-16 gap-1 w-full text-center font-mono text-[10px]">
                 {full16Bit.split('').map((bit, index) => {
-                  let cellColor = 'text-sky-600 dark:text-[#00f2fe] border-[#00f2fe]/30 bg-[#00f2fe]/5';
+                  let cellColor = 'text-[#C2410C] dark:text-[#C084FC] border-primary/30 bg-primary/5';
                   if (index === 0) {
-                    cellColor = 'text-violet-600 dark:text-[#8b5cf6] border-[#8b5cf6]/40 bg-[#8b5cf6]/10';
+                    cellColor = 'text-[#CC5500] dark:text-[#B69DFF] border-secondary/40 bg-secondary/10';
                   } else if (index >= 1 && index <= 3) {
                     cellColor = 'text-pink-600 dark:text-[#ff007f] border-[#ff007f]/40 bg-[#ff007f]/10';
                   }

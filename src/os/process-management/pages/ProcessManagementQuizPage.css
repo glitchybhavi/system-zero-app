@@ -3,17 +3,20 @@
 .pm-quiz-page-root {
   min-height: 100vh;
   background-color: var(--bg, #09090b);
-  color: #f4f4f5;
+  color: var(--text, #f4f4f5);
   display: flex;
   flex-direction: column;
 }
 
 .pm-quiz-hero {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 68%),
-    linear-gradient(180deg, rgba(18, 18, 22, 0.85) 0%, rgba(9, 9, 11, 1) 100%);
-  padding: 56px 24px 36px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--panel, #121215);
+  padding: 28px 24px 30px;
+  border-bottom: 1px solid var(--border, #222226);
+}
+
+.pm-quiz-hero .pm-breadcrumb {
+  padding: 0 0 14px;
+  margin: 0;
 }
 
 .pm-quiz-hero-container {
@@ -25,9 +28,9 @@
   display: inline-block;
   font-size: 0.74rem;
   letter-spacing: 0.08em;
-  color: #a5b4fc;
-  background: rgba(99, 102, 241, 0.14);
-  border: 1px solid rgba(129, 140, 248, 0.28);
+  color: #c084fc;
+  background: rgba(128, 84, 232, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.28);
   padding: 4px 12px;
   border-radius: 999px;
   margin-bottom: 12px;
@@ -36,7 +39,7 @@
 .pm-quiz-hero-title {
   font-size: clamp(1.6rem, 3.8vw, 2.35rem);
   font-weight: 800;
-  background: linear-gradient(90deg, #818cf8 0%, #38bdf8 100%);
+  background: linear-gradient(90deg, #c084fc 0%, #8054e8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -48,7 +51,7 @@
 
 .pm-quiz-hero-lead {
   font-size: 1rem;
-  color: #8b949e;
+  color: var(--pm-text-muted, #a1a1aa);
   line-height: 1.6;
   margin: 0 0 20px;
 }
@@ -137,61 +140,71 @@ html.light .pm-quiz-page-root,
   color: #0f172a;
 }
 
-html.light .pm-quiz-hero {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+html.light .pm-quiz-hero,
+.pm-quiz-page-root.light .pm-quiz-hero {
+  background: #ffffff;
   border-bottom-color: #e2e8f0;
 }
 
-html.light .pm-quiz-badge {
-  color: #4f46e5;
-  background: rgba(79, 70, 229, 0.08);
-  border-color: rgba(79, 70, 229, 0.24);
+html.light .pm-quiz-badge,
+.pm-quiz-page-root.light .pm-quiz-badge {
+  color: #c2410c;
+  background: rgba(255, 107, 0, 0.08);
+  border-color: rgba(255, 107, 0, 0.24);
 }
 
-html.light .pm-quiz-hero-title {
-  background: linear-gradient(90deg, #4f46e5 0%, #0284c7 100%);
+html.light .pm-quiz-hero-title,
+.pm-quiz-page-root.light .pm-quiz-hero-title {
+  background: linear-gradient(90deg, #ff6b00 0%, #cc5500 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-html.light .pm-quiz-hero-lead {
-  color: #4f566b;
+html.light .pm-quiz-hero-lead,
+.pm-quiz-page-root.light .pm-quiz-hero-lead {
+  color: #475569;
 }
 
-html.light .pm-quiz-meta-item {
+html.light .pm-quiz-meta-item,
+.pm-quiz-page-root.light .pm-quiz-meta-item {
   background: #ffffff;
   color: #334155;
   border-color: #cbd5e1;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
-html.light .pm-quiz-nav-row {
+html.light .pm-quiz-nav-row,
+.pm-quiz-page-root.light .pm-quiz-nav-row {
   border-top-color: #e2e8f0;
 }
 
-html.light .pm-quiz-back-btn {
+html.light .pm-quiz-back-btn,
+.pm-quiz-page-root.light .pm-quiz-back-btn {
   background: #ffffff;
   color: #334155;
   border-color: #cbd5e1;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
-html.light .pm-quiz-back-btn:hover {
+html.light .pm-quiz-back-btn:hover,
+.pm-quiz-page-root.light .pm-quiz-back-btn:hover {
   background: #f1f5f9;
   color: #0f172a;
   border-color: #94a3b8;
 }
 
-html.light .pm-quiz-sim-btn {
-  color: #4f46e5;
-  background: rgba(79, 70, 229, 0.08);
-  border-color: rgba(79, 70, 229, 0.28);
+html.light .pm-quiz-sim-btn,
+.pm-quiz-page-root.light .pm-quiz-sim-btn {
+  color: #c2410c;
+  background: rgba(255, 107, 0, 0.08);
+  border-color: rgba(255, 107, 0, 0.28);
 }
 
-html.light .pm-quiz-sim-btn:hover {
-  background: rgba(79, 70, 229, 0.14);
-  border-color: #4f46e5;
+html.light .pm-quiz-sim-btn:hover,
+.pm-quiz-page-root.light .pm-quiz-sim-btn:hover {
+  background: rgba(255, 107, 0, 0.14);
+  border-color: #ff6b00;
 }
 
 /* ==========================================================================

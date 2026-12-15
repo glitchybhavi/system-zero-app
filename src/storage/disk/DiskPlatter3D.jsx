@@ -28,7 +28,7 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) 
       {/* Header bar */}
       <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-4">
         <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
-          <HardDrive size={14} className="text-sky-600 dark:text-[#00f2fe]" /> 3D Actuator & Platter Assembly
+          <HardDrive size={14} className="text-[#C2410C] dark:text-[#C084FC]" /> 3D Actuator & Platter Assembly
         </span>
         <span className="font-mono text-[11px] text-textMuted">
           {platterRpm === '10000' ? '10,000 RPM' : '7,200 RPM'}
@@ -48,7 +48,7 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) 
             {/* Actuator Voice Coil Motor Base (Top Left) */}
             <div className="absolute top-4 left-4 w-14 h-14 rounded-full border border-borderLine bg-card shadow-inner flex items-center justify-center">
               <div className="w-8 h-8 rounded-full border border-borderLine bg-background flex items-center justify-center">
-                <div className="w-3 h-3 rounded-full bg-[#00f2fe]/40 shadow-[0_0_8px_#00f2fe]" />
+                <div className="w-3 h-3 rounded-full bg-primary/40 shadow-[0_0_8px_var(--accent-primary)]" />
               </div>
             </div>
 
@@ -57,9 +57,8 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) 
               
               {/* Subtle Spinning Surface Sheen */}
               <div
-                className="absolute inset-0 rounded-full opacity-20 pointer-events-none"
+                className="disk-platter-sheen absolute inset-0 rounded-full opacity-20 pointer-events-none"
                 style={{
-                  background: 'conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.4) 90deg, transparent 180deg, rgba(255,255,255,0.4) 270deg, transparent 360deg)',
                   animation: `spinSheen ${platterRpm === '10000' ? '2s' : '4s'} linear infinite`,
                 }}
               />
@@ -79,11 +78,11 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) 
                   cy="130"
                   r={trackRadius}
                   fill="none"
-                  stroke="#00f2fe"
+                  stroke="var(--accent-primary)"
                   strokeWidth="2.5"
-                  className="transition-all duration-500 ease-out shadow-[0_0_12px_#00f2fe]"
+                  className="transition-all duration-500 ease-out"
                   style={{
-                    filter: 'drop-shadow(0 0 6px #00f2fe)',
+                    filter: 'drop-shadow(0 0 6px var(--accent-primary))',
                     opacity: 0.9,
                   }}
                 />
@@ -124,7 +123,7 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) 
                 />
 
                 {/* Read/Write Head Slider at Tip */}
-                <rect x="155" y="16" width="16" height="8" rx="2" fill="#1e293b" stroke="#00f2fe" strokeWidth="1.5" />
+                <rect x="155" y="16" width="16" height="8" rx="2" fill="#1e293b" stroke="var(--accent-primary)" strokeWidth="1.5" />
 
                 {/* Glowing Laser LED Sensor Tip */}
                 <circle
@@ -169,6 +168,28 @@ export default function DiskPlatter3D({ currentTrack = 53, isSeeking = false }) 
 
       {/* Global CSS for subtle rotation animation */}
       <style>{`
+        .disk-platter-sheen {
+          background: conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            rgba(10, 37, 64, 0.55) 75deg,
+            rgba(2, 132, 199, 0.3) 105deg,
+            transparent 180deg,
+            rgba(10, 37, 64, 0.55) 255deg,
+            rgba(2, 132, 199, 0.3) 285deg,
+            transparent 360deg
+          );
+        }
+        .dark .disk-platter-sheen {
+          background: conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            rgba(255, 255, 255, 0.4) 90deg,
+            transparent 180deg,
+            rgba(255, 255, 255, 0.4) 270deg,
+            transparent 360deg
+          );
+        }
         @keyframes spinSheen {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }

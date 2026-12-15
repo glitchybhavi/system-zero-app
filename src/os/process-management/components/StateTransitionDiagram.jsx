@@ -50,7 +50,7 @@ const TRANSITIONS = [
 // describes the state cards, including their labels and colors
 const STATES = [
   { id: 'NEW', title: 'New', badge: 'Created', color: '#a855f7' },
-  { id: 'READY', title: 'Ready', badge: 'Queued for CPU', color: '#38bdf8' },
+  { id: 'READY', title: 'Ready', badge: 'Queued for CPU', color: 'var(--color-state-ready)' },
   { id: 'RUNNING', title: 'Running', badge: 'On CPU Core', color: '#22c55e' },
   { id: 'WAITING', title: 'Waiting (Blocked)', badge: 'I/O Pending', color: '#f59e0b' },
   { id: 'TERMINATED', title: 'Terminated', badge: 'Exited', color: '#ef4444' },

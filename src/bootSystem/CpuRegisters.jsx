@@ -49,7 +49,7 @@ const IntroAnimation = () => {
     const tunnelGroup = new THREE.Group();
     scene.add(tunnelGroup);
 
-    const lineColor = theme === 'dark' ? 0x00f2fe : 0x4f46e5;
+    const lineColor = theme === 'dark' ? 0x8054e8 : 0xff6b00;
     const lineMat = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0.35 });
     const lineCount = isMobile ? 40 : 70;
 
@@ -71,7 +71,7 @@ const IntroAnimation = () => {
 
     const silverMetal = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.3, metalness: 0.8 });
     const thickGlass = createGlassMaterial(isMobile, { desktopOpacity: 1 });
-    const coreColors = [0x00f2fe, 0x1fd655, 0xff007f, 0xffcc00, 0x8b5cf6, 0x06b6d4];
+    const coreColors = [0xff6b00, 0x1fd655, 0xff007f, 0xffcc00, 0x8054e8, 0xf59e0b];
 
     const cylSegs = isMobile ? 12 : 16;
     const shellGeo = new THREE.CylinderGeometry(0.8, 0.8, 2, cylSegs);
@@ -182,6 +182,9 @@ const bindCanvasResize = (container, camera, renderer, camX, camY, camZ) => {
 const PcVisualizer = ({ pcVal }) => {
   const mountRef = useRef(null);
   const pulseRef = useRef(null);
+  const themeMatsRef = useRef(null);
+  const { theme } = useTheme();
+  const initialThemeRef = useRef(theme);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -208,20 +211,23 @@ const PcVisualizer = ({ pcVal }) => {
     capTop.position.y = 1.3;
     const capBot = capTop.clone();
     capBot.position.y = -1.3;
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.4, coreSegs), new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
+    const pcHex = initialThemeRef.current === 'dark' ? 0x8054e8 : 0xff6b00;
+    const coreMat = new THREE.MeshBasicMaterial({ color: pcHex });
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.4, coreSegs), coreMat);
     grp.add(shell, capTop, capBot, core);
 
     // Pointer Ray to RAM
     const rayGeo = new THREE.CylinderGeometry(0.04, 0.04, 4, 8);
-    const rayMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, transparent: true, opacity: 0.6 });
+    const rayMat = new THREE.MeshBasicMaterial({ color: pcHex, transparent: true, opacity: 0.6 });
     const ray = new THREE.Mesh(rayGeo, rayMat);
     ray.rotation.z = Math.PI / 2;
     ray.position.set(2.8, 0, 0);
     grp.add(ray);
 
     // Light
-    const light = new THREE.PointLight(0x00f2fe, 3, 8);
+    const light = new THREE.PointLight(pcHex, 3, 8);
     grp.add(light);
+    themeMatsRef.current = { coreMat, rayMat, light };
     scene.add(new THREE.AmbientLight(0xffffff, 0.8));
 
     let pulseTimer = null;
@@ -243,12 +249,22 @@ const PcVisualizer = ({ pcVal }) => {
     return () => {
       if (pulseTimer) clearTimeout(pulseTimer);
       pulseRef.current = null;
+      themeMatsRef.current = null;
       stopLoop();
       stopResize();
       disposeScene(scene);
       disposeRenderer(renderer, container);
     };
   }, []);
+
+  useEffect(() => {
+    initialThemeRef.current = theme;
+    if (!themeMatsRef.current) return;
+    const nextHex = theme === 'dark' ? 0x8054e8 : 0xff6b00;
+    themeMatsRef.current.coreMat.color.setHex(nextHex);
+    themeMatsRef.current.rayMat.color.setHex(nextHex);
+    themeMatsRef.current.light.color.setHex(nextHex);
+  }, [theme]);
 
   useEffect(() => {
     if (pulseRef.current) pulseRef.current();
@@ -557,10 +573,10 @@ const IrVisualizer = ({ irInstruction }) => {
     );
     segOp.position.y = 0.35;
 
-    // 3. Address Field (Bottom Segment - Cyan)
+    // 3. Address Field (Bottom Segment - Primary Accent)
     const segAddr = new THREE.Mesh(
       new THREE.CylinderGeometry(0.8, 0.8, 1.1, segs),
-      new THREE.MeshStandardMaterial({ color: 0x00f2fe, emissive: 0x00f2fe, emissiveIntensity: 1.2, metalness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0xff6b00, emissive: 0xff6b00, emissiveIntensity: 1.2, metalness: 0.8 })
     );
     segAddr.position.y = -0.7;
 
@@ -633,18 +649,18 @@ const TrVisualizer = ({ isStashed }) => {
     capTop.position.y = 1.2;
     const capBot = capTop.clone();
     capBot.position.y = -1.2;
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.2, coreSegs), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 2.2, coreSegs), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
     grp.add(shell, capTop, capBot, core);
 
     // Protective Energy Shield Barrier (Wireframe / transparent dome)
     const shieldSegs = isMobile ? 12 : 24;
     const shieldGeo = new THREE.SphereGeometry(1.6, shieldSegs, shieldSegs);
     const shieldMat = new THREE.MeshStandardMaterial({
-      color: 0x00f2fe,
+      color: 0xf59e0b,
       transparent: true,
       opacity: 0.3,
       wireframe: true,
-      emissive: 0x00f2fe,
+      emissive: 0xf59e0b,
       emissiveIntensity: 1.5
     });
     const shield = new THREE.Mesh(shieldGeo, shieldMat);
@@ -689,12 +705,12 @@ const TrVisualizer = ({ isStashed }) => {
 // 3. MAIN CPU REGISTERS PAGE
 // ==========================================
 const REGISTER_NAV_ITEMS = [
-  { id: 'reg-pc', code: 'PC', name: 'Program Counter (PC)', activeClass: 'bg-[#00f2fe]/20 text-[#00f2fe] border-[#00f2fe]/50 shadow-sm' },
-  { id: 'reg-ar', code: 'AR', name: 'Address Register (AR)', activeClass: 'bg-[#1fd655]/20 text-[#1fd655] border-[#1fd655]/50 shadow-sm' },
+  { id: 'reg-pc', code: 'PC', name: 'Program Counter (PC)', activeClass: 'bg-primary/20 text-[#C2410C] dark:text-[#C084FC] border-primary/50 shadow-sm' },
+  { id: 'reg-ar', code: 'AR', name: 'Address Register (AR)', activeClass: 'bg-[#1fd655]/20 text-emerald-700 dark:text-[#1fd655] border-[#1fd655]/50 shadow-sm' },
   { id: 'reg-ac', code: 'AC', name: 'Accumulator (AC)', activeClass: 'bg-[#ff007f]/20 text-[#ff007f] border-[#ff007f]/50 shadow-sm' },
-  { id: 'reg-dr', code: 'DR', name: 'Data Register (DR)', activeClass: 'bg-[#ffcc00]/20 text-[#ffcc00] border-[#ffcc00]/50 shadow-sm' },
-  { id: 'reg-ir', code: 'IR', name: 'Instruction Register (IR)', activeClass: 'bg-[#8b5cf6]/20 text-[#8b5cf6] border-[#8b5cf6]/50 shadow-sm' },
-  { id: 'reg-tr', code: 'TR', name: 'Temporary Register (TR)', activeClass: 'bg-[#06b6d4]/20 text-[#06b6d4] border-[#06b6d4]/50 shadow-sm' },
+  { id: 'reg-dr', code: 'DR', name: 'Data Register (DR)', activeClass: 'bg-[#ffcc00]/20 text-amber-700 dark:text-[#ffcc00] border-[#ffcc00]/50 shadow-sm' },
+  { id: 'reg-ir', code: 'IR', name: 'Instruction Register (IR)', activeClass: 'bg-secondary/20 text-[#CC5500] dark:text-[#B69DFF] border-secondary/50 shadow-sm' },
+  { id: 'reg-tr', code: 'TR', name: 'Temporary Register (TR)', activeClass: 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/50 shadow-sm' },
 ];
 
 export default function CpuRegisters() {
@@ -789,7 +805,7 @@ export default function CpuRegisters() {
               scrollToRegisterSection();
             }}
             aria-label="Scroll to Register File section"
-            className="font-mono text-base sm:text-xl md:text-2xl font-bold tracking-[0.28em] sm:tracking-[0.5em] text-[#00f2fe] drop-shadow-[0_0_20px_#00f2fe] hover:scale-105 active:scale-95 transition-transform cursor-pointer px-5 py-3"
+            className="font-mono text-base sm:text-xl md:text-2xl font-bold tracking-[0.28em] sm:tracking-[0.5em] text-[#C2410C] dark:text-[#C084FC] drop-shadow-[0_0_20px_var(--accent-primary)] hover:scale-105 active:scale-95 transition-transform cursor-pointer px-5 py-3"
           >
             ENTERING CORE
           </button>
@@ -816,7 +832,7 @@ export default function CpuRegisters() {
 
           <div className="space-y-2">
             <h2 className="text-2xl sm:text-3xl 2xl:text-5xl font-bold tracking-tight text-textMain">
-              The Register File: <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">Fast Storage at the Core.</span>
+              The Register File: <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">Fast Storage at the Core.</span>
             </h2>
             <p className="text-sm sm:text-base 2xl:text-lg text-textMuted leading-relaxed">
               To forge a functioning processor, we must first establish its <strong>internal register file</strong>.
@@ -839,7 +855,7 @@ export default function CpuRegisters() {
                 <Zap size={14} className="shrink-0" /> THE 6-STAGE DATAPATH SEQUENCE
               </div>
               <p className="text-xs md:text-sm text-textMuted leading-relaxed">
-                Data flows through a coordinated pipeline: <span className="text-[#00f2fe] font-mono">PC</span> (Fetch) &rarr; <span className="text-[#1fd655] font-mono">AR</span> (Latch) &rarr; <span className="text-[#ffcc00] font-mono">DR</span> (Buffer) &rarr; <span className="text-[#ff007f] font-mono">AC</span> (Calculate) &rarr; <span className="text-[#8b5cf6] font-mono">IR</span> (Decode) &rarr; <span className="text-[#06b6d4] font-mono">TR</span> (Hold).
+                Data flows through a coordinated pipeline: <span className="text-[#C2410C] dark:text-[#C084FC] font-mono">PC</span> (Fetch) &rarr; <span className="text-[#1fd655] font-mono">AR</span> (Latch) &rarr; <span className="text-[#ffcc00] font-mono">DR</span> (Buffer) &rarr; <span className="text-[#ff007f] font-mono">AC</span> (Calculate) &rarr; <span className="text-[#CC5500] dark:text-[#B69DFF] font-mono">IR</span> (Decode) &rarr; <span className="text-amber-600 dark:text-amber-400 font-mono">TR</span> (Hold).
               </p>
             </div>
           </div>
@@ -851,7 +867,7 @@ export default function CpuRegisters() {
               <button
                 type="button"
                 onClick={() => openRegisterInSim('reg-pc')}
-                className="p-2.5 rounded-xl bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] hover:bg-[#00f2fe]/20 hover:scale-[1.02] transition-all cursor-pointer"
+                className="p-2.5 rounded-xl bg-primary/10 border border-primary/30 text-[#C2410C] dark:text-[#C084FC] hover:bg-primary/20 hover:scale-[1.02] transition-all cursor-pointer"
               >
                 <div className="font-bold">PC</div>
                 <div className="text-[10px] opacity-80">Pointer</div>
@@ -903,7 +919,7 @@ export default function CpuRegisters() {
         <button
           type="button"
           onClick={scrollToRegisterSim}
-          className="inline-flex items-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-primary via-indigo-500 to-secondary text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.45)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-[#FF6B00] to-[#CC5500] dark:from-[#8054E8] dark:to-[#512DA8] text-white font-mono font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_var(--accent-primary-glow)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
           <Play size={14} className="fill-current" />
           <span>Launch Register Simulator</span>
@@ -998,7 +1014,7 @@ export default function CpuRegisters() {
                   <div>
                     <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
                       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                        <div className="p-2.5 rounded-xl bg-[#00f2fe]/20 text-[#00f2fe] shrink-0">
+                        <div className="p-2.5 rounded-xl bg-primary/20 text-[#C2410C] dark:text-[#C084FC] shrink-0">
                           <Navigation size={24} />
                         </div>
                         <h3 className="font-mono font-bold text-base sm:text-2xl lg:text-3xl text-textMain">Program Counter (PC)</h3>
@@ -1013,7 +1029,7 @@ export default function CpuRegisters() {
                   <div className="bg-background/80 p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-borderLine space-y-2.5 sm:space-y-4 font-mono">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-textMuted">Current Address:</span>
-                      <span className="text-[#00f2fe] font-bold text-xl">0x{pcVal.toString(16).toUpperCase().padStart(3, '0')}</span>
+                      <span className="text-[#C2410C] dark:text-[#C084FC] font-bold text-xl">0x{pcVal.toString(16).toUpperCase().padStart(3, '0')}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm border-t border-borderLine pt-3">
                       <span className="text-textMuted">Instruction Ptr:</span>
@@ -1022,7 +1038,7 @@ export default function CpuRegisters() {
                     <div className="pt-2 flex gap-2.5">
                       <button 
                         onClick={() => setPcVal(prev => (prev + 1) & 0xFFF)}
-                        className="flex-1 py-3 px-4 bg-[#00f2fe]/20 hover:bg-[#00f2fe]/30 border border-[#00f2fe]/40 text-[#00f2fe] text-xs md:text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
+                        className="flex-1 py-3 px-4 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-[#C2410C] dark:text-[#C084FC] text-xs md:text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
                       >
                         <Play size={15} /> FETCH NEXT (PC++)
                       </button>
@@ -1218,7 +1234,7 @@ export default function CpuRegisters() {
                         <div className="font-bold">OP (14-12)</div>
                         <div>{irInstruction.split(' ')[0]}</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-[#00f2fe]/20 border border-[#00f2fe]/40 text-[#00f2fe]">
+                      <div className="p-2.5 rounded-xl bg-primary/20 border border-primary/40 text-[#C2410C] dark:text-[#C084FC]">
                         <div className="font-bold">ADDR (11-0)</div>
                         <div>{irInstruction.split(' ')[1]}</div>
                       </div>

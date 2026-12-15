@@ -19,7 +19,7 @@ import '../../shared/ModuleResponsive.css';
 import { HardDrive, Disc, Activity, Layers, Gauge, Timer } from 'lucide-react';
 
 const DISK_TABS = [
-  { id: 'platter', label: '1. Platter 3D', shortLabel: 'Platter', activeClass: 'bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe] font-bold border border-[#00f2fe]/40 shadow-sm' },
+  { id: 'platter', label: '1. Platter 3D', shortLabel: 'Platter', activeClass: 'bg-primary/20 text-[#C2410C] dark:text-[#C084FC] font-bold border border-primary/40 shadow-sm' },
   { id: 'trajectory', label: '2. Trajectory', shortLabel: 'Trajectory', activeClass: 'bg-[#1fd655]/20 text-emerald-600 dark:text-[#1fd655] font-bold border border-[#1fd655]/40 shadow-sm' },
   { id: 'benchmark', label: '3. Benchmark', shortLabel: 'Benchmark', activeClass: 'bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00] font-bold border border-[#ffcc00]/40 shadow-sm' },
 ];
@@ -190,7 +190,7 @@ function DiskSchedulingContent() {
             <div className="space-y-3">
               <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-textMain">
                 Storage & Disk Scheduling: <br className="hidden sm:inline" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-pink-500">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8A00] to-[#CC5500] dark:from-[#C084FC] dark:via-[#8054E8] dark:to-[#512DA8]">
                   The Mechanical Seek Optimizer.
                 </span>
               </h1>
@@ -202,7 +202,7 @@ function DiskSchedulingContent() {
             {/* Educational Insight Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="p-5 rounded-2xl bg-background/60 border border-borderLine space-y-2">
-                <div className="text-xs font-mono font-bold text-sky-600 dark:text-[#00f2fe] flex items-center gap-2">
+                <div className="text-xs font-mono font-bold text-[#C2410C] dark:text-[#C084FC] flex items-center gap-2">
                   <HardDrive size={15} /> 1. THE SEEK TIME BOTTLENECK
                 </div>
                 <p className="text-xs md:text-sm text-textMuted leading-relaxed">
@@ -230,8 +230,8 @@ function DiskSchedulingContent() {
                   onClick={() => handleNavClick('platter')}
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                     activeLab === 'platter'
-                      ? 'bg-[#00f2fe]/25 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-[0_0_15px_rgba(0,242,254,0.3)] scale-[1.02]'
-                      : 'bg-[#00f2fe]/10 border-[#00f2fe]/30 text-sky-600 dark:text-[#00f2fe] hover:scale-[1.01]'
+                      ? 'bg-primary/25 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold shadow-[0_0_15px_var(--accent-primary-glow)] scale-[1.02]'
+                      : 'bg-primary/10 border-primary/30 text-[#C2410C] dark:text-[#C084FC] hover:scale-[1.01]'
                   }`}
                 >
                   <div className="font-bold flex items-center justify-center gap-1.5">
@@ -348,7 +348,7 @@ function DiskSchedulingContent() {
                   onClick={() => dispatch(setAlgorithm(item.algo))}
                   className={`p-3 rounded-xl border cursor-pointer transition-all ${
                     item.isCurrent
-                      ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-600 dark:text-[#00f2fe] font-bold shadow-md scale-105'
+                      ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold shadow-md scale-105'
                       : 'bg-card/40 border-borderLine text-textMuted hover:text-textMain hover:border-textMuted/40'
                   }`}
                 >

@@ -36,16 +36,11 @@ export default function ControlUnitSection() {
         {/* Left: Interactive Dialogue Card */}
         <div className="w-full md:w-1/2 flex justify-center">
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00]">
-                  <Cpu size={20} />
-                </div>
-                <h3 className="font-mono font-bold text-xl text-textMain">Control Unit & 3-to-8 Decoder</h3>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-lg bg-[#ffcc00]/20 text-amber-600 dark:text-[#ffcc00]">
+                <Cpu size={20} />
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffcc00]/10 text-amber-600 dark:text-[#ffcc00] border border-[#ffcc00]/20">
-                Redux Synchronized
-              </span>
+              <h3 className="font-mono font-bold text-xl text-textMain">Control Unit & 3-to-8 Decoder</h3>
             </div>
             
             <p className="text-sm text-textMuted leading-relaxed mb-5">
@@ -173,7 +168,7 @@ export default function ControlUnitSection() {
                   <div
                     className={`flex-1 py-1 px-1.5 rounded text-center text-xs font-bold border transition-all ${
                       b14 === 1
-                        ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-[#00f2fe]'
+                        ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC]'
                         : 'bg-background border-borderLine text-textMuted'
                     }`}
                   >
@@ -186,7 +181,7 @@ export default function ControlUnitSection() {
                   <div
                     className={`flex-1 py-1 px-1.5 rounded text-center text-xs font-bold border transition-all ${
                       b13 === 1
-                        ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-[#00f2fe]'
+                        ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC]'
                         : 'bg-background border-borderLine text-textMuted'
                     }`}
                   >
@@ -199,7 +194,7 @@ export default function ControlUnitSection() {
                   <div
                     className={`flex-1 py-1 px-1.5 rounded text-center text-xs font-bold border transition-all ${
                       b12 === 1
-                        ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-[#00f2fe]'
+                        ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC]'
                         : 'bg-background border-borderLine text-textMuted'
                     }`}
                   >
@@ -210,9 +205,9 @@ export default function ControlUnitSection() {
 
               {/* Wire Bridge In */}
               <div className="isa-decoder-wires-in flex flex-col justify-around h-32 w-6 text-textMuted/40">
-                <span className={b14 === 1 ? 'text-[#00f2fe]' : ''}>&mdash;&rsaquo;</span>
-                <span className={b13 === 1 ? 'text-[#00f2fe]' : ''}>&mdash;&rsaquo;</span>
-                <span className={b12 === 1 ? 'text-[#00f2fe]' : ''}>&mdash;&rsaquo;</span>
+                <span className={b14 === 1 ? 'text-[#C2410C] dark:text-[#C084FC]' : ''}>&mdash;&rsaquo;</span>
+                <span className={b13 === 1 ? 'text-[#C2410C] dark:text-[#C084FC]' : ''}>&mdash;&rsaquo;</span>
+                <span className={b12 === 1 ? 'text-[#C2410C] dark:text-[#C084FC]' : ''}>&mdash;&rsaquo;</span>
               </div>
 
               {/* Central Decoder Chip Block */}

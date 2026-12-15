@@ -117,7 +117,7 @@ export default function MemoryHierarchySection() {
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#00f2fe]/20 text-sky-600 dark:text-[#00f2fe]">
+                <div className="p-2 rounded-lg bg-primary/20 text-[#C2410C] dark:text-[#C084FC]">
                   <Layers size={20} />
                 </div>
                 <h3 className="font-mono font-bold text-xl text-textMain">Hierarchy &amp; Latency</h3>
@@ -138,7 +138,7 @@ export default function MemoryHierarchySection() {
                   <label htmlFor="l1-hit-slider" className="text-textMuted">
                     1. L1 Cache Hit Rate (1 ns):
                   </label>
-                  <span className="text-sky-600 dark:text-[#00f2fe] font-bold">{l1HitRate}%</span>
+                  <span className="text-[#C2410C] dark:text-[#C084FC] font-bold">{l1HitRate}%</span>
                 </div>
                 <input
                   id="l1-hit-slider"
@@ -214,7 +214,7 @@ export default function MemoryHierarchySection() {
               <div className="pt-3 border-t border-borderLine space-y-2" aria-live="polite">
                 <div className="flex items-center justify-between">
                   <span className="text-textMuted">Effective Access Time:</span>
-                  <span className="text-lg font-bold text-sky-600 dark:text-[#00f2fe]">
+                  <span className="text-lg font-bold text-[#C2410C] dark:text-[#C084FC]">
                     {eatMetrics.eatNs} ns
                   </span>
                 </div>
@@ -238,7 +238,7 @@ export default function MemoryHierarchySection() {
           <div className="module-card w-full max-w-md bg-card/60 backdrop-blur-xl border border-borderLine p-7 rounded-2xl shadow-xl flex flex-col">
             <div className="w-full flex items-center justify-between border-b border-borderLine pb-3 mb-4">
               <span className="font-mono text-xs text-textMuted tracking-wider uppercase flex items-center gap-1.5">
-                <Gauge size={14} className="text-sky-600 dark:text-[#00f2fe]" /> Tier Pyramid &amp; Specs
+                <Gauge size={14} className="text-[#C2410C] dark:text-[#C084FC]" /> Tier Pyramid &amp; Specs
               </span>
               <span className="font-mono text-[10px] text-textMuted">
                 {tiers.length} Hardware Tiers
@@ -283,7 +283,7 @@ export default function MemoryHierarchySection() {
                           isL2Disabled
                             ? 'opacity-40 border-dashed border-borderLine bg-background/40 text-textMuted'
                             : isSelected
-                            ? 'bg-[#00f2fe]/20 border-[#00f2fe] text-sky-700 dark:text-[#00f2fe] font-bold shadow-sm'
+                            ? 'bg-primary/20 border-primary text-[#C2410C] dark:text-[#C084FC] font-bold shadow-sm'
                             : 'bg-background/70 border-borderLine text-textMuted hover:text-textMain hover:border-textMuted/40'
                         }`}
                       >
@@ -300,7 +300,7 @@ export default function MemoryHierarchySection() {
                 {activeTier && (
                   <div className="w-full bg-background/80 p-3 rounded-xl border border-borderLine font-mono text-xs space-y-1.5 mb-4">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-sky-600 dark:text-[#00f2fe]">{activeTier.name}</span>
+                      <span className="font-bold text-[#C2410C] dark:text-[#C084FC]">{activeTier.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-card border border-borderLine text-textMuted">
                         {activeTier.category}
                       </span>
